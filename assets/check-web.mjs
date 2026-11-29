@@ -18,7 +18,7 @@ const BUDGET = {
 };
 
 function parseArgs(argv) {
-  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1 };
+  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--out") opts.out = argv[++i];
@@ -26,10 +26,11 @@ function parseArgs(argv) {
     else if (a === "--themes") opts.themes = argv[++i].split(",");
     else if (a === "--json") opts.json = argv[++i];
     else if (a === "--scale") opts.scale = Number(argv[++i]);
+    else if (a === "--no-font-budget") opts.fontBudget = false;
     else if (!opts.target) opts.target = a;
   }
   if (!opts.target) {
-    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2]");
+    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget]");
     process.exit(2);
   }
   if (!/^https?:\/\//.test(opts.target)) {
@@ -292,8 +293,12 @@ async function run() {
         add(grade(kib(sums.stylesheet), BUDGET.stylesheet), "CSS", "", `${kib(sums.stylesheet)} KiB`);
         add(grade(kib(imageMax), BUDGET.imageOne), "画像 1 枚の最大", "", `${kib(imageMax)} KiB`);
         add(grade(kib(sums.image), BUDGET.imageAll), "画像の合計", "", `${kib(sums.image)} KiB`);
-        add(grade(fontFiles, BUDGET.fontFiles), "フォントのファイル数", "", `${fontFiles}`);
-        add(grade(kib(sums.font), BUDGET.fontBytes), "フォントの合計", "", `${kib(sums.font)} KiB`);
+        if (opts.fontBudget) {
+          add(grade(fontFiles, BUDGET.fontFiles), "フォントのファイル数", "", `${fontFiles}`);
+          add(grade(kib(sums.font), BUDGET.fontBytes), "フォントの合計", "", `${kib(sums.font)} KiB`);
+        } else {
+          add("PASS", "フォント（基準の対象外）", "", `${fontFiles} ファイル / ${kib(sums.font)} KiB`);
+        }
         add(grade(perf.cls, BUDGET.cls), "レイアウトのずれ (CLS)", "", perf.cls.toFixed(3));
         add(grade(perf.lcp, BUDGET.lcp), "最大要素の表示 (LCP)", "", `${Math.round(perf.lcp)} ms`);
         first = false;

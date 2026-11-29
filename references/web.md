@@ -127,6 +127,7 @@ node scripts/check-web.mjs http://localhost:8000/index.html --out check-web-out
 - 注意（WARN）は理由を確かめ、直さないものは理由を PR に書く
 - スクリーンショット（`check-web-out/`）は、リリース前の確認でユーザーに見せる画像に使える。見せる画像を鮮明にするときは `--scale 2` を付ける
 - 検査結果を JSON で残すときは `--json check-web.json`
+- プロジェクトの規則で Web フォント（Google Fonts の日本語フォントなど、多数のファイルに分かれるもの）を使うと決まっている場合は `--no-font-budget` を付けて、フォントの基準だけを外す（数と容量は表示される）
 
 ### 自動検査で分からないこと（目で確かめる）
 
