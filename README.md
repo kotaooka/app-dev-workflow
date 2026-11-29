@@ -79,6 +79,8 @@ references/setup.md      リポジトリの準備・CLAUDE.md・作業前のテ�
 references/testing.md    テストを先に書く・検証の項目
 references/review.md     コードレビュー・リリース前の確認・セキュリティの確認
 references/debug.md      不具合修正の手順
+references/stack.md      技術スタックの選び方
+references/security.md   秘密情報・個人情報の漏れ、依存の脆弱性、GitHub の設定
 profile.example.md       利用者の設定の記入例
 references/web.md        Web ツール（レスポンシブ、ダーク／ライト、UI/UX、確かめ方）
 references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb）
@@ -88,6 +90,8 @@ references/design.md     画面のデザイン（題材から決める、あり�
 references/wizard.md     ユーザーの手作業を案内するスクリプトの作り方
 assets/                  ひな形（CLAUDE.md、Issue テンプレート、.claude/settings.json）
 assets/check-web.mjs     Web ツールの自動検査（Playwright）
+assets/check-leaks.py    秘密情報・個人情報の漏れの検査
+assets/workflows/        セキュリティの検査の workflow（gitleaks・OSV-Scanner）
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
 scripts/                 スキルの検査と .skill の作成（このリポジトリの CI 用）
 ```

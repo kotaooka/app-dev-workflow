@@ -21,6 +21,8 @@ jobs:
         run: pip install pyyaml
       - name: Check skill
         run: python scripts/check_skill.py
+      - name: Secrets and personal data
+        run: python assets/check-leaks.py . --history
       - name: Build skill
         run: bash scripts/build_skill.sh dist/app-dev-workflow.skill
       - uses: actions/upload-artifact@v4
