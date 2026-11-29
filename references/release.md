@@ -21,7 +21,7 @@
 
 ## 2. 鍵（Secrets）の登録（ユーザーが行う）
 
-Claude は鍵の値を見ない・受け取らない。必要な Secret の名前と、次のコマンドを報告に書いてユーザーに実行してもらう。
+Claude は鍵の値を見ない・受け取らない。Android の署名鍵は、案内スクリプト `assets/wizard/android-signing.ps1`（起動用 `android-signing.cmd`）をユーザーに渡して実行してもらうのを基本にする。署名鍵の作成、4 つの Secrets と `SIGNING_CERT_SHA256` の登録、確認までを 1 段ずつ案内する（作り方と渡し方は `references/wizard.md`）。この章の残りは、案内スクリプトが中で行っていることと、手で行う場合のコマンド。
 
 前提：`gh auth login` 済みで、リポジトリのフォルダにいる（または `--repo <owner>/<repo>` を付ける）。
 
