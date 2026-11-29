@@ -137,6 +137,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -148,12 +149,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/^versionName=//p' version.properties | tr -d '\r')
+          version=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*[=:][[:space:]]*//p' version.properties | tr -d '[:space:]')
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Version '$version' is not in the form x.y.z"
+            exit 1
+          fi
           tag="v${version}"
-          if gh release view "$tag" >/dev/null 2>&1; then
+          if out=$(gh release view "$tag" 2>&1); then
             echo "$tag is already released; nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
+          elif ! printf '%s' "$out" | grep -qi "not found"; then
+            echo "::error::Could not check release $tag: $out"
+            exit 1
           fi
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null && [ "$(git rev-parse "$tag^{commit}")" != "$GITHUB_SHA" ]; then
             echo "::error::Tag $tag already exists on another commit without a release; delete the tag or raise the version"
@@ -215,8 +223,10 @@ jobs:
           fi
       - name: Release notes
         if: steps.version.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          prev=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+          prev=$(git describe --tags --abbrev=0 --match 'v*' --exclude "$TAG" HEAD 2>/dev/null || true)
           {
             echo "## 変更点"
             if [ -n "$prev" ]; then
@@ -253,6 +263,12 @@ jobs:
 | `concurrency` で同時に走らせない | マージが続いたとき、Release の作成が競合しないように |
 | 版番号の Release が既にあれば何もしない | 版番号を上げない PR（README の修正など）をマージしてもリリースされない |
 | 同じ番号のタグが別のコミットに残っていたら止める | 古いコミットの中身で Release が作られるのを防ぐ |
+| 版番号が `x.y.z` の形でなければ止める | 読み取りに失敗して `v` だけのタグができるのを防ぐ |
+| Release の有無を確かめられないとき（API の一時的なエラーなど）は止める | 「無い」と誤って判定して作成に進むのを防ぐ |
+| main 以外のブランチでは動かさない（手動実行を含む） | マージしていないコードが Release になるのを防ぐ |
+
+- Web アプリは `version.properties` の代わりに `version.js` から読む：`version=$(sed -n 's/.*VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' version.js)`。あとは同じ（ビルドと署名の段は無く、Release に成果物は付けない）
+- 版番号を上げた PR を短い間に続けてマージすると、待ち行列の仕組みで途中の版の実行が取り消され、その版の Release が出ないことがある。版番号を上げる PR は、前の Release ができたのを確かめてから次をマージする
 - `gradlew` に実行権限が無いと失敗する。`git update-index --chmod=+x gradlew` でコミットしておく
 - 失敗したら `gh run view --log-failed` でログを読み、原因と対処を報告する。Secrets の問題ならユーザーに登録し直しを頼む（2 章）
 

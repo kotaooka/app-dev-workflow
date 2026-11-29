@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,11 +34,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python scripts/check_skill.py --print-version)
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Version '$version' is not in the form x.y.z"
+            exit 1
+          fi
           tag="v${version}"
-          if gh release view "$tag" >/dev/null 2>&1; then
+          if out=$(gh release view "$tag" 2>&1); then
             echo "$tag is already released; nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
+          elif ! printf '%s' "$out" | grep -qi "not found"; then
+            echo "::error::Could not check release $tag: $out"
+            exit 1
           fi
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null && [ "$(git rev-parse "$tag^{commit}")" != "$GITHUB_SHA" ]; then
             echo "::error::Tag $tag already exists on another commit without a release; delete the tag or raise the version"
@@ -52,8 +60,10 @@ jobs:
         run: bash scripts/build_skill.sh "dist/app-dev-workflow-${{ steps.version.outputs.tag }}.skill"
       - name: Release notes
         if: steps.version.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          prev=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+          prev=$(git describe --tags --abbrev=0 --match 'v*' --exclude "$TAG" HEAD 2>/dev/null || true)
           {
             echo "## 変更点"
             if [ -n "$prev" ]; then
