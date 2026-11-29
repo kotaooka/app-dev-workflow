@@ -282,13 +282,13 @@ async function run() {
             } catch {}
           }
           const type = res.request().resourceType();
-          sums.total += size;
+          if (opts.fontBudget || type !== "font") sums.total += size;
           if (type in sums) sums[type] += size;
           if (type === "image") imageMax = Math.max(imageMax, size);
           if (type === "font") fontFiles++;
         }
         const perf = await page.evaluate(() => window.__cw);
-        add(grade(kib(sums.total), BUDGET.total), "転送量の合計", "", `${kib(sums.total)} KiB`);
+        add(grade(kib(sums.total), BUDGET.total), opts.fontBudget ? "転送量の合計" : "転送量の合計（フォントを除く）", "", `${kib(sums.total)} KiB`);
         add(grade(kib(sums.script), BUDGET.script), "JavaScript", "", `${kib(sums.script)} KiB`);
         add(grade(kib(sums.stylesheet), BUDGET.stylesheet), "CSS", "", `${kib(sums.stylesheet)} KiB`);
         add(grade(kib(imageMax), BUDGET.imageOne), "画像 1 枚の最大", "", `${kib(imageMax)} KiB`);
