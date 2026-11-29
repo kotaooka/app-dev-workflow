@@ -53,6 +53,9 @@ def profile_not_tracked():
 
 def main():
     data, text = frontmatter()
+    if len(sys.argv) > 1 and sys.argv[1] == "--print-version":
+        print(data["metadata"]["version"])
+        return
     referenced_files(text)
     profile_not_tracked()
     tag = sys.argv[1] if len(sys.argv) > 1 else ""

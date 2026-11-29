@@ -12,11 +12,12 @@
 
 ## 1. 方針
 
-- リリースは GitHub Actions で自動にする。きっかけはタグ `v*`（例 `v1.2.0`）の push を既定とする（プロジェクトで別の決まりがあればそれに従う）
+- リリースは GitHub Actions で自動にする。きっかけは既定ブランチ（main）への push（PR のマージ）。版番号はリポジトリの 1 か所（Android は `version.properties`、Web は `version.js`）に書き、その番号の Release がまだ無ければ、workflow がテスト・ビルドしてタグ `v<版番号>` と Release を作る。既にあれば何もしない
+- つまり「版番号を上げた PR をマージする」ことがリリースになる。Claude はタグを自分で作らない（クラウドのセッションではタグの push と作成が権限で拒否されるため、どの環境でも止まらない方式にしている）
 - 成果物（APK・zip など）は GitHub Releases に付ける
 - PR ごとにテストを走らせる workflow（`on: pull_request` で `./gradlew test` など）も入れ、マージ前に通っていることを確かめられるようにする
 - 署名鍵・パスワード・API キーは GitHub Secrets に置き、リポジトリにもチャットにも出さない。登録はユーザーが自分の PC の PowerShell から `gh` で行う
-- Web アプリ（GitHub Pages など）は既定ブランチへのマージで公開される。それでもバージョンを残すため、リリースのときは `version.js` を書き換えてマージし、同じ番号のタグを push する。タグの workflow では `version.js` の番号とタグが一致するかを検査し、一致すれば GitHub Release（成果物なし、変更点のみ）を作る
+- Web アプリ（GitHub Pages など）は既定ブランチへのマージで公開される。同じ workflow の形で `version.js` の番号を読み、その Release が無ければ GitHub Release（成果物なし、変更点のみ）を作る
 
 ## 2. 鍵（Secrets）の登録（ユーザーが行う）
 
@@ -124,7 +125,8 @@ name: release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -141,12 +143,36 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Decide version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^versionName=//p' version.properties | tr -d '\r')
+          tag="v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already released; nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null && [ "$(git rev-parse "$tag^{commit}")" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag $tag already exists on another commit without a release; delete the tag or raise the version"
+            exit 1
+          fi
+          {
+            echo "skip=false"
+            echo "version=$version"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
+        if: steps.version.outputs.skip == 'false'
         with:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.skip == 'false'
       - name: Restore signing key
+        if: steps.version.outputs.skip == 'false'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -165,14 +191,13 @@ jobs:
             echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
       - name: Test
+        if: steps.version.outputs.skip == 'false'
         run: ./gradlew test --stacktrace
       - name: Build
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          IFS=. read -r major minor patch <<< "${version%%-*}"
-          code=$((major * 1000000 + minor * 10000 + patch * 100))
-          ./gradlew assembleRelease --stacktrace "-PversionName=${version}" "-PversionCode=${code}"
+        if: steps.version.outputs.skip == 'false'
+        run: ./gradlew assembleRelease --stacktrace
       - name: Verify signing certificate
+        if: steps.version.outputs.skip == 'false'
         env:
           EXPECTED: ${{ vars.SIGNING_CERT_SHA256 }}
         run: |
@@ -189,12 +214,13 @@ jobs:
             exit 1
           fi
       - name: Release notes
+        if: steps.version.outputs.skip == 'false'
         run: |
-          prev=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          prev=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
           {
             echo "## 変更点"
             if [ -n "$prev" ]; then
-              git log --no-merges --pretty='- %s' "${prev}..${GITHUB_REF_NAME}"
+              git log --no-merges --pretty='- %s' "${prev}..HEAD"
             else
               git log --no-merges --pretty='- %s' -n 30
             fi
@@ -202,12 +228,14 @@ jobs:
             echo "インストール方法は README を参照してください。"
           } > release-notes.md
       - name: Publish
+        if: steps.version.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          name="<app>-${GITHUB_REF_NAME}.apk"
+          name="<app>-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$name"
-          gh release create "$GITHUB_REF_NAME" "$name" --title "<アプリ名> ${GITHUB_REF_NAME}" --notes-file release-notes.md --verify-tag --latest
+          gh release create "$TAG" "$name" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
       - name: Remove signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
@@ -221,22 +249,34 @@ jobs:
 | 署名証明書の SHA-256 をログとジョブの要約に出し、リポジトリ変数 `SIGNING_CERT_SHA256` と比べる | Secrets を登録し直したときなどに、別の鍵で署名されるのを防ぐ |
 | テストが落ちたら止める | 壊れた版を出さない |
 | 鍵ファイルを最後に必ず消す（`if: always()`） | 途中で失敗しても鍵を残さない |
-| 前のタグからのコミットでリリースノートを作る | 何が変わったかを Release に残す |
-| `concurrency` で同時に走らせない | タグを続けて push したとき、Release の作成が競合しないように |
-
-- タグの push では `paths-ignore` が効かない。ドキュメントだけの変更ではタグを打たない
+| 前の版のタグからのコミットでリリースノートを作る | 何が変わったかを Release に残す |
+| `concurrency` で同時に走らせない | マージが続いたとき、Release の作成が競合しないように |
+| 版番号の Release が既にあれば何もしない | 版番号を上げない PR（README の修正など）をマージしてもリリースされない |
+| 同じ番号のタグが別のコミットに残っていたら止める | 古いコミットの中身で Release が作られるのを防ぐ |
 - `gradlew` に実行権限が無いと失敗する。`git update-index --chmod=+x gradlew` でコミットしておく
 - 失敗したら `gh run view --log-failed` でログを読み、原因と対処を報告する。Secrets の問題ならユーザーに登録し直しを頼む（2 章）
 
 ## 4. Android の署名設定
 
-`app/build.gradle.kts` で、署名とバージョンを環境変数・プロパティから読む。ローカルの debug ビルドは環境変数が無くても通るようにしておく。
+版番号はリポジトリの直下の `version.properties` の 1 か所に書く。
+
+```properties
+versionName=1.3.0
+```
+
+`app/build.gradle.kts` で、版番号をこのファイルから、署名を環境変数から読む。`versionCode` は版番号から計算する。ローカルの debug ビルドは環境変数が無くても通るようにしておく。
 
 ```kotlin
+val appVersionName: String = java.util.Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}.getProperty("versionName")
+val appVersionCode: Int = appVersionName.substringBefore("-").split(".").map { it.toInt() }
+    .let { (major, minor, patch) -> major * 1000000 + minor * 10000 + patch * 100 }
+
 android {
     defaultConfig {
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = project.findProperty("versionName") as String? ?: "0.0.0-dev"
+        versionName = project.findProperty("versionName") as String? ?: appVersionName
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: appVersionCode
     }
     signingConfigs {
         create("release") {
@@ -254,25 +294,22 @@ android {
 }
 ```
 
-- `versionCode` は上がり続ける必要がある（下がると上書きインストールできない）。リリースの workflow はタグの番号から `major × 1000000 + minor × 10000 + patch × 100` で決める（`v1.3.0` → `1030000`）。番号が版の順に必ず増え、CI の実行回数に左右されない
+- `versionCode` は上がり続ける必要がある（下がると上書きインストールできない）。版番号から `major × 1000000 + minor × 10000 + patch × 100` で決める（`1.3.0` → `1030000`）。番号が版の順に必ず増え、CI の実行回数に左右されない。minor と patch は 99 までにする
 - 版と版の間が 100 以上あくので、実機で試すローカルビルドには「これから出す版の値 − 1」（`v1.3.0` を出す前なら `1029999`）を使える。入っている版より大きく、正式版より小さいので、試した後に正式版を上書きできる（`references/android.md` の 6 章）
 
 ## 5. リリースの手順
 
-1. SKILL.md の 4 章のテストがすべて通っていることを確かめる
-2. README と変更点を更新してコミットし、PR を作る。CI が通り、SKILL.md の「リリース前の確認」でユーザーの OK をもらったら Claude がマージする
-3. Claude がバージョン番号を決め、既定ブランチの最新のコミットにタグを打って push する（2 の OK で足り、改めての了承は要らない）。番号はセマンティックバージョニングで、不具合修正は 3 桁目、機能追加は 2 桁目、データ形式や操作が前と両立しない変更は 1 桁目を上げる。初版は `v1.0.0`
-
-```bash
-git tag v1.2.0
-git push origin v1.2.0
-```
-
-4. CI の結果を確かめる
+1. 版番号を決める。セマンティックバージョニングで、不具合修正は 3 桁目、機能追加は 2 桁目、データ形式や操作が前と両立しない変更は 1 桁目を上げる。初版は `1.0.0`
+2. 同じ PR の中で、版番号のファイル（`version.properties` か `version.js`）と README・変更点を更新する
+3. SKILL.md の 4 章のテストを通し、「リリース前の確認」でユーザーの OK をもらってから Claude がマージする（改めての了承は要らない）。マージがそのままリリースになる
+4. release workflow の結果を確かめる
 
 ```bash
 gh run list --workflow release.yml --limit 1
-gh release view v1.2.0
+gh release view v1.3.0
 ```
 
-5. Release に成果物が付いたことを確かめてから、インストール方法（`references/android.md` の 7 章）とともに報告する。CI が失敗したらログ（`gh run view --log-failed`）を読み、原因と対処を報告する
+5. Release に成果物が付いたことを確かめてから、インストール方法（`references/android.md` の 7 章）とともに報告する。workflow が失敗したらログ（`gh run view --log-failed`）を読み、原因と対処を報告する
+
+- `gh` が使えない環境（クラウドのセッションで GraphQL が拒否されるなど）では、REST API（`gh api repos/<owner>/<repo>/actions/runs`、`gh api repos/<owner>/<repo>/releases/tags/<tag>`）で確かめる
+- 版番号を上げない PR は、マージしてもリリースされない。リリースしたいのに番号を上げ忘れたら、番号を上げる PR を追加で出す

@@ -24,7 +24,7 @@
 - <作業中に分かった癖・回避策をここに書き足す>
 
 ## リリース
-- タグ `v*` の push で自動リリース（`.github/workflows/release.yml`）。
+- 版番号（`version.properties` か `version.js`）を上げた PR を main にマージすると自動リリース（`.github/workflows/release.yml`）。Claude はタグを作らない。
 - Secrets：<名前の一覧>
 - 署名証明書の SHA-256：<値>（`apksigner verify --print-certs` で確認）
 

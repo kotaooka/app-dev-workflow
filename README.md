@@ -13,7 +13,7 @@ Claude にアプリを作らせるときの進め方をまとめた Agent Skill�
 | 5 | 実装 | — |
 | 6 | テスト・検証（自動テスト、画面幅とテーマごとのスクリーンショット、エミュレーター、実機） | — |
 | 7 | テスト結果とスクリーンショットを見せる | OK を出す |
-| 8 | マージ → タグの push → GitHub Actions による自動リリース | — |
+| 8 | 版番号を上げた PR をマージ → GitHub Actions がタグと Release を作る | — |
 | 9 | 報告（やったこと／確かめた方法と結果／残っている問題） | — |
 
 不具合修正は、Issue の起票 → 再現 → 失敗するテストを先に書く → 修正、の順で進める。
@@ -81,7 +81,7 @@ scripts/                 スキルの検査と .skill の作成（このリポ�
 
 ## リリース
 
-`SKILL.md` の `metadata.version` を上げてマージし、同じ番号のタグ（例 `v1.1.0`）を push すると、GitHub Actions が検査して `.skill` を Releases に出す。
+`SKILL.md` の `metadata.version` を上げた PR を main にマージすると、GitHub Actions が検査して、タグ `v<版番号>` と `.skill` 付きの Release を作る。版番号を上げない PR ではリリースされない。
 
 ## ライセンス
 

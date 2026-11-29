@@ -226,7 +226,7 @@ adb -s <adb devices に出た名前> install -r (Get-ChildItem .\release\*.apk |
 ## 8. バージョン情報とリポジトリへのリンク
 
 - 設定画面かアプリ情報の画面に、バージョン番号とリポジトリの URL を出す
-- 番号は `packageManager.getPackageInfo(packageName, 0).versionName` で読む。CI がタグから `versionName` を入れる（`references/release.md` の 3・4 章）ので、コードに番号を書かない。ローカルのビルドでは `0.0.0-dev` と出る
+- 番号は `packageManager.getPackageInfo(packageName, 0).versionName` で読む。Gradle が `version.properties` から `versionName` を入れる（`references/release.md` の 4 章）ので、コードに番号を書かない
 - スマホ：リンクを押すとブラウザで開く（`Intent.ACTION_VIEW`）
 - Fire TV：ブラウザが無いことがあるので、URL を文字で出し、スマホで読める QR コードも出す。QR の生成に ZXing の core（Apache-2.0、MIT と両立）を使ってよい。`ACTION_VIEW` を使う場合は、開けるアプリが無いときに落ちないようにする
 
