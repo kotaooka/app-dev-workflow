@@ -1,0 +1,52 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Check skill and version
+        run: python scripts/check_skill.py "$GITHUB_REF_NAME"
+      - name: Build skill
+        run: bash scripts/build_skill.sh "dist/app-dev-workflow-${GITHUB_REF_NAME}.skill"
+      - name: Release notes
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            echo "## 変更点"
+            if [ -n "$prev" ]; then
+              git log --no-merges --pretty='- %s' "${prev}..${GITHUB_REF_NAME}"
+            else
+              git log --no-merges --pretty='- %s' -n 30
+            fi
+            echo
+            echo "インストール方法は README を参照してください。"
+          } > release-notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/app-dev-workflow-${GITHUB_REF_NAME}.skill" \
+            --title "app-dev-workflow ${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md \
+            --verify-tag \
+            --latest
