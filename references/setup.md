@@ -15,6 +15,10 @@ SKILL.md の 2 章・5 章の詳細。
 |---|---|---|
 | `CLAUDE.md` | 作業ルール・コミットの規則・この PC と実機の環境・リリースの情報 | `assets/CLAUDE.md.template` |
 | `.claude/settings.json` | コミットとPRに Claude の帰属表示を付けない設定 | `assets/claude-settings.json` |
+| `scripts/check-leaks.py` | 秘密情報・個人情報の漏れの検査 | `assets/check-leaks.py` |
+| `.github/workflows/security.yml` | 漏れ（check-leaks・gitleaks）と依存の脆弱性（OSV-Scanner）の検査 | `assets/workflows/security.yml` |
+| `.github/dependabot.yml` | 依存と Actions の更新の PR | `references/security.md` の例 |
+| `.gitignore` | `.env`・署名鍵・`local.properties`・`CLAUDE.local.md` を入れる | — |
 | `.github/ISSUE_TEMPLATE/` | 不具合（現象・期待する動き・再現手順・根拠・環境）と改善（困っていること・提案・完了の条件・根拠）のテンプレート | `assets/ISSUE_TEMPLATE/` |
 
 あわせて、Issue のラベルを作っておく（既にあれば何もしない）。
@@ -30,6 +34,7 @@ CLAUDE.md は次のセッションの Claude が最初に読む。環境につ�
 
 - 作業中に分かった環境の事実（JDK・SDK の場所、AVD 名、実機の接続方法と IP、シェル（PowerShell・Git Bash など）の癖、ビルドの落とし穴と回避策）は、分かった時点で CLAUDE.md に書き足し、同じ PR でコミットする
 - 署名証明書の SHA-256、Secrets の名前など、リリースに要る情報も書く（値そのものが秘密のものは書かない）
+- 公開リポジトリでは、実機の IP アドレス・シリアル番号、PC のユーザー名を含むパスなど個人の情報を CLAUDE.md に書かず、`.gitignore` に入れた `CLAUDE.local.md` に書く（Claude Code はどちらも読む）。新しいリポジトリでは GitHub の秘密情報のスキャンと Dependabot を有効にしてもらう（`references/security.md` の 3 章）
 - 古くなった記述は消す。推測は書かず、確かめた事実だけを書く
 - 署名鍵・API キーなどの秘密情報は Claude が受け取らない。ユーザーが自分の PC で登録できるよう、案内スクリプトを作って渡す（`references/wizard.md`、登録する中身は `references/release.md`）
 

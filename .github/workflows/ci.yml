@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -21,6 +23,8 @@ jobs:
         run: pip install pyyaml
       - name: Check skill
         run: python scripts/check_skill.py
+      - name: Secrets and personal data
+        run: python assets/check-leaks.py . --history
       - name: Build skill
         run: bash scripts/build_skill.sh dist/app-dev-workflow.skill
       - uses: actions/upload-artifact@v4

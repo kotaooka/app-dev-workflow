@@ -18,6 +18,7 @@
 - Issue を直すコミットには `Fixes #番号` を付ける。1 つのコミットに複数の Issue の修正を混ぜない。
 
 ## この PC（<profile の OS>）の環境
+- 実機の IP アドレス・シリアル番号、PC のユーザー名を含むパスは、公開リポジトリでは `CLAUDE.local.md`（`.gitignore` 済み）に書く。ここには公開してよいことだけを書く。
 - JDK：<パス>（gradlew の前に `JAVA_HOME` を設定する）
 - Android SDK：<パス>
 - エミュレーター：<AVD 名（機種・API・イメージ）>
