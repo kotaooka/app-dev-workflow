@@ -17,7 +17,7 @@ SECRET_PATTERNS = [
 ]
 
 PII_PATTERNS = [
-    ("メールアドレス", re.compile(r"(?<![\w.])(?!(?:this|super|return|break|continue)@)[A-Za-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}\b")),
+    ("メールアドレス", re.compile(r"(?<![\w.])(?!(?:this|super|return|break|continue)@)[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")),
     ("電話番号", re.compile(r"(?<![\d.\-])(?:0\d{1,4}-\d{1,4}-\d{3,4}|0[789]0-?\d{4}-?\d{4})(?![\d\-])")),
     ("プライベート IP アドレス", re.compile(r"(?<![\d.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})(?![\d.])")),
     ("ユーザー名を含むパス", re.compile(r"(?i)(?:[A-Z]\\?:\\{1,2}Users\\{1,2}(?!Public\b|Default\b|%|\$|<|\{)[^\\/\s\"'<>]+|/Users/(?!Shared\b|\$|<|\{)[^/\s\"'<>]+|/home/(?!runner\b|user\b|\$|<|\{)[^/\s\"'<>]+)")),
@@ -27,7 +27,7 @@ EMAIL_OK = re.compile(r"(?i)@(?:users\.noreply\.github\.com|example\.(?:com|org|
 
 SENSITIVE_FILES = [
     ("環境変数ファイル", ["*.env", ".env", ".env.*"], [".env.example", ".env.sample", ".env.template", ".dev.vars.example"]),
-    ("署名鍵・証明書", ["*.jks", "*.keystore", "*.p12", "*.pfx", "*.pem", "*.key", "id_rsa", "id_ed25519"], []),
+    ("署名鍵・証明書", ["*.jks", "*.keystore", "*.p12", "*.pfx", "id_rsa", "id_ed25519"], []),
     ("ローカル設定（ユーザー名や SDK のパスを含みやすい）", ["local.properties", "CLAUDE.local.md", ".claude/settings.local.json"], []),
     ("認証情報のファイル", ["credentials.json", "*service-account*.json", "keystore.properties"], []),
 ]
@@ -57,6 +57,11 @@ def allowed(text, rules):
     return any(r.search(text) for r in rules)
 
 
+def phone_like(hit):
+    digits = re.sub(r"\D", "", hit)
+    return len(digits) in (10, 11)
+
+
 def scan_line(text, where, rules, findings, pii=True):
     for name, pat in SECRET_PATTERNS:
         for m in pat.finditer(text):
@@ -69,6 +74,8 @@ def scan_line(text, where, rules, findings, pii=True):
         for m in pat.finditer(text):
             hit = m.group(0)
             if name == "メールアドレス" and EMAIL_OK.search(hit):
+                continue
+            if name == "電話番号" and not phone_like(hit):
                 continue
             if not allowed(f"{where} {hit}", rules):
                 findings.append(("WARN", name, where, hit))
@@ -93,6 +100,13 @@ def scan_files(root, rules, findings):
         if Path(rel).suffix.lower() in BINARY_EXT:
             continue
         path = root / rel
+        if Path(rel).suffix.lower() in (".pem", ".key", ".crt", ".cer"):
+            try:
+                head = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                head = ""
+            if "PRIVATE KEY" not in head and not allowed(rel, rules):
+                findings.append(("WARN", "証明書・鍵のファイル（秘密鍵は含まない）", rel, "公開してよいものか確かめる"))
         try:
             data = path.read_bytes()
         except OSError:
@@ -107,14 +121,20 @@ def scan_history(root, rules, findings):
     out = git(["log", "--all", "-p", "--no-color", "--unified=0", "--format=commit %h"], root)
     commit = "?"
     current = "?"
+    lineno = 0
     found = []
+    hunk = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
     for line in out.splitlines():
         if line.startswith("commit "):
             commit = line.split(" ", 1)[1]
         elif line.startswith("+++ "):
             current = line[6:] if line.startswith("+++ b/") else "?"
+        elif line.startswith("@@"):
+            m = hunk.match(line)
+            lineno = int(m.group(1)) if m else 0
         elif line.startswith("+") and Path(current).suffix.lower() not in BINARY_EXT:
-            scan_line(line[1:], f"{commit} {current}", rules, found, pii=Path(current).name not in PII_SKIP_FILES)
+            scan_line(line[1:], f"{commit} {current}:{lineno}", rules, found, pii=Path(current).name not in PII_SKIP_FILES)
+            lineno += 1
     seen = {(f[1], f[3]) for f in findings}
     for f in found:
         key = (f[1], f[3])
@@ -130,6 +150,9 @@ def main():
     ap.add_argument("--strict", action="store_true", help="WARN（個人情報の疑い）でも終了コード 1")
     args = ap.parse_args()
     root = Path(args.root).resolve()
+    if not root.is_dir():
+        print(f"フォルダが見つかりません: {root}")
+        sys.exit(2)
     if not (root / ".git").exists() and not git(["rev-parse", "--git-dir"], root).strip():
         print(f"git リポジトリではありません: {root}")
         sys.exit(2)

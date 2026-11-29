@@ -1,1 +1,2 @@
-assets/check-leaks\.py
+^assets/check-leaks\.py:(?:[1-9]|[12][0-9])(?!\d)
+^[0-9a-f]+ assets/check-leaks\.py:(?:[1-9]|[12][0-9])(?!\d)
