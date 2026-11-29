@@ -73,7 +73,12 @@ bash scripts/build_skill.sh dist/app-dev-workflow.skill --with-profile
 ## ファイル構成
 
 ```
-SKILL.md                 全体の流れと既定の決めごと
+SKILL.md                 全体の流れと判断、既定の決めごと（詳細は references/ を必要なときに読む）
+references/spec.md       インタビュー・デザイン案・仕様書
+references/setup.md      リポジトリの準備・CLAUDE.md・作業前のテスト・Git の決まり
+references/testing.md    テストを先に書く・検証の項目
+references/review.md     コードレビュー・リリース前の確認・セキュリティの確認
+references/debug.md      不具合修正の手順
 profile.example.md       利用者の設定の記入例
 references/web.md        Web ツール（レスポンシブ、ダーク／ライト、UI/UX、確かめ方）
 references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb）
