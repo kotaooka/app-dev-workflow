@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Check skill
+        run: python scripts/check_skill.py
+      - name: Build skill
+        run: bash scripts/build_skill.sh dist/app-dev-workflow.skill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-dev-workflow-skill
+          path: dist/app-dev-workflow.skill
+          retention-days: 14

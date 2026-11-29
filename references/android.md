@@ -1,0 +1,238 @@
+# Android（スマホ・Fire TV）
+
+コマンド例は Windows の PowerShell 7 向け。profile のシェルが違えば書き換える。
+
+## 目次
+
+1. 対象の端末
+2. インタビューで追加で聞くこと
+3. Fire TV 対応で必要なこと
+4. データの移行（書き出し・読み込み）
+5. ローカルのエミュレーターで確かめる
+6. 実機で確かめる（Claude が行う）
+7. 実機へのインストール（adb）
+8. バージョン情報とリポジトリへのリンク
+9. 更新
+
+## 1. 対象の端末
+
+対象はユーザーの手持ちの端末（profile の「手持ちの端末」）。
+
+- `minSdk` は、手持ちの端末で一番古いものの API レベルに合わせる（例：Fire OS 7 の Fire TV なら 28）。スマホ専用のアプリでも、特に理由が無ければ同じ値にしておく
+- `targetSdk` と `compileSdk` は作成時点の最新の安定版にする
+- 一番古い端末より新しい API の機能を使うときは `Build.VERSION.SDK_INT` で分岐する
+- Fire OS と Android の対応：Fire OS 7 は Android 9（API 28）、Fire OS 8 は Android 11（API 30）
+- Fire TV の新しい機種には Vega OS（Android ではない）で動くものがあり、APK を入れられない（例：2025 年の Fire TV Stick 4K Select）。端末が増えたら、Fire OS か Vega OS かを確かめる
+
+## 2. インタビューで追加で聞くこと
+
+- 対象：スマホだけか、Fire TV（テレビ）もか。両方なら 1 つの APK で両対応にするのを既定とする
+- パッケージ名（例 `io.github.<user>.<app>`）。公開後は変えられないので最初に決める
+- 権限（ネットワーク・ストレージ・カメラなど）。要らない権限は付けない
+
+## 3. Fire TV 対応で必要なこと
+
+Fire TV はタッチ画面が無く、リモコンの十字キーで操作する。スマホ向けのまま入れると、ホーム画面に出ない・操作できない画面ができる。
+
+- `AndroidManifest.xml`
+  - 起動 Activity に `android.intent.category.LEANBACK_LAUNCHER` を加える
+  - `<uses-feature android:name="android.software.leanback" android:required="false" />`
+  - `<uses-feature android:name="android.hardware.touchscreen" android:required="false" />`
+  - `<application android:banner="@drawable/banner">`（320×180 px のバナー画像）
+- すべての操作できる要素にフォーカスが当たり、十字キーで順に移れること。フォーカス中の要素が見て分かること
+- 戻るボタンで前の画面に戻れること
+- 完了の条件に「リモコン（十字キー・決定・戻る）だけで全画面を操作できる」を入れる
+
+## 4. データの移行（書き出し・読み込み）
+
+データを保存するアプリには必ず付ける（SKILL.md の既定）。
+
+- 形式は JSON。先頭に `"schemaVersion"` と `"app"`（パッケージ名）を入れ、読み込み時に検査する。古い版の形式は変換して読み込む
+- スマホ：ストレージアクセスフレームワーク（`ActivityResultContracts.CreateDocument` / `OpenDocument`）でユーザーが保存先・読み込むファイルを選ぶ。ストレージ権限は要らない
+- Fire TV：ファイルを選ぶ画面が無い、または使いにくいことがある。アプリ専用フォルダ（`getExternalFilesDir(null)`）への書き出し・読み込みも用意し、PC とは adb でやり取りする
+
+```powershell
+adb -s <端末> pull /sdcard/Android/data/<パッケージ名>/files/backup.json .\backup.json
+```
+
+```powershell
+adb -s <端末> push .\backup.json /sdcard/Android/data/<パッケージ名>/files/backup.json
+```
+
+- スマホで書き出したファイルを Fire TV で読み込める（逆も）ことを、両方の端末の構成がある場合は確かめる
+- 読み込みは上書きか追加かを仕様で決め、上書きの前には確認を出す
+
+## 5. ローカルのエミュレーターで確かめる
+
+エミュレーターはユーザーの PC（Windows）にある。Claude がその PC 上で動いている（ローカルの Claude Code、またはクラウドのセッションに PC を接続している）ときは、Claude が直接使ってよい。PC につながっていないクラウドのセッションでは、ユーザーの PC に接続を依頼するか（list_computer_folders → request_computer_folder）、ユーザーに次のコマンドの実行を頼む。
+
+`emulator` と `adb` は Android SDK の `emulator` と `platform-tools` にある。PATH に無ければ `$env:LOCALAPPDATA\Android\Sdk\` 以下を探す。
+
+```powershell
+emulator -list-avds
+```
+
+```powershell
+Start-Process emulator -ArgumentList "-avd", "<AVD名>"
+```
+
+```powershell
+adb wait-for-device
+```
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+```powershell
+adb -e install -r app\build\outputs\apk\debug\app-debug.apk
+```
+
+```powershell
+adb -e shell am start -n <パッケージ名>/.MainActivity
+```
+
+スクリーンショット（端末内に保存してから取り出す）：
+
+```powershell
+adb -e shell screencap -p /sdcard/screen.png
+```
+
+```powershell
+adb -e pull /sdcard/screen.png .\screen.png
+```
+
+ログ（落ちたとき）：
+
+```powershell
+adb -e logcat -d *:E
+```
+
+- 確認に使う AVD は 2 つ。スマホは手持ちのスマホと同じ API レベルのスマホ用イメージ、Fire TV は手持ちの Fire TV と同じ API レベルの Android TV 用イメージ。無ければユーザーに作成を頼む（Android Studio の Device Manager）
+- 十字キーの操作は `adb -e shell input keyevent DPAD_DOWN`（`DPAD_UP` `DPAD_LEFT` `DPAD_RIGHT` `DPAD_CENTER` `BACK`）で再現できる
+- 複数の AVD を同時に起動したときは `-e` ではなく `-s emulator-5554` のように指定する
+- 自動テスト（`.\gradlew.bat test`、エミュレーターが要るものは `.\gradlew.bat connectedAndroidTest`）があれば実行する
+- エミュレーターで確かめられるのは動作まで。実機固有の問題（画面サイズ・性能・リモコンの癖）は「実機で未確認」と書く
+
+## 6. 実機で確かめる（Claude が行う）
+
+エミュレーターでは分からない、実際の画面サイズ・リモコンの癖・回線断の挙動を確かめる。Claude がユーザーの PC 上で動いていて（ローカルの Claude Code、またはクラウドのセッションに PC を接続している）、実機が adb でつながるときに行う。
+
+### つなぐ
+
+- 接続方法は CLAUDE.md の「実機」に書いてある。無ければユーザーに聞き、つながったら CLAUDE.md に書き足す
+- Fire TV：`adb connect <IP>:5555`。Wi-Fi を切ると adb も切れる
+- スマホ：USB ならシリアルで、ワイヤレスデバッグならポートが毎回変わるので `adb mdns services` で探すか、画面の「IP アドレスとポート」をユーザーに聞く。画面がすぐロックされるので、操作の前にユーザーに解除を頼む
+- 複数台つながるので、コマンドには必ず `-s <シリアルか IP:ポート>` を付ける
+
+### 守ること
+
+- 実機に入っているのはユーザーが実際に使っているアプリとデータ。アンインストール・`pm clear`・データ削除は、ユーザーの許可なくしない。データを消す試験（書き出し → 削除 → 読み込み）はエミュレーターで行う
+- 上書きインストールできるのは、同じ署名鍵で、`versionCode` が入っている版以上のものだけ。debug 版は署名が違うので入れない（入れるにはアンインストールが要り、データが消える）
+
+### 試す版を入れる
+
+入っている版を確かめる。
+
+```powershell
+adb -s <端末> shell dumpsys package <パッケージ名> | Select-String "versionCode|versionName"
+```
+
+ローカルでリリース鍵の署名つきビルドを作る。署名の設定は環境変数 `ANDROID_KEYSTORE_PATH`・`ANDROID_KEYSTORE_PASSWORD`・`ANDROID_KEY_ALIAS`・`ANDROID_KEY_PASSWORD` から読む（`references/release.md` の 4 章）ので、その PC のユーザー環境変数に設定されていること。無ければユーザーに設定を頼む（Claude は値を受け取らない）。`versionCode` は、これから出す版の値から 1 引いた値にする。入っている版より大きく、正式なリリース版よりは小さくなるので、試した後に正式版を上書きできる（番号の決め方は `references/release.md` の 4 章）。PowerShell では `-P` の引数を引用符で囲む（囲まないと `=` で分割される）。
+
+```powershell
+.\gradlew.bat assembleRelease "-PversionCode=1029999" "-PversionName=1.3.0-local"
+```
+
+```powershell
+adb -s <端末> install -r app\build\outputs\apk\release\app-release.apk
+```
+
+### 画面と操作を確かめる
+
+- スクリーンショット・十字キーの操作は 5 章と同じコマンドに `-s <端末>` を付ける
+- 画面の要素とフォーカスの位置は、画面の構造を書き出して確かめる。Fire TV で「今どこにフォーカスがあるか」を見るのに使える（`focused="true"` の要素を探す）
+
+```powershell
+adb -s <端末> shell uiautomator dump /sdcard/ui.xml
+```
+
+```powershell
+adb -s <端末> pull /sdcard/ui.xml .\ui.xml
+```
+
+### 回線が切れたときの挙動
+
+Wi-Fi 経由の adb は回線を切ると切れるので、端末上でスクリプトを動かし、切断中の画面を端末に保存させて、再接続後に取り出す（Fire TV で動くことを確かめた方法）。
+
+```powershell
+adb -s <端末> shell "nohup sh -c 'svc wifi disable; sleep 45; screencap -p /sdcard/n1.png; uiautomator dump /sdcard/n1.xml; svc wifi enable' >/dev/null 2>&1 &"
+```
+
+1 分ほど待って `adb connect` し直し、`/sdcard/n1.png` と `/sdcard/n1.xml` を pull する。USB でつないだスマホなら adb は切れないので、そのまま観察できる。
+
+### 報告
+
+- 実機で確かめたものは「実機（Fire TV）で確認」のように端末名を書く。確かめていない端末は「未確認」
+- 新しく分かった接続方法・癖は CLAUDE.md に書き足す
+
+## 7. 実機へのインストール（adb）
+
+ユーザーが自分の PC から行う。報告には、そのアプリ用に値を埋めたコマンドを添える。
+
+### スマホ（ワイヤレスデバッグ）
+
+1. 開発者向けオプション → ワイヤレスデバッグをオン → 「ペア設定コードによるデバイスのペア設定」
+2. 画面の IP アドレス・ポート・コードで：
+
+```powershell
+adb pair <IP>:<ペア設定用ポート>
+```
+
+```powershell
+adb connect <IP>:<接続用ポート>
+```
+
+USB でつなぐ場合は、USB デバッグをオンにしてケーブルで接続すればこの手順は要らない。
+
+### Fire TV
+
+1. 設定 → マイ Fire TV → 開発者オプション → ADB デバッグをオン（開発者オプションが無ければ、マイ Fire TV → バージョン情報 → 端末名を 7 回選ぶと出る）
+2. 設定 → マイ Fire TV → バージョン情報 → ネットワーク で IP アドレスを見て：
+
+```powershell
+adb connect <IP>:5555
+```
+
+初回は Fire TV の画面に出る接続許可を承認する。
+
+### インストール
+
+```powershell
+gh release download --repo <owner>/<repo> --pattern "*.apk" --dir .\release --clobber
+```
+
+```powershell
+adb devices
+```
+
+```powershell
+adb -s <adb devices に出た名前> install -r (Get-ChildItem .\release\*.apk | Select-Object -First 1).FullName
+```
+
+- `-r` は上書きインストール。署名鍵が前の版と違うと `INSTALL_FAILED_UPDATE_INCOMPATIBLE` で失敗する（その場合はアンインストールが必要で、アプリ内のデータは消える）
+- 複数台つないでいるときは `-s` で送り先を指定する
+
+## 8. バージョン情報とリポジトリへのリンク
+
+- 設定画面かアプリ情報の画面に、バージョン番号とリポジトリの URL を出す
+- 番号は `packageManager.getPackageInfo(packageName, 0).versionName` で読む。CI がタグから `versionName` を入れる（`references/release.md` の 3・4 章）ので、コードに番号を書かない。ローカルのビルドでは `0.0.0-dev` と出る
+- スマホ：リンクを押すとブラウザで開く（`Intent.ACTION_VIEW`）
+- Fire TV：ブラウザが無いことがあるので、URL を文字で出し、スマホで読める QR コードも出す。QR の生成に ZXing の core（Apache-2.0、MIT と両立）を使ってよい。`ACTION_VIEW` を使う場合は、開けるアプリが無いときに落ちないようにする
+
+## 9. 更新
+
+ストアを通さないので自動では更新されない。既定は、新しい Release が出たら 7 章の手順で `install -r` し直す（データは残る）。
+
+- 更新の手間が大きいアプリでは、起動時に GitHub Releases の最新版（`https://api.github.com/repos/<owner>/<repo>/releases/latest`）を確かめて新しい版を知らせる機能を、インタビューで提案する。付けるとネットワーク権限が要る
+- 上書きインストールの条件：同じパッケージ名・同じ署名鍵・`versionCode` が前より大きい
