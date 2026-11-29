@@ -133,22 +133,37 @@ function Invoke-Stages {
     Say "  パスワードは画面に表示されません。忘れると同じアプリとして更新できなくなるので、パスワード管理アプリなどに控えてください。"
     $script:Password = Ask-Secret "keystore のパスワード（6 文字以上）"
     if ($script:Password.Length -lt 6) { Fail "パスワードは 6 文字以上にしてください" }
+    $script:KeyPassword = $script:Password
     $env:WIZARD_KS_PASS = $script:Password
+    $env:WIZARD_KEY_PASS = $script:KeyPassword
     try {
         if (Test-Path $script:Keystore) {
             Step "既にある keystore を使います: $script:Keystore"
+            $keySecure = Read-Host "  鍵のパスワード（keystore のパスワードと同じなら何も入れずに Enter）" -AsSecureString
+            $keyPlain = [System.Net.NetworkCredential]::new("", $keySecure).Password
+            if ($keyPlain) { $script:KeyPassword = $keyPlain }
+            $env:WIZARD_KEY_PASS = $script:KeyPassword
             if (-not $DryRun) {
                 & $script:Keytool -list -keystore $script:Keystore -storepass:env WIZARD_KS_PASS -alias $script:Alias *> $null
-                if ($LASTEXITCODE -ne 0) { Fail "パスワードか別名が違います" }
+                if ($LASTEXITCODE -ne 0) { Fail "keystore のパスワードか別名が違います" }
+                $probe = [System.IO.Path]::GetTempFileName()
+                try {
+                    & $script:Keytool -certreq -keystore $script:Keystore -storepass:env WIZARD_KS_PASS -alias $script:Alias -keypass:env WIZARD_KEY_PASS -file $probe *> $null
+                    if ($LASTEXITCODE -ne 0) { Fail "鍵のパスワードが違います" }
+                }
+                finally {
+                    Remove-Item $probe -ErrorAction SilentlyContinue
+                }
             }
-            Done "既存の keystore を確認しました"
+            Done "既存の keystore と鍵のパスワードを確認しました"
         }
         else {
             $cn = Ask "証明書に入れる名前（CN）" $env:USERNAME
+            $cn = [regex]::Replace($cn, '([\\,=+<>#;"])', '\$1')
             if (-not (Confirm-Step "$script:Keystore に新しい署名鍵を作りますか")) { Fail "作成を取りやめました" }
             if (-not $DryRun) { New-Item -ItemType Directory -Force -Path (Split-Path $script:Keystore) | Out-Null }
             Run "keytool -genkeypair -keystore $script:Keystore -alias $script:Alias" {
-                & $script:Keytool -genkeypair -v -keystore $script:Keystore -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias $script:Alias -dname "CN=$cn" -storepass:env WIZARD_KS_PASS -keypass:env WIZARD_KS_PASS
+                & $script:Keytool -genkeypair -v -keystore $script:Keystore -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias $script:Alias -dname "CN=$cn" -storepass:env WIZARD_KS_PASS -keypass:env WIZARD_KEY_PASS
             }
             Done "署名鍵を作りました: $script:Keystore（必ずバックアップしてください）"
         }
@@ -167,6 +182,7 @@ function Invoke-Stages {
     }
     finally {
         Remove-Item Env:WIZARD_KS_PASS -ErrorAction SilentlyContinue
+        Remove-Item Env:WIZARD_KEY_PASS -ErrorAction SilentlyContinue
     }
 
     Stage "GitHub に登録する"
@@ -177,10 +193,11 @@ function Invoke-Stages {
     $base64 = if ($DryRun) { "" } else { [Convert]::ToBase64String([IO.File]::ReadAllBytes($script:Keystore)) }
     Run "gh secret set ANDROID_KEYSTORE_BASE64" { & gh secret set ANDROID_KEYSTORE_BASE64 --repo $script:Repo --body $base64 }
     Run "gh secret set ANDROID_KEYSTORE_PASSWORD" { & gh secret set ANDROID_KEYSTORE_PASSWORD --repo $script:Repo --body $script:Password }
-    Run "gh secret set ANDROID_KEY_PASSWORD" { & gh secret set ANDROID_KEY_PASSWORD --repo $script:Repo --body $script:Password }
+    Run "gh secret set ANDROID_KEY_PASSWORD" { & gh secret set ANDROID_KEY_PASSWORD --repo $script:Repo --body $script:KeyPassword }
     Run "gh secret set ANDROID_KEY_ALIAS" { & gh secret set ANDROID_KEY_ALIAS --repo $script:Repo --body $script:Alias }
     Run "gh variable set SIGNING_CERT_SHA256" { & gh variable set SIGNING_CERT_SHA256 --repo $script:Repo --body $script:Sha256 }
     $script:Password = $null
+    $script:KeyPassword = $null
     Done "Secrets と Variables を登録しました"
 
     Stage "確認"

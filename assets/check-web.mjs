@@ -92,7 +92,21 @@ function pageChecks() {
     const text = [...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join("");
     return text.length > 0;
   };
-  const rects = interactive.map((el) => ({ el, r: el.getBoundingClientRect() }));
+  const targetRect = (el) => {
+    const r = el.getBoundingClientRect();
+    if (el.tagName !== "INPUT" || !el.labels || !el.labels.length) return r;
+    let { left, top, right, bottom } = r;
+    for (const label of el.labels) {
+      const l = label.getBoundingClientRect();
+      if (!l.width || !l.height) continue;
+      left = Math.min(left, l.left);
+      top = Math.min(top, l.top);
+      right = Math.max(right, l.right);
+      bottom = Math.max(bottom, l.bottom);
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
+  const rects = interactive.map((el) => ({ el, r: targetRect(el) }));
   for (const { el, r } of rects) {
     if (inText(el)) continue;
     if (r.width < 44 || r.height < 44) {
@@ -106,7 +120,9 @@ function pageChecks() {
     const by = el.getAttribute("aria-labelledby");
     const byText = by ? by.split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join("") : "";
     const imgAlt = [...el.querySelectorAll("img[alt]")].map((i) => i.alt).join("");
-    return (el.innerText || "").trim() + label + byText + imgAlt;
+    const svgTitle = [...el.querySelectorAll("svg title")].map((t) => t.textContent).join("");
+    const childLabel = [...el.querySelectorAll("[aria-label]")].map((c) => c.getAttribute("aria-label")).join("");
+    return (el.innerText || "").trim() + label + byText + imgAlt + svgTitle + childLabel;
   };
   for (const el of interactive) {
     const tag = el.tagName;
@@ -172,6 +188,7 @@ function pageChecks() {
     const fg = parse(s.color);
     const bg = background(el);
     if (!fg || !bg) continue;
+    for (let n = el; n; n = n.parentElement) fg.a *= parseFloat(getComputedStyle(n).opacity);
     const fgc = fg.a < 1 ? blend(fg, bg) : fg;
     const [hi, lo] = [lum(fgc), lum(bg)].sort((x, y) => y - x);
     const ratio = (hi + 0.05) / (lo + 0.05);
@@ -229,6 +246,7 @@ async function run() {
       await page.waitForTimeout(800);
 
       const r = await page.evaluate(pageChecks);
+      await page.screenshot({ path: join(opts.out, `${width}-${theme}.png`), fullPage: true });
       add(r.overflow ? "FAIL" : "PASS", "横はみ出し", ctx, r.overflow || "");
       const crowded = r.smallTargets.filter((t) => t.crowded);
       const loose = r.smallTargets.filter((t) => !t.crowded);
@@ -282,7 +300,6 @@ async function run() {
       }
       add(errors.length ? "FAIL" : "PASS", "コンソールのエラー", ctx, errors.slice(0, 4).join(" / "));
       add(failed.length ? "FAIL" : "PASS", "読み込みの失敗", ctx, failed.slice(0, 4).join(" / "));
-      await page.screenshot({ path: join(opts.out, `${width}-${theme}.png`), fullPage: true });
       await context.close();
     }
   }
