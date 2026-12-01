@@ -2,6 +2,37 @@
 
 Copilot は利用者の PC のファイルに直接触れない。そこで、Copilot が PowerShell のコードを出し、利用者が PowerShell に貼り付けて実行し、出力を Copilot に貼り返す。読むときも書き換えるときもこの形で行う。
 
+## 最初に環境を確かめる
+
+初めて使うときに 1 回だけ実行してもらう。利用者名やパスは出さない。制約付き言語モードでも動くように、コマンドレットだけで書いてある。
+
+```powershell
+$ErrorActionPreference = 'Continue'
+'PowerShell: ' + $PSVersionTable.PSVersion
+'言語モード: ' + $ExecutionContext.SessionState.LanguageMode
+'実行ポリシー: ' + (Get-ExecutionPolicy)
+$c2r = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+if ($c2r) { 'Office: ' + $c2r.VersionToReport + ' ' + $c2r.ProductReleaseIds } else { 'Office: 確認できません（クイック実行版ではない可能性）' }
+try {
+    $excel = New-Object -ComObject Excel.Application
+    'Excel の自動操作: できる（Excel ' + $excel.Version + '）'
+    $excel.Quit()
+} catch { 'Excel の自動操作: できない（' + $_.Exception.Message + '）' }
+foreach ($cmd in 'py', 'python') {
+    if (Get-Command $cmd -ErrorAction SilentlyContinue) { $cmd + ': ' + (& $cmd --version 2>&1) } else { $cmd + ': 見つかりません' }
+}
+```
+
+結果から次のように決める。
+
+| 結果 | 使う方法 |
+|---|---|
+| 言語モードが `FullLanguage` | 下のひな形をそのまま使う |
+| 言語モードが `ConstrainedLanguage` | 「制約付き言語モードのとき」のひな形を使う。Excel の自動操作（COM）はできないので、Excel の現物は利用者に VBE のエクスポートや「名前を付けて保存」で書き出してもらってから読む |
+| PowerShell が開けない・実行できない | 手作業にする：利用者にファイルをメモ帳で開いて中身を貼ってもらい、Copilot は直した全文をダウンロードできるファイルで渡す |
+| Excel の自動操作ができない | Excel の構成は、利用者にスクリーンショットと数式の貼り付け（数式の表示：Ctrl + `）で教えてもらう |
+| Python が見つからない | Python で作る案を外す（`references/python.md` の最初の確認へ） |
+
 ## 決まり
 
 - **最初に版を確かめる**：`$PSVersionTable.PSVersion` を実行してもらう。会社の PC は Windows PowerShell 5.1 のことが多いので、確かめるまでは 5.1 でも 7 でも動く書き方にする
@@ -123,6 +154,37 @@ try {
 
 - 大きな作り直しは、サンドボックスで新しい xlsx を作って渡し、利用者に差し替えてもらう方が安全なことが多い。どちらにするかは、変更の量と既存のブックの作り込み（書式・マクロ・外部の接続）で決め、利用者に示す
 - VBA のコードは `.bas`（Shift_JIS）として書き出すコードを出し、VBE の「ファイルのインポート」で取り込んでもらう。同じ名前のモジュールは先に削除してもらう
+
+## 制約付き言語モードのとき
+
+.NET の呼び出しと COM が使えないので、コマンドレットだけで読み書きする。
+
+```powershell
+$Path = 'C:\作業\tool\main.py'
+$lines = Get-Content -LiteralPath $Path -Encoding UTF8
+"=== $(Split-Path -Leaf $Path) ($($lines.Count) 行) ==="
+$i = 0
+foreach ($line in $lines) { $i++; '{0,4}: {1}' -f $i, $line }
+'=== ここまで ==='
+```
+
+```powershell
+$Path = 'C:\作業\tool\main.py'
+$Content = @'
+（ここに新しい中身）
+'@
+$backup = '{0}.bak-{1}' -f $Path, (Get-Date -Format 'yyyyMMdd-HHmmss')
+Copy-Item -LiteralPath $Path -Destination $backup
+Set-Content -LiteralPath $Path -Value $Content -Encoding UTF8
+"書き換えました。バックアップ: $(Split-Path -Leaf $backup)"
+```
+
+- Windows PowerShell 5.1 の `-Encoding UTF8` は BOM つきで書く（Python・HTML は BOM つきでも動く）。BOM を付けたくないファイルは、Copilot が作ってダウンロードで渡す
+- Shift_JIS のファイルは、5.1 では `-Encoding Default`、7 では `-Encoding 932` にする
+
+## ウイルス対策に止められたとき
+
+Excel の自動操作（COM）や長いコードが止められたら、エラーの全文を貼ってもらう。回避の工夫はせず、手作業か、新しいファイルをダウンロードで渡して差し替える方法に切り替える。
 
 ## 出力を受け取ったら
 
