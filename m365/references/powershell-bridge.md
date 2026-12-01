@@ -2,12 +2,22 @@
 
 Copilot は利用者の PC のファイルに直接触れない。そこで、Copilot が PowerShell のコードを出し、利用者が PowerShell に貼り付けて実行し、出力を Copilot に貼り返す。読むときも書き換えるときもこの形で行う。
 
+## 最初にプロジェクトのフォルダを決める
+
+最初に、作業するフォルダ（既存のプロジェクトのフォルダか、新しく作る場所）を利用者に決めてもらい、そのフォルダで PowerShell を開いてもらう。
+
+- エクスプローラーでフォルダを右クリック →「ターミナルで開く」（Windows 11）。または PowerShell で `Set-Location -LiteralPath '<フォルダ>'`
+- 新しく作るときは、利用者が作ったフォルダで開いてもらう
+- フォルダの絶対パスを Copilot に教えてもらう必要はない（ユーザー名や会社名が入りやすいため）。以後のコードはすべて、今いるフォルダからの相対パスで書く
+- PowerShell の画面を閉じたら、もう一度そのフォルダで開いてもらう。別のフォルダで実行すると、書き換えるコードは対象のファイルが無いことで止まる
+
 ## 最初に環境を確かめる
 
 初めて使うときに 1 回だけ実行してもらう。利用者名やパスは出さない。制約付き言語モードでも動くように、コマンドレットだけで書いてある。
 
 ```powershell
 $ErrorActionPreference = 'Continue'
+'今のフォルダ: ' + (Split-Path -Leaf (Get-Location).Path) + '（ファイル ' + @(Get-ChildItem -File -ErrorAction SilentlyContinue).Count + ' 個）'
 'PowerShell: ' + $PSVersionTable.PSVersion
 '言語モード: ' + $ExecutionContext.SessionState.LanguageMode
 '実行ポリシー: ' + (Get-ExecutionPolicy)
@@ -41,7 +51,8 @@ foreach ($cmd in 'py', 'python') {
 - **読むのが先**：既存のファイルは、まず読むだけのコードで現物を確かめる。推測で書き換えない
 - **書き換える前に必ずバックアップ**：同じフォルダに `<名前>.bak-<日時>` を作り、作れなければ書き換えない。書き換えた後は読み直して確かめ、戻し方（バックアップから戻すコード）も一緒に示す
 - **消さない**：ファイルやフォルダを消すコード、外部からダウンロードして実行するコードは出さない
-- **パスは変数 1 か所**：対象のパスはコードの先頭の変数にまとめ、利用者が自分のパスに書き換えやすくする。`-LiteralPath` を使う（`[` などを含む名前で誤動作しないように）
+- **パスはフォルダからの相対**：対象はプロジェクトのフォルダからの相対パスで書き、コードの先頭の変数にまとめる。.NET の呼び出し（`[System.IO.File]` など）は PowerShell の今のフォルダを基準にしないので、`Join-Path (Get-Location).Path '<相対パス>'` で絶対パスに直してから渡す。`-LiteralPath` を使う（`[` などを含む名前で誤動作しないように）
+- **書き換える前にフォルダを確かめる**：対象のファイルが今のフォルダに無ければ、何もせずに止める。出力にはフォルダやファイルの名前だけを出し、絶対パスは出さない
 - **エラーで止める**：`$ErrorActionPreference = 'Stop'` にし、`try` / `catch` でエラーの内容を表示する。途中まで書き換えたまま終わらないようにする
 - **出力を抑える**：長いファイルは行数を区切って表示するか、`Set-Clipboard` でクリップボードに入れて貼ってもらう。社外秘のデータが含まれる場合は、列名と数行だけ・値を伏せた形で出す。利用者には、貼る前に中身を確かめるよう伝える
 - **文字コードを明示する**：UTF-8 か Shift_JIS（コードページ 932）かを決めて読み書きする。VBA のモジュール（`.bas`）と Excel で開く日本語の CSV は Shift_JIS、Python・HTML・Markdown は UTF-8（BOM なし）を既定にする
@@ -53,7 +64,7 @@ foreach ($cmd in 'py', 'python') {
 ### テキストのファイルを読む
 
 ```powershell
-$Path = 'C:\作業\tool\main.py'
+$Path = Join-Path (Get-Location).Path 'main.py'
 $Encoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
 try {
@@ -69,7 +80,7 @@ Shift_JIS のファイルは `$Encoding = [System.Text.Encoding]::GetEncoding(93
 ### フォルダの構成を見る
 
 ```powershell
-$Root = 'C:\作業\tool'
+$Root = (Get-Location).Path
 $ErrorActionPreference = 'Stop'
 try {
     Get-ChildItem -LiteralPath $Root -Recurse -File |
@@ -84,7 +95,7 @@ try {
 Excel を画面に出さずに読み取り専用で開き、シート・使っている範囲・テーブル・名前・数式・Power Query の中身を出す。セルの値は出さない（数式と構成だけ）。
 
 ```powershell
-$Path = 'C:\作業\集計.xlsx'
+$Path = Join-Path (Get-Location).Path '集計.xlsx'
 $MaxFormulas = 200
 $ErrorActionPreference = 'Stop'
 $excel = $null; $wb = $null
@@ -125,22 +136,22 @@ finally {
 ファイル全体を新しい中身に置き換える。中身は単一引用符のヒアストリング（`@'` 〜 `'@`）に入れる（`$` や `` ` `` が展開されないように）。中身の行頭に `'@` がある場合は使えないので、分けて書く。
 
 ```powershell
-$Path = 'C:\作業\tool\main.py'
+$Path = Join-Path (Get-Location).Path 'main.py'
 $Encoding = New-Object System.Text.UTF8Encoding($false)
 $Content = @'
 （ここに新しい中身）
 '@
 $ErrorActionPreference = 'Stop'
 try {
-    if (-not (Test-Path -LiteralPath $Path)) { throw "ファイルがありません: $Path" }
+    if (-not (Test-Path -LiteralPath $Path)) { throw "このフォルダに $(Split-Path -Leaf $Path) がありません（今のフォルダ: $(Split-Path -Leaf (Get-Location).Path)）" }
     $backup = '{0}.bak-{1:yyyyMMdd-HHmmss}' -f $Path, (Get-Date)
     Copy-Item -LiteralPath $Path -Destination $backup
     $text = $Content -replace "`r?`n", "`r`n"
     if (-not $text.EndsWith("`r`n")) { $text += "`r`n" }
     [System.IO.File]::WriteAllText($Path, $text, $Encoding)
     $check = [System.IO.File]::ReadAllText($Path, $Encoding)
-    "書き換えました: $Path"
-    "バックアップ: $backup"
+    "書き換えました: $(Split-Path -Leaf $Path)"
+    "バックアップ: $(Split-Path -Leaf $backup)"
     "行数: $(($check -split "`r`n").Count)  文字数: $($check.Length)"
 } catch { "エラー（書き換えていない可能性があります）: $($_.Exception.Message)" }
 ```
@@ -160,7 +171,7 @@ try {
 .NET の呼び出しと COM が使えないので、コマンドレットだけで読み書きする。
 
 ```powershell
-$Path = 'C:\作業\tool\main.py'
+$Path = Join-Path (Get-Location).Path 'main.py'
 $lines = Get-Content -LiteralPath $Path -Encoding UTF8
 "=== $(Split-Path -Leaf $Path) ($($lines.Count) 行) ==="
 $i = 0
@@ -169,7 +180,8 @@ foreach ($line in $lines) { $i++; '{0,4}: {1}' -f $i, $line }
 ```
 
 ```powershell
-$Path = 'C:\作業\tool\main.py'
+$Path = Join-Path (Get-Location).Path 'main.py'
+if (-not (Test-Path -LiteralPath $Path)) { throw "このフォルダに main.py がありません: $(Split-Path -Leaf (Get-Location).Path)" }
 $Content = @'
 （ここに新しい中身）
 '@
