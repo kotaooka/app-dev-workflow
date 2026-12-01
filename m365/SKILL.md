@@ -21,7 +21,6 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 - Git・GitHub・CI・自動リリースは使わない。版番号は成果物の中に書き、変更履歴を残し、書き換える前に必ずバックアップを取る
 - Copilot のサンドボックスでは、Python（pandas・openpyxl・xlsxwriter・numpy など）、LibreOffice、Playwright が使える。ネットワークにはつながらず、パッケージも入れられない。Python の処理、xlsx の生成と再計算、HTML の表示はサンドボックスで確かめる。VBA・Power Query・社内のデータ・社内のネットワークは利用者の PC でしか動かない
 - 社外秘のデータは、テスト用のファイルや例に使わない。ダミーのデータを作る
-- **初めて使うとき**は、サンドボックスで Python・LibreOffice での xlsx の再計算・Playwright でのブラウザの起動を短く試し、使えないものは利用者の PC で確かめる手順に切り替える。結果は会話の中で利用者に伝える
 
 ## 参考ファイル
 
@@ -85,7 +84,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 
 ## 4. 確かめる（`references/testing.md`）
 
-- サンドボックスで動かせるもの（Python、xlsx の数式の再計算、HTML の表示と `scripts/check-web.mjs`）は Copilot が実行し、結果（件数・合否・出力）を示す
+- サンドボックスで動かせるもの（Python、xlsx の数式の再計算、HTML の表示と `scripts/check-web.mjs`）は Copilot が実行し、結果（件数・合否・出力）を示す。サンドボックスで動かなかったものは、利用者の PC で確かめる手順に切り替え、確かめられなかったことをそのまま伝える
 - 利用者の PC でしか動かないもの（VBA、Power Query、社内のデータ、社内のネットワーク）は、手順と期待する結果を示して実行してもらい、結果を貼り返してもらって判定する。確かめていないものは「未確認」と書く
 - 崩れにくさ（空の入力、長い文字、想定外の値、大量の行、ファイルが無い・開いている）も確かめる
 - 不合格はそのまま報告する。期待値や許容差を緩めて通さない
