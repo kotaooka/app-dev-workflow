@@ -51,13 +51,67 @@ def profile_not_tracked():
         fail("profile.md is committed; it holds personal settings and must stay untracked")
 
 
+M365_ALLOWED = {".json", ".xml", ".yaml", ".yml", ".ini", ".config", ".utf8", ".docx", ".doc", ".docm", ".pdf", ".ppt", ".pptx", ".ppsm", ".xlsx", ".xls", ".xlsm", ".csv", ".tsv", ".txt", ".rtf", ".md", ".html", ".htm", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".log", ".py", ".js", ".mjs", ".cjs", ".ts", ".mts", ".sh", ".bash"}
+
+
+def check_m365(version):
+    path = ROOT / "m365" / "SKILL.md"
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    if text.startswith("\ufeff"):
+        fail("m365/SKILL.md must be UTF-8 without BOM")
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not match:
+        fail("m365/SKILL.md has no frontmatter")
+    data = yaml.safe_load(match.group(1))
+    name = str(data.get("name") or "")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
+        fail(f"m365 name is invalid: {name!r}")
+    desc = str(data.get("description") or "")
+    if not desc or len(desc) > 1024:
+        fail(f"m365 description length {len(desc)} (1-1024)")
+    body = text[match.end():]
+    if len(body) >= 20000:
+        fail(f"m365 SKILL.md body is {len(body)} characters (must be under 20000)")
+    m = re.search(r"版：(\d+\.\d+\.\d+)", body)
+    if not m or m.group(1) != version:
+        fail(f"m365 version {m.group(1) if m else None} does not match {version}")
+    shared = {"spec", "design", "plan", "testing", "debug", "web"}
+    for ref in set(re.findall(r"`references/([a-z0-9\-]+)\.md`", body)):
+        if ref not in shared and not (ROOT / "m365" / "references" / f"{ref}.md").exists():
+            fail(f"m365 references/{ref}.md is missing")
+    print(f"OK: {name} {version} (body {len(body)} characters)")
+
+
+def check_m365_package(path):
+    import zipfile
+    with zipfile.ZipFile(path) as z:
+        names = [n for n in z.namelist() if not n.endswith("/")]
+    if "SKILL.md" not in names:
+        fail("SKILL.md must be at the root of the M365 package")
+    for n in names:
+        ext = Path(n).suffix.lower()
+        if ext not in M365_ALLOWED:
+            fail(f"file type not supported by Copilot Chat skills: {n}")
+        if n.count("/") > 2:
+            fail(f"directory too deep for Copilot skills: {n}")
+        if Path(n).name in ("profile.md", "profile.example.md"):
+            fail(f"personal settings must not be in the M365 package: {n}")
+    print(f"OK: M365 package {len(names)} files")
+
+
 def main():
     data, text = frontmatter()
     if len(sys.argv) > 1 and sys.argv[1] == "--print-version":
         print(data["metadata"]["version"])
         return
+    if len(sys.argv) > 2 and sys.argv[1] == "--m365-package":
+        check_m365_package(sys.argv[2])
+        return
     referenced_files(text)
     profile_not_tracked()
+    check_m365(str(data["metadata"]["version"]))
     tag = sys.argv[1] if len(sys.argv) > 1 else ""
     version = str(data["metadata"]["version"])
     if tag and tag != f"v{version}":
