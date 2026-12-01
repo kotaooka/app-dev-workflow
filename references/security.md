@@ -46,7 +46,7 @@ python3 scripts/check-leaks.py . --history
 
 ### CI（`assets/workflows/security.yml`）
 
-プロジェクトの `.github/workflows/` に複製する。
+プロジェクトの `.github/workflows/` に複製する。中のアクションの版は使う時点の最新を確かめて書き換え、固定する。
 
 - PR と main への push と週 1 回：`check-leaks.py --history`、gitleaks（履歴の秘密情報）
 - PR：OSV-Scanner が、その PR で増えた脆弱性を調べる。週 1 回と main への push：全体を調べ、結果を GitHub の Security タブに出す
