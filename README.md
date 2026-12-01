@@ -46,6 +46,15 @@ macOS・Linux：
 unzip -o ~/Downloads/app-dev-workflow-v1.0.0.skill -d ~/.claude/skills
 ```
 
+## Microsoft 365 Copilot Chat 版
+
+職場の Microsoft 365 Copilot Chat で、Excel（数式・Power Query・VBA）、Python、HTML の Web ツールを作るための版（`m365/`）。Copilot は PC のファイルに直接触れないので、Copilot が出す PowerShell のコードを貼り付けて実行し、結果を貼り返してファイルを読み書きする。Git・GitHub・自動リリースは使わず、版番号と変更履歴とバックアップで管理する。個人の設定（profile）は入っていない。
+
+1. [Releases](https://github.com/kotaooka/app-dev-workflow/releases/latest) から `app-dev-workflow-m365-vX.Y.Z.zip` をダウンロードする
+2. Copilot Chat で **Agents** → **More agents** → **Add** の横の▼ → **Upload skill** を選び、ZIP をアップロードする
+
+使えるのは Microsoft Copilot（Premium）の利用者だけ（Copilot Chat（Basic）では使えない）。手順と条件は Microsoft Learn の「Build skills for Microsoft 365 Copilot Chat」による（2026-12-01 時点）。
+
 ## 自分用の設定（profile.md）
 
 コミットの作者、帰属表示、手元の PC のシェル、手持ちの端末、併用するスキルは、利用者ごとに違う。`profile.example.md` を `profile.md` という名前で複製して書き換え、スキルのフォルダに置く。無くても動くが、Claude が作業のたびに必要な項目を聞く。
@@ -93,7 +102,8 @@ assets/check-web.mjs     Web ツールの自動検査（Playwright）
 assets/check-leaks.py    秘密情報・個人情報の漏れの検査
 assets/workflows/        セキュリティの検査の workflow（gitleaks・OSV-Scanner）
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
-scripts/                 スキルの検査と .skill の作成（このリポジトリの CI 用）
+m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に同梱）
+scripts/                 スキルの検査と .skill・M365 用 ZIP の作成（このリポジトリの CI 用）
 ```
 
 ## リリース

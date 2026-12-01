@@ -27,8 +27,14 @@ jobs:
         run: python assets/check-leaks.py . --history
       - name: Build skill
         run: bash scripts/build_skill.sh dist/app-dev-workflow.skill
+      - name: Build M365 skill
+        run: |
+          bash scripts/build_m365.sh dist/app-dev-workflow-m365.zip
+          python scripts/check_skill.py --m365-package dist/app-dev-workflow-m365.zip
       - uses: actions/upload-artifact@v4
         with:
           name: app-dev-workflow-skill
-          path: dist/app-dev-workflow.skill
+          path: |
+            dist/app-dev-workflow.skill
+            dist/app-dev-workflow-m365.zip
           retention-days: 14
