@@ -44,6 +44,15 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 - 単体テスト 49 件（燃費・整備の時期・書き出しと読み込みなど）、コードレビューの指摘への対応
 - 署名つき APK の自動リリース 4 回（v1.0.0〜v1.0.3）
 
+デザイン案 3 つ（ホームと給油の入力。ダーク／ライトは閲覧者の設定で切り替わる）：
+
+| A 計器盤 | B 整備手帳 | C 給油機 |
+|:---:|:---:|:---:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/a-gauge-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/a-gauge-light.png" alt="デザイン案 A 計器盤：燃費の円弧メーターと整備の残量バー" width="260"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/b-logbook-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/b-logbook-light.png" alt="デザイン案 B 整備手帳：罫線の表で次回整備と記録を一覧" width="260"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/c-pump-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/c-pump-light.png" alt="デザイン案 C 給油機：表示窓の数字と大きな記録ボタン、1 問ずつの入力" width="260"></picture> |
+| 燃費のメーターと整備の残量バー | 罫線の表で一覧する手帳 | 給油機の表示窓と大きなボタン |
+
+利用者は「A の配置に C の表示窓」を選び、次のデザインに決まった。
+
 決まったデザイン（ライト／ダーク）：
 
 <p>
