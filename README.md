@@ -1,27 +1,78 @@
 # app-dev-workflow
 
-Claude にアプリを作らせるときの進め方をまとめた Agent Skill（Claude のスキル）。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など、種類を問わず使える。
+**「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。** Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
 
-## このスキルで Claude がすること
+AI にアプリを頼むと、よく次のことが起きる。このスキルは、それぞれを手順と自動の検査で防ぐ。
 
-| # | ステップ | ユーザーの出番 |
-|---|---|---|
-| 1 | インタビューで、作りたいものを聞き出して仕様を練る | 質問に答える |
-| 2 | 画面のあるアプリは、題材から考えた方向性の違うデザイン案を 3 つ出す | 案を選ぶ |
-| 3 | 仕様書（`SPEC.md`）に、完了の条件と確かめ方を書く | 承認する |
-| 4 | リポジトリの準備（`CLAUDE.md`、Issue テンプレート、自動リリース）、作業前に既存のテストを通す | 署名鍵を登録する（Android、初回だけ。案内スクリプトをダブルクリック） |
-| 5 | 実装計画（`docs/plans/`）：変えるファイル、作業ごとのテストと手順 | — |
-| 6 | 実装：作業ごとに失敗するテストを先に書く | — |
-| 7 | テスト・検証（自動テスト、Web は自動検査スクリプト、Android は画面の仕上げチェックリスト、エミュレーター、実機）と、経緯を知らないレビュー役によるコードレビュー | — |
-| 8 | テスト結果・スクリーンショット・レビュー結果を見せる | OK を出す |
-| 9 | 版番号を上げた PR をマージ → GitHub Actions がタグと Release を作る | — |
-| 10 | 報告（やったこと／確かめた方法と結果／残っている問題） | — |
+| AI 任せで起きがちなこと | このスキルでは |
+|---|---|
+| 聞き返さずに作り始め、作り終えてから「そういう意味ではなかった」 | インタビューで目的・使う場面・正しさの基準を聞き、**仕様書の承認をもらうまで作らない** |
+| 灰色の背景に青 1 色、同じ角丸カード…どこかで見た見た目 | 題材から考えた**方向性の違うデザイン案 3 つ**と書体・アイコンの案を、実物の画面で見せて選んでもらう |
+| 「できました」と言うが動かしていない。期待値もコードと同じ計算 | **失敗するテストを先に書き**、期待値は規格の表・手計算など別の出典から。動かした結果つきで報告する |
+| テストが通らないと、期待値を緩めたりテストを消したりする | 不合格はそのまま報告。緩めて通すことを禁止 |
+| API キーや個人の情報を公開リポジトリに入れてしまう | **秘密情報・個人情報の漏れ**と**依存の脆弱性**を、手元と CI で自動検査 |
+| 手作業でビルドして配り、版がばらばら | 版番号を上げた PR をマージすると、**署名つきの成果物を CI が自動でリリース**（署名鍵の取り違えも検査） |
+| 小さな修正にも大げさな手続き | 誤字や設定値の修正は、軽い手順に自動で切り替える |
 
-不具合修正は、Issue の起票 → その不具合で必ず失敗する確認の手段を作る → 原因 → 失敗するテストを先に書く → 修正、の順で進める。
+## 全体の流れ
 
-誤字・文言・設定値の修正のような小さな変更は、インタビュー・デザイン案・仕様書・実装計画・コードレビューを省いた軽い手順（既存のテスト → 修正 → テスト → PR → 確認 → マージ）で進める。途中で変更が広がったら通常の手順に切り替える。
+利用者がすることは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけ。ほかは Claude が進める。
 
-詳しい手順は [SKILL.md](SKILL.md) と `references/`（画面のデザイン、Web、Android、自動リリース、実装計画、手作業の案内）にある。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img src="docs/images/flow-light.svg" alt="工程の流れ：インタビューから自動リリースまで 10 工程と、利用者の承認・OK の 2 つの関門" width="100%">
+</picture>
+
+不具合の修正は、Issue の起票 → その不具合で必ず失敗する確かめ方を先に作る → 原因 → 失敗するテスト → 修正 → レビュー → 確認、の順で進める。
+
+## 品質の関門
+
+先に進む前に、それぞれの関門で止める。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gates-dark.svg">
+  <img src="docs/images/gates-light.svg" alt="品質の関門：仕様の承認、テスト先行、画面の検査、漏れの検査、脆弱性、レビュー、署名の照合" width="100%">
+</picture>
+
+## 実例：car-log（車の給油・燃費・整備の記録アプリ）
+
+このスキルを使って作られた Android アプリ [kotaooka/car-log](https://github.com/kotaooka/car-log)。依頼から 3 日で、次のものがそろった（2026-12-01 時点）。
+
+- 仕様書：完了の条件ごとに確かめ方（手計算の値の単体テスト、エミュレーターでの操作など）
+- デザイン案 3 つ（計器盤・整備手帳・給油機）をライト・ダークで比較し、組み合わせて決定。書体も 9 種を実物で比較
+- アイコン案 3 つを、ホーム画面での実寸（48 dp）とモノクロ版まで並べて比較
+- 単体テスト 49 件（燃費・整備の時期・書き出しと読み込みなど）、コードレビューの指摘への対応
+- 署名つき APK の自動リリース 4 回（v1.0.0〜v1.0.3）
+
+決まったデザイン（ライト／ダーク）：
+
+<p>
+<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/final-light.png" width="380" alt="car-log のホームと給油の入力（ライト）">
+<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/final-dark.png" width="380" alt="car-log のホームと給油の入力（ダーク）">
+</p>
+
+アイコン案の比較（大きい表示・ホーム画面の実寸・モノクロ版）：
+
+<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/icon/icons.png" width="640" alt="car-log のアイコン案 3 つの比較">
+
+## 中身の作り
+
+`SKILL.md`（約 150 行）には流れと判断だけを書き、詳しい手順は必要になった段で 13 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作る（Zen Kaku Gothic New と JetBrains Mono を、使う字だけに絞って SVG に埋め込んでいる。どちらも SIL Open Font License 1.1）。
+
+
+取り入れた考え方：
+
+| 出典 | 取り入れたもの |
+|---|---|
+| obra/superpowers | 実装計画、テストを先に書く、経緯を知らないレビュー役、作業前に既存のテストを通す |
+| anthropics frontend-design | 題材から決めるデザイン、ありがちな見た目の一覧、画面の文言 |
+| mattpocock/skills | テストの質（期待値は別の出典）、再現手段を先に作るデバッグ、手作業の案内スクリプト、縦の作業分け |
+| taste-skill | 画面の自動検査、表示の速さの基準 |
+| ui-ux-pro-max | アプリ画面の仕上げチェックリスト、Jetpack Compose の決まり |
+| impeccable | 崩れにくさの確認、Material 3 |
+| LottieFiles motion-design | 動きの時間と曲線の決まり |
+| cloudflare security-audit | リリース前のセキュリティの確認 |
+| 実際の使用（car-log など） | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
 
 ## インストール
 
@@ -49,6 +100,13 @@ unzip -o ~/Downloads/app-dev-workflow-v1.0.0.skill -d ~/.claude/skills
 ## Microsoft 365 Copilot Chat 版
 
 職場の Microsoft 365 Copilot Chat で、Excel（数式・Power Query・VBA）、Python、HTML の Web ツールを作るための版（`m365/`）。Copilot は PC のファイルに直接触れないので、Copilot が出す PowerShell のコードを貼り付けて実行し、結果を貼り返してファイルを読み書きする。Git・GitHub・自動リリースは使わず、版番号と変更履歴とバックアップで管理する。個人の設定（profile）は入っていない。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/m365-dark.svg">
+  <img src="docs/images/m365-light.svg" alt="Microsoft 365 Copilot Chat 版：Copilot・利用者・PC のフォルダの間で PowerShell を介して読み書きする 7 段のやり取り" width="100%">
+</picture>
+
+最初に、作業するフォルダで PowerShell を開き、環境（PowerShell の版、制約付き言語モード、Excel の自動操作、Python の有無）を確かめるコードを実行してもらい、職場の制限に合わせて方法を選ぶ。
 
 1. [Releases](https://github.com/kotaooka/app-dev-workflow/releases/latest) から `app-dev-workflow-m365-vX.Y.Z.zip` をダウンロードする
 2. Copilot Chat で **Agents** → **More agents** → **Add** の横の▼ → **Upload skill** を選び、ZIP をアップロードする
