@@ -79,7 +79,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ## 3. workflow
 
-2 つ置く。アクションのメジャーバージョンと Java のバージョンは、作成時点の最新とプロジェクトの Android Gradle Plugin の要件を確かめて合わせる。
+2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、版を固定して使う。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
 
 ### PR ごとのテスト（`.github/workflows/ci.yml`）
 

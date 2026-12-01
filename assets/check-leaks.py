@@ -20,8 +20,11 @@ PII_PATTERNS = [
     ("メールアドレス", re.compile(r"(?<![\w.])(?!(?:this|super|return|break|continue)@)[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")),
     ("電話番号", re.compile(r"(?<![\d.\-])(?:0\d{1,4}-\d{1,4}-\d{3,4}|0[789]0-?\d{4}-?\d{4})(?![\d\-])")),
     ("プライベート IP アドレス", re.compile(r"(?<![\d.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})(?![\d.])")),
-    ("ユーザー名を含むパス", re.compile(r"(?i)(?:[A-Z]\\?:\\{1,2}Users\\{1,2}(?!Public\b|Default\b|%|\$|<|\{)[^\\/\s\"'<>]+|/Users/(?!Shared\b|\$|<|\{)[^/\s\"'<>]+|/home/(?!runner\b|user\b|\$|<|\{)[^/\s\"'<>]+)")),
+    ("ユーザー名を含むパス", re.compile(r"(?i)(?:[A-Z]\\?:\\{1,2}Users\\{1,2}(?!Public\b|Default\b|%|\$|<|\{)[^\\/\s\"'<>]+|/Users/(?!Shared\b|\$|<|\{|\*)[^/\s\"'<>]+|/home/(?!runner\b|user\b|\$|<|\{|\*)[^/\s\"'<>]+)")),
 ]
+
+SERIAL_CONTEXT = re.compile(r"(?i)\badb\b|\busb\b|serial|シリアル|製造番号|端末番号")
+SERIAL_TOKEN = re.compile(r"(?<![\w.\-])(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,20}(?![\w.\-])")
 
 EMAIL_OK = re.compile(r"(?i)@(?:users\.noreply\.github\.com|example\.(?:com|org|net)|[A-Za-z0-9.\-]+\.example|localhost)$|noreply@|no-reply@")
 
@@ -70,6 +73,11 @@ def scan_line(text, where, rules, findings, pii=True):
                 findings.append(("FAIL", name, where, mask(hit)))
     if not pii:
         return
+    if SERIAL_CONTEXT.search(text):
+        for m in SERIAL_TOKEN.finditer(text):
+            hit = m.group(0)
+            if not allowed(f"{where} {hit}", rules):
+                findings.append(("WARN", "端末のシリアル番号の疑い", where, hit))
     for name, pat in PII_PATTERNS:
         for m in pat.finditer(text):
             hit = m.group(0)
