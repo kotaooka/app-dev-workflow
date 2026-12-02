@@ -128,6 +128,7 @@ node scripts/check-web.mjs http://localhost:8000/index.html --out check-web-out
 - スクリーンショット（`check-web-out/`）は、リリース前の確認でユーザーに見せる画像に使える。見せる画像を鮮明にするときは `--scale 2` を付ける
 - 検査結果を JSON で残すときは `--json check-web.json`
 - 和文の Web フォント（Google Fonts の日本語フォントなど、多数のファイルに分かれるもの）を使う場合は `--no-font-budget` を付ける。フォントの基準を外し、転送量の合計からもフォントを除く（フォントの数と容量は別に表示される）
+- 測る前にページを最後までスクロールして戻る。スクロールで現れる要素（スクロールに合わせたフェード・遅延読み込みの画像）も、現れた後の状態で測るため（`--no-scroll` で止める）。速さの基準（CLS・LCP）はスクロールする前の値を使う
 - 現れる途中のフェードなど、終わりのある動きが終わってから測る（最長 10 秒。`--settle 15000` で変えられ、`--settle 0` で待たない）。待っても終わらなければ注意（WARN）を出す。終わりの無い動き（背景の回転など）は待たない
 - Playwright の Chromium が入っていない PC では、入っているブラウザを使う：`--channel msedge`（または環境変数 `PW_CHANNEL=msedge`）。`npm i -D playwright-core` だけで動く
 
