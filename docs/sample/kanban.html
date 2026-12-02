@@ -6,159 +6,298 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Yomogi&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Yomogi&display=block" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { width: 1200px; height: 740px; overflow: hidden; }
-.app { position: relative; width: 1200px; height: 740px; display: grid; grid-template-rows: auto 1fr; }
-.top { display: flex; align-items: center; gap: 16px; }
-.title { margin: 0; }
-.people { display: flex; margin-left: auto; }
-.av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700; }
-.av + .av { margin-left: -6px; }
-.sync { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.sync i { width: 8px; height: 8px; border-radius: 50%; }
-.cols { display: grid; grid-template-columns: repeat(4, 1fr); }
-.col h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; }
-.col h2 small { font-weight: 400; }
-.cards { display: flex; flex-direction: column; }
-.card { position: relative; }
-.card p { margin: 0; }
-.meta { display: flex; align-items: center; gap: 8px; }
-.meta .av { width: 22px; height: 22px; font-size: 11px; }
-.tag { display: inline-block; }
-.cursor { position: absolute; z-index: 5; pointer-events: none; }
+body { width: 1600px; height: 940px; overflow: hidden; font-family: var(--f-body); color: var(--ink); }
+svg.i { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; }
+
+/* ── 共通の骨組み ── */
+.stage { position: relative; width: 1600px; height: 940px; background: var(--stage); overflow: hidden; }
+.win { position: absolute; left: 40px; top: 54px; width: 1156px; height: 800px; display: grid; grid-template-columns: 1fr 312px; grid-template-rows: auto 1fr; background: var(--win); border-radius: var(--r-win); box-shadow: var(--win-shadow); overflow: hidden; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 18px 24px 14px; border-bottom: 1px solid var(--line); }
+.title { margin: 0; font: var(--title-font); color: var(--ink); white-space: nowrap; }
+.chips { display: flex; gap: 6px; margin-left: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--r-chip); color: var(--sub); font-size: 12.5px; white-space: nowrap; }
+.chip.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+.search { display: flex; align-items: center; gap: 8px; width: 200px; margin-left: auto; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-chip); color: var(--sub); font-size: 12.5px; background: var(--field); }
+.search kbd { margin-left: auto; font: 500 11px var(--f-num); color: var(--sub); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.people { display: flex; align-items: center; }
+.av { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-av); color: #fff; font: 700 12px var(--f-body); border: 2px solid var(--win); flex: none; }
+.people .av + .av { margin-left: 2px; }
+.av.live { box-shadow: 0 0 0 2px var(--win), 0 0 0 4px var(--live); }
+.invite { padding: 7px 14px; border-radius: var(--r-chip); background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); padding: 18px 22px; min-width: 0; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.col-h { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: var(--col-font); color: var(--ink); }
+.col-h small { color: var(--sub); font: 500 12px var(--f-num); }
+.col-h .wip { margin-left: auto; display: flex; gap: 3px; }
+.col-h .wip i { width: 14px; height: 4px; border-radius: 2px; background: var(--line); }
+.col-h .wip i.f { background: var(--warn); }
+.cards { display: flex; flex-direction: column; gap: var(--card-gap); }
+.card { position: relative; padding: 12px 13px 11px; background: var(--card); border-radius: var(--r-card); box-shadow: var(--card-shadow); font-size: 13.5px; line-height: 1.5; }
+.card .t { margin: 0; font-weight: 600; color: var(--card-ink, var(--ink)); word-break: auto-phrase; }
+.labels { display: flex; gap: 4px; margin-bottom: 7px; }
+.lb { display: inline-block; padding: 1px 8px; border-radius: var(--r-chip); font-size: 11px; font-weight: 700; color: var(--lb-ink); background: var(--lb); }
+.lb.l1 { --lb: var(--k1); } .lb.l2 { --lb: var(--k2); } .lb.l3 { --lb: var(--k3); } .lb.l4 { --lb: var(--k4); }
+.prog { display: flex; align-items: center; gap: 8px; margin-top: 9px; font: 500 11px var(--f-num); color: var(--card-sub, var(--sub)); }
+.prog b { flex: 1; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.prog b i { display: block; height: 100%; background: var(--ok); border-radius: 2px; }
+.meta { display: flex; align-items: center; gap: 10px; margin-top: 9px; color: var(--card-sub, var(--sub)); font: 500 11.5px var(--f-num); }
+.meta .due.soon { color: var(--warn); font-weight: 600; }
+.meta .avs { display: flex; margin-left: auto; }
+.meta .av { width: 22px; height: 22px; font-size: 10.5px; border-color: var(--card); }
+.meta .avs .av + .av { margin-left: -6px; }
+.done .card .t { color: var(--card-sub, var(--sub)); }
+.focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.detail { grid-row: 2; grid-column: 2; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; background: var(--panel); border-left: 1px solid var(--line); font-size: 13px; line-height: 1.55; min-height: 0; overflow: hidden; }
+.crumb { color: var(--sub); font: 500 11.5px var(--f-num); }
+.detail h3 { margin: -6px 0 0; font: var(--detail-title); word-break: auto-phrase; }
+.props { display: grid; grid-template-columns: 52px 1fr; gap: 7px 10px; align-items: center; color: var(--sub); font-size: 12px; }
+.props > span:nth-child(even) { color: var(--ink); display: flex; gap: 4px; align-items: center; }
+.props .av { width: 22px; height: 22px; font-size: 10.5px; border-color: var(--panel); }
+.sec { margin: 0 0 6px; color: var(--sub); font-size: 11.5px; font-weight: 700; }
+.desc { margin: 0; color: var(--ink); }
+.check { display: flex; flex-direction: column; gap: 5px; }
+.check div { display: flex; gap: 8px; align-items: flex-start; }
+.check s { text-decoration-color: var(--sub); color: var(--sub); }
+.box { flex: none; width: 15px; height: 15px; margin-top: 2px; border: 1.5px solid var(--sub); border-radius: 4px; display: grid; place-items: center; }
+.box.on { background: var(--ok); border-color: var(--ok); }
+.box.on::after { content: ""; width: 7px; height: 4px; border: 2px solid var(--panel); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.cm { display: flex; gap: 9px; }
+.cm .av { width: 24px; height: 24px; font-size: 11px; border-color: var(--panel); }
+.cm p { margin: 0; }
+.cm small { color: var(--sub); font: 500 11px var(--f-num); margin-left: 6px; }
+.typing { display: flex; gap: 9px; padding: 9px 11px; border: 1.5px solid var(--live); border-radius: var(--r-card); background: var(--field); }
+.typing .av { width: 24px; height: 24px; font-size: 11px; border-color: var(--field); }
+.typing p { margin: 0; }
+.typing p::after { content: ""; display: inline-block; width: 2px; height: 15px; margin-left: 1px; vertical-align: -3px; background: var(--live); }
+.typing small { display: block; color: var(--live); font-size: 11px; font-weight: 700; }
+
+.toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-62%); display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-radius: var(--r-card); background: var(--toast); color: var(--toast-ink); font-size: 13px; box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.45); white-space: nowrap; z-index: 6; }
+.toast b { color: var(--toast-accent); font-weight: 700; }
+
+.cursor { position: absolute; z-index: 8; pointer-events: none; }
 .cursor svg { display: block; width: 18px; height: 18px; }
-.cursor b { display: inline-block; margin: 2px 0 0 12px; padding: 2px 8px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.ghost { position: absolute; z-index: 4; }
+.cursor b { display: inline-block; margin: 2px 0 0 12px; padding: 2px 8px; border-radius: 5px; color: #fff; font: 700 11.5px var(--f-body); white-space: nowrap; }
+.ghost { position: absolute; z-index: 7; width: 200px; transform: rotate(var(--ghost-rot)); box-shadow: 0 26px 40px -14px rgba(0, 0, 0, 0.45); }
+.slot { border: 2px dashed var(--line); border-radius: var(--r-card); height: 70px; background: var(--slot); }
 
-/* A 付箋の壁：手で貼ってはがす付箋。丸い字、少し傾いた紙、手書きの題 */
-[data-d="a"] body { font-family: "Zen Maru Gothic", sans-serif; }
-[data-d="a"][data-t="light"] { --bg: #efe8dc; --ink: #2b2620; --sub: #7a6f62; --rule: #d9cfbf; --n1: #fff3a8; --n2: #ffd6c9; --n3: #cfe9d8; --n4: #d6e2ff; --shadow: rgba(60, 40, 10, 0.16); }
-[data-d="a"][data-t="dark"] { --bg: #26221d; --ink: #f2ebdf; --sub: #b3a796; --rule: #3d372f; --n1: #6b6230; --n2: #6e4a3f; --n3: #3f5f4b; --n4: #3e4b6e; --shadow: rgba(0, 0, 0, 0.45); }
-[data-d="a"] .app { background: var(--bg); color: var(--ink); padding: 34px 44px; gap: 30px; }
-[data-d="a"] .title { font: 600 34px/1.2 "Klee One", serif; }
-[data-d="a"] .sync { color: var(--sub); }
-[data-d="a"] .sync i { background: #5aa36f; }
-[data-d="a"] .cols { gap: 30px; }
-[data-d="a"] .col h2 { font-size: 17px; padding-bottom: 12px; border-bottom: 2px dashed var(--rule); }
-[data-d="a"] .col h2 small { color: var(--sub); font-size: 14px; }
-[data-d="a"] .cards { gap: 18px; padding-top: 20px; }
-[data-d="a"] .card { padding: 16px 16px 14px; min-height: 96px; background: var(--n1); box-shadow: 0 6px 12px -6px var(--shadow); font-size: 15px; line-height: 1.55; font-weight: 500; }
-[data-d="a"] .card:nth-child(3n + 1) { transform: rotate(-1.2deg); }
-[data-d="a"] .card:nth-child(3n + 2) { transform: rotate(0.9deg); }
+/* スマホ */
+.phone { position: absolute; left: 1226px; top: 112px; width: 340px; height: 720px; padding: 12px; border-radius: 52px; background: var(--bezel); box-shadow: 0 40px 60px -24px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.08); z-index: 9; }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 41px; background: var(--win); overflow: hidden; display: flex; flex-direction: column; }
+.sbar { display: flex; justify-content: space-between; padding: 14px 26px 6px; font: 600 13px var(--f-num); color: var(--ink); }
+.island { position: absolute; left: 50%; top: 10px; width: 96px; height: 28px; margin-left: -48px; border-radius: 16px; background: #000; }
+.ph-top { display: flex; align-items: center; gap: 8px; padding: 8px 18px 10px; }
+.ph-top .title { font-size: 19px; }
+.ph-top .people { margin-left: auto; }
+.ph-top .av { width: 24px; height: 24px; font-size: 10.5px; }
+.offline { margin: 0 14px 10px; padding: 8px 12px; border-radius: var(--r-card); background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.tabs { display: flex; gap: 4px; padding: 0 14px 10px; overflow: hidden; }
+.tab { padding: 6px 11px; border-radius: var(--r-chip); color: var(--sub); font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid var(--line); }
+.tab.on { background: var(--ink); color: var(--win); border-color: var(--ink); }
+.ph-cards { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px; }
+.ph-cards .card { font-size: 14px; }
+.fab { position: absolute; right: 18px; bottom: 26px; width: 54px; height: 54px; border-radius: var(--r-fab); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 28px; font-weight: 400; box-shadow: 0 12px 20px -8px rgba(0, 0, 0, 0.4); }
+.home-ind { position: absolute; left: 50%; bottom: 8px; width: 120px; height: 5px; margin-left: -60px; border-radius: 3px; background: var(--ink); opacity: 0.5; }
+
+/* ── A 付箋の壁：コルクの壁に貼った紙。丸い字、テープ、少し傾いた付箋、罫線のメモ ── */
+[data-d="a"] { --f-body: "Zen Maru Gothic", sans-serif; --f-num: "Zen Maru Gothic", sans-serif; --title-font: 600 30px/1.2 "Klee One", serif; --col-font: 700 15px "Zen Maru Gothic"; --detail-title: 600 21px/1.4 "Klee One", serif;
+  --r-win: 14px; --r-chip: 99px; --r-card: 2px; --r-av: 50%; --r-fab: 50%; --col-gap: 18px; --card-gap: 14px; --ghost-rot: 5deg; }
+[data-d="a"][data-t="light"] { --stage: radial-gradient(circle at 20% 30%, rgba(255,255,255,.18) 0 1px, transparent 2px) 0 0/9px 9px, radial-gradient(circle at 70% 60%, rgba(90,50,10,.18) 0 1px, transparent 2px) 0 0/7px 7px, linear-gradient(160deg, #c99c6b, #b8875a);
+  --win: #f7f1e6; --panel: #fffdf7; --field: #fff; --line: #e3d8c6; --ink: #2b2620; --sub: #847766; --card: #fff3a8; --track: rgba(0,0,0,.1); --ok: #4f9a63; --warn: #c8572e; --live: #8a55c9;
+  --accent: #2b2620; --on-accent: #fff3a8; --accent-soft: #fff0b0; --accent-ink: #5a4a10; --k1: #ffd36e; --k2: #ffb4a0; --k3: #a8dcb9; --k4: #b8c9ff; --lb-ink: #3a2f20;
+  --n1: #fff3a8; --n2: #ffd6c9; --n3: #cfe9d8; --n4: #d6e2ff; --card-shadow: 0 7px 12px -7px rgba(70, 45, 10, 0.35); --win-shadow: 0 40px 70px -30px rgba(50, 25, 0, 0.55);
+  --toast: #2b2620; --toast-ink: #f7f1e6; --toast-accent: #ffd36e; --bezel: #1b1712; --slot: rgba(0,0,0,.03); }
+[data-d="a"][data-t="dark"] { --stage: radial-gradient(circle at 20% 30%, rgba(255,255,255,.05) 0 1px, transparent 2px) 0 0/9px 9px, radial-gradient(circle at 70% 60%, rgba(0,0,0,.35) 0 1px, transparent 2px) 0 0/7px 7px, linear-gradient(160deg, #4a3826, #3a2b1d);
+  --win: #24201b; --panel: #2b2620; --field: #322c25; --line: #3e372e; --ink: #f2ebdf; --sub: #b3a796; --card: #6b6230; --track: rgba(255,255,255,.15); --ok: #8fd19e; --warn: #ff9c78; --live: #c9a2ff;
+  --accent: #ffe48a; --on-accent: #2b2620; --accent-soft: #4a4220; --accent-ink: #ffe9a6; --k1: #8a7a2e; --k2: #8a5546; --k3: #4b7559; --k4: #4b5a86; --lb-ink: #fff6e0;
+  --n1: #6b6230; --n2: #6e4a3f; --n3: #3f5f4b; --n4: #3e4b6e; --card-ink: #fbf5e8; --card-sub: #e3d7c2; --card-shadow: 0 8px 14px -8px rgba(0, 0, 0, 0.7); --win-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.8);
+  --toast: #f2ebdf; --toast-ink: #24201b; --toast-accent: #8a5a10; --bezel: #0c0a08; --slot: rgba(255,255,255,.03); }
+[data-d="a"] .card { background: var(--n1); }
 [data-d="a"] .card.c2 { background: var(--n2); } [data-d="a"] .card.c3 { background: var(--n3); } [data-d="a"] .card.c4 { background: var(--n4); }
-[data-d="a"] .meta { margin-top: 12px; color: var(--sub); font-size: 12px; }
-[data-d="a"][data-t="dark"] .meta { color: #e6dccb; }
-[data-d="a"] .tag { padding: 1px 8px; border: 1.5px solid currentColor; border-radius: 99px; }
-[data-d="a"] .col.done .card { opacity: 0.62; }
-[data-d="a"] .ghost { transform: rotate(4deg) !important; box-shadow: 0 22px 30px -12px var(--shadow); }
+[data-d="a"] .board .card:nth-child(3n + 1) { transform: rotate(-1.1deg); }
+[data-d="a"] .board .card:nth-child(3n + 2) { transform: rotate(0.8deg); }
+[data-d="a"] .card::before { content: ""; position: absolute; top: -8px; left: 50%; width: 54px; height: 16px; margin-left: -27px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 2px rgba(0,0,0,.08); transform: rotate(-3deg); }
+[data-d="a"][data-t="dark"] .card::before { background: rgba(255, 255, 255, 0.18); }
+[data-d="a"] .col-h { padding-bottom: 10px; border-bottom: 2px dashed var(--line); }
+[data-d="a"] .detail { background: repeating-linear-gradient(transparent 0 25px, var(--line) 25px 26px), var(--panel); background-position: 0 6px; }
+[data-d="a"] .done .card { filter: saturate(.55); opacity: .8; }
+[data-d="a"] .invite { box-shadow: 2px 2px 0 var(--k1); }
 
-/* B 制御盤：一覧を速く読む。詰めた行、番号、上限つきの列、状態のランプ */
-[data-d="b"] body { font-family: "IBM Plex Sans JP", sans-serif; }
-[data-d="b"][data-t="dark"] { --bg: #0e1014; --panel: #151820; --line: #262b36; --ink: #e6e9ef; --sub: #8b93a3; --mono: #6f7889; --amber: #f2b33d; --green: #4cd18b; --red: #ff6b5e; --blue: #6aa8ff; }
-[data-d="b"][data-t="light"] { --bg: #f4f5f7; --panel: #ffffff; --line: #dfe2e8; --ink: #161a22; --sub: #5d6575; --mono: #7b8394; --amber: #b07300; --green: #1c8a52; --red: #d23b2f; --blue: #2d6fd6; }
-[data-d="b"] .app { background: var(--bg); color: var(--ink); padding: 20px 24px; gap: 18px; }
-[data-d="b"] .top { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-[data-d="b"] .title { font-size: 18px; font-weight: 600; }
-[data-d="b"] .title::before { content: "KB /"; margin-right: 8px; color: var(--mono); font: 500 14px "IBM Plex Mono", monospace; }
-[data-d="b"] .sync { color: var(--sub); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
-[data-d="b"] .sync i { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent); }
-[data-d="b"] .av { border-radius: 6px; border: 2px solid var(--bg); }
-[data-d="b"] .cols { gap: 12px; }
-[data-d="b"] .col { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-[data-d="b"] .col h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 2px 10px; }
-[data-d="b"] .col h2 small { margin-left: auto; font: 500 12px "IBM Plex Mono", monospace; color: var(--mono); }
-[data-d="b"] .col.full h2 small { color: var(--amber); }
-[data-d="b"] .cards { gap: 6px; }
-[data-d="b"] .card { padding: 10px 12px 10px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; line-height: 1.5; }
-[data-d="b"] .card::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--blue); }
-[data-d="b"] .card.c2::before { background: var(--amber); } [data-d="b"] .card.c3::before { background: var(--green); } [data-d="b"] .card.c4::before { background: var(--red); }
-[data-d="b"] .meta { margin-top: 6px; color: var(--mono); font: 400 11.5px "IBM Plex Mono", monospace; }
-[data-d="b"] .meta .av { margin-left: auto; border-radius: 4px; border: 0; }
-[data-d="b"] .tag { color: var(--sub); }
-[data-d="b"] .col.done .card { color: var(--sub); }
-[data-d="b"] .ghost { box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5); border-color: var(--blue); }
+/* ── B 制御盤：速く読む。詰めた行、番号、状態の帯、上限のメーター、キーボード操作 ── */
+[data-d="b"] { --f-body: "IBM Plex Sans JP", sans-serif; --f-num: "IBM Plex Mono", monospace; --title-font: 600 18px/1.3 "IBM Plex Sans JP"; --col-font: 600 12.5px "IBM Plex Sans JP"; --detail-title: 600 17px/1.45 "IBM Plex Sans JP";
+  --r-win: 12px; --r-chip: 6px; --r-card: 7px; --r-av: 7px; --r-fab: 16px; --col-gap: 12px; --card-gap: 7px; --ghost-rot: 1.5deg; }
+[data-d="b"][data-t="dark"] { --stage: linear-gradient(rgba(120,140,180,.07) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(120,140,180,.07) 1px, transparent 1px) 0 0/40px 40px, radial-gradient(ellipse at 30% 20%, #1b2233, #07080b 70%);
+  --win: #0f1116; --panel: #13161d; --field: #181c25; --line: #252a35; --ink: #e6e9ef; --sub: #8b93a3; --card: #161a22; --track: #262c38; --ok: #4cd18b; --warn: #f2b33d; --live: #ff7ad9;
+  --accent: #6aa8ff; --on-accent: #08101f; --accent-soft: rgba(106,168,255,.16); --accent-ink: #9cc4ff; --k1: rgba(106,168,255,.18); --k2: rgba(242,179,61,.18); --k3: rgba(76,209,139,.18); --k4: rgba(255,107,94,.18); --lb-ink: #dfe6f3;
+  --card-shadow: inset 0 0 0 1px #232834; --win-shadow: 0 0 0 1px #2a3140, 0 40px 80px -30px rgba(0,0,0,.9);
+  --toast: #e6e9ef; --toast-ink: #0f1116; --toast-accent: #1f5fd1; --bezel: #050608; --slot: rgba(106,168,255,.05); }
+[data-d="b"][data-t="light"] { --stage: linear-gradient(rgba(30,50,90,.06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(30,50,90,.06) 1px, transparent 1px) 0 0/40px 40px, radial-gradient(ellipse at 30% 20%, #ffffff, #dfe4ec 75%);
+  --win: #ffffff; --panel: #f8f9fb; --field: #f3f5f8; --line: #e1e5ec; --ink: #141821; --sub: #5f6878; --card: #ffffff; --track: #e6e9ef; --ok: #1c8a52; --warn: #b07300; --live: #c4329c;
+  --accent: #2d6fd6; --on-accent: #ffffff; --accent-soft: rgba(45,111,214,.1); --accent-ink: #1f56b0; --k1: rgba(45,111,214,.12); --k2: rgba(176,115,0,.14); --k3: rgba(28,138,82,.13); --k4: rgba(210,59,47,.12); --lb-ink: #232a36;
+  --card-shadow: inset 0 0 0 1px #e1e5ec, 0 1px 2px rgba(20,30,50,.06); --win-shadow: 0 0 0 1px #d5dbe5, 0 40px 80px -36px rgba(20,35,70,.45);
+  --toast: #141821; --toast-ink: #eef1f6; --toast-accent: #9cc4ff; --bezel: #10131a; --slot: rgba(45,111,214,.05); }
+[data-d="b"] .card { padding-left: 15px; }
+[data-d="b"] .card::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 2px 2px 0; background: var(--accent); }
+[data-d="b"] .card.c2::before { background: var(--warn); } [data-d="b"] .card.c3::before { background: var(--ok); } [data-d="b"] .card.c4::before { background: #ff6b5e; }
+[data-d="b"] .card .id { display: block; margin-bottom: 3px; color: var(--sub); font: 500 10.5px var(--f-num); letter-spacing: .02em; }
+[data-d="b"] .title::before { content: "KB /"; margin-right: 8px; color: var(--sub); font: 500 13px var(--f-num); }
+[data-d="b"] .col { padding: 11px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+[data-d="b"] .col-h { text-transform: none; }
+[data-d="b"] .lb { border-radius: 4px; font-weight: 600; }
+[data-d="b"] .detail .crumb::after { content: "  ·  ⌘ ↵ で保存"; color: var(--sub); opacity: .7; }
 
-/* C ホワイトボード：会議室の板。マーカーの見出し、磁石で留めた紙。ダークは黒板 */
-[data-d="c"] body { font-family: "Zen Kaku Gothic New", sans-serif; }
-[data-d="c"][data-t="light"] { --bg: #fbfbf8; --frame: #c9ccd1; --ink: #1d2126; --sub: #66707b; --paper: #ffffff; --edge: #e3e5e8; --m1: #1f5fd1; --m2: #d1452f; --m3: #1d8f57; --m4: #7a3fc4; --mag: #2b2f36; }
-[data-d="c"][data-t="dark"] { --bg: #1e2a25; --frame: #4a3a2a; --ink: #eef2ee; --sub: #a9b8b0; --paper: #27352f; --edge: #34453d; --m1: #9cc6ff; --m2: #ffb2a1; --m3: #a6e6bf; --m4: #d5b8ff; --mag: #e9e1cf; }
-[data-d="c"] .app { background: var(--bg); color: var(--ink); padding: 30px 40px; gap: 26px; border: 10px solid var(--frame); border-radius: 6px; }
-[data-d="c"] .title { font: 400 32px/1.2 "Yomogi", cursive; }
-[data-d="c"] .sync { color: var(--sub); }
-[data-d="c"] .sync i { background: var(--m3); }
-[data-d="c"] .cols { gap: 26px; }
-[data-d="c"] .col h2 { font: 400 22px/1.3 "Yomogi", cursive; padding-bottom: 8px; color: var(--m1); }
-[data-d="c"] .col:nth-child(2) h2 { color: var(--m2); } [data-d="c"] .col:nth-child(3) h2 { color: var(--m4); } [data-d="c"] .col:nth-child(4) h2 { color: var(--m3); }
-[data-d="c"] .col h2::after { content: ""; flex: 1; height: 3px; margin-left: 4px; border-radius: 3px; background: currentColor; opacity: 0.85; align-self: center; }
-[data-d="c"] .col h2 small { order: 2; font: 500 14px "Zen Kaku Gothic New", sans-serif; color: var(--sub); }
-[data-d="c"] .cards { gap: 14px; padding-top: 10px; }
-[data-d="c"] .card { padding: 18px 16px 14px; background: var(--paper); border: 1px solid var(--edge); border-radius: 3px; font-size: 15px; line-height: 1.55; font-weight: 500; }
-[data-d="c"] .card::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--mag); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25); }
-[data-d="c"] .meta { margin-top: 10px; color: var(--sub); font-size: 12.5px; }
-[data-d="c"] .tag { color: var(--m1); font-weight: 700; }
-[data-d="c"] .card.c2 .tag { color: var(--m2); } [data-d="c"] .card.c3 .tag { color: var(--m3); } [data-d="c"] .card.c4 .tag { color: var(--m4); }
-[data-d="c"] .col.done .card p { text-decoration: line-through; text-decoration-color: var(--m3); text-decoration-thickness: 2px; color: var(--sub); }
-[data-d="c"] .ghost { transform: rotate(-3deg) !important; box-shadow: 0 18px 28px -12px rgba(0, 0, 0, 0.35); }
+/* ── C ホワイトボード：会議室の板。アルミの枠、マーカーの見出し、磁石、ペン置き。ダークは黒板 ── */
+[data-d="c"] { --f-body: "Zen Kaku Gothic New", sans-serif; --f-num: "Zen Kaku Gothic New", sans-serif; --title-font: 400 30px/1.2 "Yomogi", cursive; --col-font: 400 21px/1.3 "Yomogi", cursive; --detail-title: 400 22px/1.4 "Yomogi", cursive;
+  --r-win: 6px; --r-chip: 99px; --r-card: 3px; --r-av: 50%; --r-fab: 50%; --col-gap: 20px; --card-gap: 14px; --ghost-rot: -3deg; }
+[data-d="c"][data-t="light"] { --stage: linear-gradient(180deg, #e9e6df 0 78%, #cfc6b8 78% 100%);
+  --win: #fbfbf8; --panel: #ffffff; --field: #f6f7f4; --line: #e2e4e6; --ink: #1d2126; --sub: #67707a; --card: #ffffff; --track: #eceef0; --ok: #1d8f57; --warn: #d1452f; --live: #7a3fc4;
+  --accent: #1f5fd1; --on-accent: #fff; --accent-soft: #e6eefc; --accent-ink: #1f4fae; --k1: #1f5fd1; --k2: #d1452f; --k3: #1d8f57; --k4: #7a3fc4; --lb-ink: #fff; --mag: #2b2f36;
+  --card-shadow: 0 1px 0 #e3e5e8, 0 6px 10px -8px rgba(0,0,0,.25); --win-shadow: 0 0 0 9px #c7cbd0, 0 0 0 10px #aeb3b9, 0 36px 60px -24px rgba(40,30,20,.45);
+  --toast: #1d2126; --toast-ink: #fff; --toast-accent: #9cc4ff; --bezel: #15181c; --slot: rgba(31,95,209,.04); }
+[data-d="c"][data-t="dark"] { --stage: linear-gradient(180deg, #2a2723 0 78%, #1c1915 78% 100%);
+  --win: #1f2b26; --panel: #24322c; --field: #2a3a33; --line: #34463e; --ink: #eef2ee; --sub: #a9b8b0; --card: #2b3a33; --track: #3a4d44; --ok: #a6e6bf; --warn: #ffb2a1; --live: #d5b8ff;
+  --accent: #f3efe2; --on-accent: #1f2b26; --accent-soft: #33463d; --accent-ink: #e9f3ec; --k1: #9cc6ff; --k2: #ffb2a1; --k3: #a6e6bf; --k4: #d5b8ff; --lb-ink: #1f2b26; --mag: #e9e1cf;
+  --card-shadow: 0 6px 10px -8px rgba(0,0,0,.6); --win-shadow: 0 0 0 10px #6b4f33, 0 0 0 11px #4e3923, 0 36px 60px -24px rgba(0,0,0,.7);
+  --toast: #f3efe2; --toast-ink: #1f2b26; --toast-accent: #1d8f57; --bezel: #0c0e0d; --slot: rgba(255,255,255,.03); }
+[data-d="c"] .win { left: 52px; top: 64px; width: 1130px; height: 760px; }
+[data-d="c"] .card { padding-top: 16px; }
+[data-d="c"] .card::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--mag); box-shadow: 0 2px 3px rgba(0,0,0,.3); }
+[data-d="c"] .col-h { color: var(--k1); }
+[data-d="c"] .col:nth-child(2) .col-h { color: var(--k2); } [data-d="c"] .col:nth-child(3) .col-h { color: var(--k4); } [data-d="c"] .col:nth-child(4) .col-h { color: var(--k3); }
+[data-d="c"] .col-h::after { content: ""; flex: 1; height: 3px; border-radius: 3px; background: currentColor; opacity: .85; }
+[data-d="c"] .col-h small { order: 2; font: 500 13px var(--f-body); }
+[data-d="c"] .lb { background: none; color: var(--lb); padding: 0; font-size: 12px; }
+[data-d="c"] .done .card .t { text-decoration: line-through; text-decoration-color: var(--ok); text-decoration-thickness: 2px; }
+[data-d="c"] .tray { position: absolute; left: 330px; bottom: 70px; width: 420px; height: 18px; border-radius: 4px; background: var(--tray, #b9bec4); z-index: 3; box-shadow: 0 6px 8px -4px rgba(0,0,0,.3); }
+[data-d="c"][data-t="dark"] .tray { --tray: #5a4029; }
+[data-d="c"] .tray i { position: absolute; top: -9px; height: 10px; border-radius: 5px; }
+[data-d="c"] .doodle { position: absolute; z-index: 5; pointer-events: none; }
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <h1 class="title">春の新サービス公開</h1>
-    <div class="sync"><i></i><span>全員に反映済み</span></div>
-    <div class="people"><span class="av" style="background:#e0703c">ゆ</span><span class="av" style="background:#3a7bd5">た</span><span class="av" style="background:#2f9e6b">み</span><span class="av" style="background:#8a55c9">さ</span></div>
-  </header>
-  <main class="cols">
-    <section class="col"><h2>やること <small>4</small></h2><div class="cards">
-      <article class="card c1"><p>料金ページの文言を決める</p><div class="meta"><span class="tag">文言</span><span>4/10</span><span class="av" style="background:#e0703c">ゆ</span></div></article>
-      <article class="card c4"><p>障害のときの連絡手順を書く</p><div class="meta"><span class="tag">運用</span><span>4/12</span></div></article>
-      <article class="card c2"><p>招待メールの下書き</p><div class="meta"><span class="tag">文言</span><span class="av" style="background:#8a55c9">さ</span></div></article>
-      <article class="card c3"><p>公開日の告知を予約する</p><div class="meta"><span class="tag">広報</span><span>4/15</span></div></article>
-    </div></section>
-    <section class="col full"><h2>作業中 <small>3/3</small></h2><div class="cards">
-      <article class="card c2"><p>スマホでのドラッグを滑らかに</p><div class="meta"><span class="tag">画面</span><span class="av" style="background:#3a7bd5">た</span></div></article>
-      <article class="card c1"><p>検索の結果を 0.2 秒以内に</p><div class="meta"><span class="tag">速さ</span><span class="av" style="background:#2f9e6b">み</span></div></article>
-      <article class="card c3"><p>オフラインでも編集を残す</p><div class="meta"><span class="tag">同期</span><span class="av" style="background:#3a7bd5">た</span></div></article>
-    </div></section>
-    <section class="col"><h2>確認待ち <small>2</small></h2><div class="cards">
-      <article class="card c4"><p>ログイン画面のデザイン</p><div class="meta"><span class="tag">画面</span><span class="av" style="background:#e0703c">ゆ</span></div></article>
-      <article class="card c1"><p>利用規約の見直し</p><div class="meta"><span class="tag">法務</span><span class="av" style="background:#8a55c9">さ</span></div></article>
-    </div></section>
-    <section class="col done"><h2>完了 <small>5</small></h2><div class="cards">
-      <article class="card c3"><p>招待リンクに期限を付ける</p><div class="meta"><span class="tag">安全</span></div></article>
-      <article class="card c2"><p>カードの並べ替えを保存</p><div class="meta"><span class="tag">同期</span></div></article>
-      <article class="card c1"><p>ダークモード</p><div class="meta"><span class="tag">画面</span></div></article>
-    </div></section>
-  </main>
-  <article class="card c2 ghost" id="ghost"><p>利用規約の見直し</p><div class="meta"><span class="tag">法務</span><span class="av" style="background:#8a55c9">さ</span></div></article>
-  <div class="cursor" id="cur-sa"><svg viewBox="0 0 18 18"><path d="M1 1l6 15 2.5-6.5L16 7z" fill="#8a55c9" stroke="#fff" stroke-width="1.2"/></svg><b style="background:#8a55c9">さき</b></div>
-  <div class="cursor" id="cur-ta"><svg viewBox="0 0 18 18"><path d="M1 1l6 15 2.5-6.5L16 7z" fill="#3a7bd5" stroke="#fff" stroke-width="1.2"/></svg><b style="background:#3a7bd5">たける</b></div>
-</div>
+<div class="stage" id="stage"></div>
 <script>
 const q = new URLSearchParams(location.search);
-document.documentElement.dataset.d = q.get("d") || "a";
+const D = q.get("d") || "a";
+document.documentElement.dataset.d = D;
 document.documentElement.dataset.t = q.get("t") || "light";
-// ドラッグ中のカード：確認待ちの 2 枚目を、完了の列の上に持ち上げた形で置く
-addEventListener("load", () => {
-  const src = document.querySelectorAll(".col")[2].querySelectorAll(".card")[1];
-  const dst = document.querySelectorAll(".col")[3].querySelector(".cards");
-  const r = src.getBoundingClientRect(), d = dst.getBoundingClientRect();
-  src.style.visibility = "hidden";
+
+const P = { yu: ["ゆ", "#e0703c", "ゆうき"], ta: ["た", "#3a7bd5", "たける"], mi: ["み", "#2f9e6b", "みさき"], sa: ["さ", "#8a55c9", "さき"] };
+const av = (k, live) => `<span class="av${live ? " live" : ""}" style="background:${P[k][1]}">${P[k][0]}</span>`;
+const ic = {
+  cm: '<svg class="i" viewBox="0 0 16 16"><path d="M3 3h10v7H7l-3 3v-3H3z"/></svg>',
+  at: '<svg class="i" viewBox="0 0 16 16"><path d="M10.5 5.5 6 10a1.4 1.4 0 0 0 2 2l5-5a2.8 2.8 0 0 0-4-4L3.6 8.4a4.2 4.2 0 0 0 6 6"/></svg>',
+  sr: '<svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>',
+  fl: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 3.5h11l-4 5v4l-3 1.5V8.5z"/></svg>',
+};
+// [番号, 題, ラベル, 色, 期限, 進み, コメント, 添付, 担当]
+const cols = [
+  ["やること", 4, null, [
+    ["141", "料金ページの文言を決める", ["文言", 1], 1, "4/10", null, 3, 0, ["yu"]],
+    ["148", "障害のときの連絡手順を書く", ["運用", 4], 4, "4/12", "1/4", 1, 1, []],
+    ["150", "招待メールの下書き", ["文言", 1], 2, null, null, 0, 0, ["sa"]],
+    ["152", "公開日の告知を予約する", ["広報", 3], 3, "4/15", null, 0, 2, []],
+  ]],
+  ["作業中", 3, 3, [
+    ["142", "スマホでのドラッグを滑らかに", ["画面", 2], 2, "4/9", "2/5", 2, 0, ["ta", "mi"], true],
+    ["139", "検索の結果を 0.2 秒以内に", ["速さ", 4], 1, null, "3/4", 4, 0, ["mi"]],
+    ["137", "オフラインでも編集を残す", ["同期", 3], 3, "4/11", "1/3", 1, 1, ["ta"]],
+  ]],
+  ["確認待ち", 2, null, [
+    ["131", "ログイン画面のデザイン", ["画面", 2], 4, null, "5/5", 6, 3, ["yu"]],
+  ]],
+  ["完了", 5, null, [
+    ["128", "招待リンクに期限を付ける", ["安全", 4], 3, null, null, 2, 0, ["ta"]],
+    ["125", "カードの並べ替えを保存", ["同期", 3], 2, null, null, 0, 0, ["mi"]],
+    ["120", "ダークモード", ["画面", 2], 1, null, null, 5, 1, ["yu"]],
+  ]],
+];
+const card = ([id, t, lb, c, due, prog, cmn, att, who, focus], phone) => {
+  const [a, b] = prog ? prog.split("/").map(Number) : [0, 0];
+  return `<article class="card c${c}${focus && !phone ? " focus" : ""}">${D === "b" ? `<span class="id">KB-${id}</span>` : ""}
+  <div class="labels"><span class="lb l${lb[1]}">${lb[0]}</span></div><p class="t">${t}</p>
+  ${prog ? `<div class="prog"><b><i style="width:${(a / b) * 100}%"></i></b>${prog}</div>` : ""}
+  <div class="meta">${due ? `<span class="due${due === "4/9" ? " soon" : ""}">${due}</span>` : ""}${cmn ? `<span>${ic.cm} ${cmn}</span>` : ""}${att ? `<span>${ic.at} ${att}</span>` : ""}<span class="avs">${who.map((k) => av(k)).join("")}</span></div></article>`;
+};
+const board = cols.map(([name, n, wip, cs], i) => `<section class="col${i === 3 ? " done" : ""}"><h2 class="col-h">${name} <small>${wip ? `${n}/${wip}` : n}</small>${D === "b" && wip ? `<span class="wip">${"<i class='f'></i>".repeat(3)}</span>` : ""}</h2>
+  <div class="cards">${cs.map((c) => card(c)).join("")}${i === 3 ? '<div class="slot" id="slot"></div>' : ""}</div></section>`).join("");
+
+document.getElementById("stage").innerHTML = `
+<div class="win" id="win">
+  <header class="top">
+    <h1 class="title">春の新サービス公開</h1>
+    <div class="chips"><span class="chip on">${ic.fl} 自分の担当</span><span class="chip">期限が近い</span><span class="chip">ラベル</span></div>
+    <div class="search">${ic.sr} カードを探す <kbd>⌘K</kbd></div>
+    <div class="people">${av("yu")}${av("ta", 1)}${av("mi", 1)}${av("sa", 1)}</div>
+    <span class="invite">招待</span>
+  </header>
+  <main class="board">${board}</main>
+  <aside class="detail">
+    <div class="crumb">作業中 / KB-142</div>
+    <h3>スマホでのドラッグを滑らかに</h3>
+    <div class="props"><span>担当</span><span>${av("ta")}${av("mi")}</span><span>期限</span><span style="color:var(--warn)">4/9（あした）</span><span>ラベル</span><span><span class="lb l2">画面</span></span></div>
+    <div><p class="sec">説明</p><p class="desc">指を離した位置に、カードが吸い付くように入る。古い機種でも 60 fps を保つ。</p></div>
+    <div><p class="sec">チェックリスト 2/5</p><div class="check">
+      <div><span class="box on"></span><s>長押しで持ち上げる</s></div>
+      <div><span class="box on"></span><s>端に来たら横に動く</s></div>
+      <div><span class="box"></span>落とす位置に影を出す</div>
+      <div><span class="box"></span>振動で知らせる</div>
+    </div></div>
+    <div><p class="sec">コメント</p>
+      <div class="cm">${av("yu")}<p>古い Android だと少し引っかかります<small>10:42</small></p></div>
+      <div class="cm" style="margin-top:8px">${av("ta")}<p>影を軽くして試します<small>10:45</small></p></div>
+    </div>
+    <div class="typing">${av("mi")}<div><small>みさきが入力中</small><p>iPhone でも同じか見てみます</p></div></div>
+  </aside>
+  <div class="toast"><span><b>ゆうき</b> が「ログイン画面のデザイン」にコメントしました</span><b>開く</b></div>
+</div>
+<article class="card c1 ghost" id="ghost">${D === "b" ? '<span class="id">KB-133</span>' : ""}<div class="labels"><span class="lb l4">法務</span></div><p class="t">利用規約の見直し</p><div class="meta"><span>${ic.cm} 2</span><span class="avs">${av("sa")}</span></div></article>
+<div class="cursor" id="cur-sa"><svg viewBox="0 0 18 18"><path d="M1 1l6 15 2.5-6.5L16 7z" fill="${P.sa[1]}" stroke="#fff" stroke-width="1.2"/></svg><b style="background:${P.sa[1]}">さき</b></div>
+<div class="cursor" id="cur-ta"><svg viewBox="0 0 18 18"><path d="M1 1l6 15 2.5-6.5L16 7z" fill="${P.ta[1]}" stroke="#fff" stroke-width="1.2"/></svg><b style="background:${P.ta[1]}">たける</b></div>
+<div class="phone"><div class="scr">
+  <div class="island"></div>
+  <div class="sbar"><span>9:41</span><span>100%</span></div>
+  <div class="ph-top"><h2 class="title">春の新サービス公開</h2><div class="people">${av("ta", 1)}${av("mi", 1)}</div></div>
+  <div class="offline">オフライン中・変更 3 件を端末に保存済み</div>
+  <div class="tabs"><span class="tab">やること 4</span><span class="tab on">作業中 3</span><span class="tab">確認待ち 2</span></div>
+  <div class="ph-cards">${cols[1][3].map((c) => card(c, true)).join("")}</div>
+  <div class="fab">+</div><div class="home-ind"></div>
+</div></div>
+${D === "c" ? '<div class="tray" id="tray"><i style="left:30px;width:110px;background:#1f5fd1"></i><i style="left:150px;width:110px;background:#d1452f"></i><i style="left:270px;width:110px;background:#1d8f57"></i></div>' : ""}
+`;
+
+addEventListener("load", async () => {
+  await document.fonts.ready;
+  const st = document.getElementById("stage").getBoundingClientRect();
+  const rel = (r) => ({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
+  const slot = rel(document.getElementById("slot").getBoundingClientRect());
   const g = document.getElementById("ghost");
-  g.style.width = r.width + "px";
-  g.style.left = d.left + 18 + "px";
-  g.style.top = d.bottom + 26 + "px";
-  const gr = g.getBoundingClientRect();
+  g.style.width = slot.w + "px"; g.style.left = slot.x - 14 + "px";
+  g.style.top = slot.y - 6 + "px";
+  const gr = rel(g.getBoundingClientRect());
   const sa = document.getElementById("cur-sa");
-  sa.style.left = gr.left + gr.width * 0.62 + "px";
-  sa.style.top = gr.top + gr.height * 0.55 + "px";
-  const ta = document.querySelectorAll(".col")[1].querySelectorAll(".card")[0].getBoundingClientRect();
-  const tc = document.getElementById("cur-ta");
-  tc.style.left = ta.left + ta.width * 0.7 + "px";
-  tc.style.top = ta.top + ta.height * 0.6 + "px";
+  sa.style.left = gr.x + gr.w * 0.5 + "px";
+  sa.style.top = gr.y + gr.h - 20 + "px";
+  const tc = rel(document.querySelectorAll(".board .col")[1].querySelectorAll(".card")[1].getBoundingClientRect());
+  const ta = document.getElementById("cur-ta");
+  ta.style.left = tc.x + tc.w * 0.5 + "px";
+  ta.style.top = tc.y + tc.h - 20 + "px";
+  if (D === "c") {
+    const w = rel(document.getElementById("win").getBoundingClientRect());
+    const tray = document.getElementById("tray");
+    tray.style.left = w.x + 260 + "px";
+    tray.style.top = w.y + w.h + 6 + "px";
+    // 手書きの矢印：確認待ちから完了へ
+    const c3 = rel(document.querySelectorAll(".board .col")[2].getBoundingClientRect());
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--k2").trim();
+    document.getElementById("stage").insertAdjacentHTML("beforeend",
+      `<svg class="doodle" style="left:${c3.x + 40}px;top:${c3.y + 190}px" width="230" height="120" viewBox="0 0 230 120"><path d="M8 20 C 60 90, 140 100, 214 70" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M196 58 L216 69 L200 86" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="64" y="28" font-family="Yomogi" font-size="18" fill="${ink}">公開前に!</text></svg>`);
+  }
   document.body.dataset.ready = "1";
 });
 </script>

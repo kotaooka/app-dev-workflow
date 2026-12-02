@@ -39,29 +39,34 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 ## デザイン案の見本：共同編集のかんばん
 
-デザインの段で Claude が出す案の見本。題材は「チームで同時に編集できる、かんばんの Web アプリ」。**説明のために描いた見本で、実際に作ったアプリではない。** 題材の世界（付箋・制御盤・会議室の板）から方向性の違う 3 案を考え、計画した書体を実際に読み込んで、実寸の画面で描く。どの案にも、ほかの人のカーソルと、ドラッグ中のカード、全員への反映の状態を入れている（ダーク／ライトは閲覧者の設定で切り替わる）。
+デザインの段で Claude が出す案の見本。題材は「チームで同時に編集できる、かんばんの Web アプリ」。**説明のために描いた見本で、実際に作ったアプリではない。**
 
-**A 付箋の壁**：手で貼ってはがす付箋。丸い字（Zen Maru Gothic）、少し傾いた紙、手書きの題（Klee One）
+題材の世界（壁の付箋・制御盤・会議室の板）から方向性の違う 3 案を考え、計画した書体を実際に読み込んで、PC とスマホの実寸の画面で描く。どの案にも同じ中身を入れて、違いが見た目だけになるようにしている。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-a-dark.png"><img src="docs/images/sample/kanban-a-light.png" alt="デザイン案 A 付箋の壁：色の違う付箋を 4 列に貼ったかんばん" width="100%"></picture>
+- ほかの人のカーソルと、ドラッグ中のカード
+- カードの詳細（チェックリスト、コメント、ほかの人が入力中の欄）
+- 操作の通知、上限つきの列（作業中 3/3）、期限の近いカード
+- スマホ：オフラインのあいだに変えた分を端末に残している表示
 
-**B 制御盤**：一覧を速く読む。詰めた行、状態の色の帯、上限つきの列（作業中 3/3）。IBM Plex Sans JP と IBM Plex Mono
+ダーク／ライトは閲覧者の設定で切り替わる。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-b-dark.png"><img src="docs/images/sample/kanban-b-light.png" alt="デザイン案 B 制御盤：詰めた行と状態の色の帯で一覧するかんばん" width="100%"></picture>
+**A 付箋の壁**：コルクの壁に貼った紙。丸い字（Zen Maru Gothic）、テープで留めた少し傾いた付箋、罫線のメモ帳の詳細、手書きの題（Klee One）
 
-**C ホワイトボード**：会議室の板。マーカーの見出し（Yomogi）、磁石で留めた紙、終わったものは線で消す。ダークでは黒板になる
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-a-dark.png"><img src="docs/images/sample/kanban-a-light.png" alt="デザイン案 A 付箋の壁：コルクの壁に、色の違う付箋をテープで貼ったかんばんと、同じ見た目のスマホの画面" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-c-dark.png"><img src="docs/images/sample/kanban-c-light.png" alt="デザイン案 C ホワイトボード：マーカーの見出しと磁石で留めた紙のかんばん" width="100%"></picture>
+**B 制御盤**：一覧を速く読む。カードの番号、状態の色の帯、作業中の列の上限のメーター、キーボードの操作（⌘K）。IBM Plex Sans JP と IBM Plex Mono
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-b-dark.png"><img src="docs/images/sample/kanban-b-light.png" alt="デザイン案 B 制御盤：方眼の地に、番号と状態の色の帯で詰めて並べたかんばんと、スマホの画面" width="100%"></picture>
+
+**C ホワイトボード**：会議室の板。アルミの枠とペン置き、マーカーの見出しと手書きの矢印（Yomogi）、磁石で留めた紙、終わったものは線で消す。ダークでは木の枠の黒板になる
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-c-dark.png"><img src="docs/images/sample/kanban-c-light.png" alt="デザイン案 C ホワイトボード：枠とペン置きのある板に、磁石で紙を留めたかんばんと、スマホの画面" width="100%"></picture>
 
 アイコン案も 3 つ出し、大きい表示・ホーム画面の実寸（48 px）・モノクロ版を、明るい壁紙と暗い壁紙で並べて比べる。見本を描いた段階で、B の地の色が暗い壁紙に沈んで見えなくなることが分かり、地を明るくした。
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/icons-dark.png"><img src="docs/images/sample/icons-light.png" alt="アイコン案 3 つの比較：大きい表示、ホーム画面の 48 px、モノクロ版" width="100%"></picture>
 
 見本の元の HTML は `docs/sample/`、画像は `node scripts/render_sample.mjs`（Playwright が要る）で作る。
-
-## 実例：car-log
-
-このスキルを使って実際に作られた Android アプリ [kotaooka/car-log](https://github.com/kotaooka/car-log)（車の給油・燃費・整備の記録）。依頼から 3 日で、仕様書、デザイン案 3 つとアイコン案 3 つの比較、単体テスト 49 件、コードレビューへの対応、署名つき APK の自動リリース 4 回（v1.0.0〜v1.0.3）までそろった（2026-12-01 時点）。デザイン案と決まった画面は、car-log の [design/](https://github.com/kotaooka/car-log/tree/main/design) にある。
 
 ## 中身の作り
 
@@ -80,7 +85,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 | impeccable | 崩れにくさの確認、Material 3 |
 | LottieFiles motion-design | 動きの時間と曲線の決まり |
 | cloudflare security-audit | リリース前のセキュリティの確認 |
-| 実際の使用（car-log など） | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
+| 実際の使用 | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
 
 ## インストール
 

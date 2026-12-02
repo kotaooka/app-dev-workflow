@@ -12,7 +12,7 @@ const out = join(root, "docs", "images", "sample");
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
-const page = await browser.newPage({ viewport: { width: 1200, height: 740 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1600, height: 940 }, deviceScaleFactor: 1 });
 
 async function shot(file, query, name, size) {
   if (size) await page.setViewportSize(size);
@@ -26,7 +26,7 @@ async function shot(file, query, name, size) {
 }
 
 for (const d of ["a", "b", "c"]) {
-  for (const t of ["light", "dark"]) await shot("kanban.html", `?d=${d}&t=${t}`, `kanban-${d}-${t}.png`, { width: 1200, height: 740 });
+  for (const t of ["light", "dark"]) await shot("kanban.html", `?d=${d}&t=${t}`, `kanban-${d}-${t}.png`, { width: 1600, height: 940 });
 }
 for (const t of ["light", "dark"]) await shot("icons.html", `?t=${t}`, `icons-${t}.png`, { width: 1200, height: 520 });
 await browser.close();
