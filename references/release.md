@@ -104,7 +104,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ### PR ごとのテスト（`.github/workflows/ci.yml`）
 
-公開リポジトリの例。非公開リポジトリでは `Build debug APK` と `upload-artifact` の段を消し、テストだけにする。
+公開リポジトリの例。非公開リポジトリでは `Build debug APK`・`Check R8`・`upload-artifact` の段を消し、テストだけにする（R8 はタグの push のビルドで確かめる）。
 
 ```yaml
 name: ci
@@ -136,6 +136,8 @@ jobs:
         run: ./gradlew test --stacktrace
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
+      - name: Check R8
+        run: ./gradlew :app:minifyReleaseWithR8 --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: <app>-pr${{ github.event.number }}-debug
@@ -272,7 +274,9 @@ jobs:
         run: |
           name="<app>-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$name"
-          gh release create "$TAG" "$name" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
+          mapping="<app>-${TAG}-mapping.txt"
+          cp app/build/outputs/mapping/release/mapping.txt "$mapping"
+          gh release create "$TAG" "$name" "$mapping" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
       - name: Remove signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"

@@ -15,6 +15,7 @@
 9. 更新
 10. 画面の作り（Jetpack Compose）
 11. 画面の確認（仕上げチェックリスト）
+12. リリース版を小さく・軽くする
 
 ## 1. 対象の端末
 
@@ -297,4 +298,45 @@ Android の利用者が迷わないよう、構造と操作は Material 3 に沿
 - [ ] フォーカスが画面外や見えない要素に行かない。戻るボタンで前の画面に戻れる
 - [ ] 画面の端の 48 dp（左右）・27 dp（上下）の内側に内容が収まる
 - [ ] 2〜3 m 離れて文字が読める
+- [ ] 一覧やメニューを速く上下しても固まらない（12 章の測り方で、遅れたコマの割合を控える）
 
+## 12. リリース版を小さく・軽くする
+
+### 最初から入れる
+
+- release のビルドで R8（コードの縮小と最適化）とリソースの縮小を有効にする。Compose は最適化が無いと目に見えて遅い
+
+```kotlin
+buildTypes {
+    release {
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    }
+}
+```
+
+- アイコンは `material-icons-core` だけを使う。`material-icons-extended` は全アイコンが入り、APK が数十 MB 増える。core に無いものは `res/drawable` にベクターで置く
+- Play ストアを通さず adb や Release の APK で入れるので、`androidx.profileinstaller:profileinstaller` を入れる。ライブラリに入っている Baseline Profile（起動直後から速く動かすための事前コンパイルの指定）が使われるようになる
+- リフレクションで作るクラス（シリアライズ、WorkManager の Worker、Room など）は、ライブラリが持つ keep 規則で足りることが多い。足りなければ `proguard-rules.pro` に書く。足したら、縮小した release の APK をエミュレーター（使い捨ての鍵で署名）で動かし、保存・読み込み・通知・書き出しと読み込みが動くことを確かめる
+- CI では `:app:minifyReleaseWithR8` を通し、縮小の失敗を早く見つける。Release には APK と一緒に R8 の対応表（`app/build/outputs/mapping/release/mapping.txt` を `<app>-vX.Y.Z-mapping.txt` にしたもの）を付け、release のクラッシュのスタックトレースを読み解けるようにする（`references/release.md` の 3 章）
+- 版ごとに APK の大きさを控え、大きく増えたら原因（依存ライブラリ・画像）を確かめる
+
+### 画面のスレッドで重い処理をしない
+
+- 通信の応答（XML・JSON）の解析、大きな一覧の並べ替えや照らし合わせ、ファイルの読み書きは画面のスレッドの外（`Dispatchers.Default`・`Dispatchers.IO`）で行う。ViewModel やリポジトリのスコープが `Dispatchers.Main` のままだと、そこで動く
+- 正規表現・日付の書式などは 1 度だけ作って使い回す。項目ごとに作り直すとゴミ集め（GC）が増え、Fire TV では目に見えて固まる
+- リモコンで速く上下するメニューは、選択の表示だけをすぐ動かし、右側の中身の組み立ては止まってから（0.2 秒ほど後に）行う
+
+### 測る
+
+推測で直さず、実機（とくに Fire TV）で直す前と後を測って PR に数値を書く。
+
+```powershell
+adb shell dumpsys gfxinfo <パッケージ名> reset
+adb shell dumpsys gfxinfo <パッケージ名>
+adb logcat -d | Select-String "Skipped|Davey"
+```
+
+- `gfxinfo` は reset のあと実際に操作してから読む。`Janky frames`（遅れたコマの割合）と 90・99 パーセンタイルの描画時間を控える
+- logcat の `Skipped N frames`・`Davey! duration=` は、画面のスレッドが止まった印

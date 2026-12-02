@@ -3,7 +3,19 @@ import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const { chromium } = createRequire(import.meta.url)("playwright");
+const requireHere = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const name of ["playwright", "playwright-core"]) {
+    try {
+      return requireHere(name);
+    } catch (e) {
+      if (e.code !== "MODULE_NOT_FOUND") throw e;
+    }
+  }
+  console.error("playwright or playwright-core is not installed: npm i -D playwright-core");
+  process.exit(2);
+}
+const { chromium } = loadPlaywright();
 
 const BUDGET = {
   total: [500, 1000],
@@ -18,7 +30,7 @@ const BUDGET = {
 };
 
 function parseArgs(argv) {
-  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true };
+  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true, settle: 10000, channel: process.env.PW_CHANNEL || "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--out") opts.out = argv[++i];
@@ -27,10 +39,12 @@ function parseArgs(argv) {
     else if (a === "--json") opts.json = argv[++i];
     else if (a === "--scale") opts.scale = Number(argv[++i]);
     else if (a === "--no-font-budget") opts.fontBudget = false;
+    else if (a === "--settle") opts.settle = Number(argv[++i]);
+    else if (a === "--channel") opts.channel = argv[++i];
     else if (!opts.target) opts.target = a;
   }
   if (!opts.target) {
-    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget]");
+    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget] [--settle 10000] [--channel msedge]");
     process.exit(2);
   }
   if (!/^https?:\/\//.test(opts.target)) {
@@ -220,10 +234,29 @@ async function focusCheck(page) {
   return missing;
 }
 
+async function settleAnimations(limit) {
+  const deadline = Date.now() + limit;
+  const finite = () => document.getAnimations().filter((a) => {
+    if (a.playState !== "running" && a.playState !== "pending") return false;
+    const end = a.effect?.getComputedTiming().endTime;
+    return end !== undefined && Number.isFinite(end);
+  });
+  for (let pending = finite(); pending.length; pending = finite()) {
+    const left = deadline - Date.now();
+    if (left <= 0) return pending.length;
+    await Promise.race([
+      Promise.all(pending.map((a) => a.finished.catch(() => {}))),
+      new Promise((r) => setTimeout(r, left)),
+    ]);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  return 0;
+}
+
 async function run() {
   const opts = parseArgs(process.argv.slice(2));
   mkdirSync(opts.out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(opts.channel ? { channel: opts.channel } : {});
   const kib = (n) => Math.round(n / 1024);
   let first = true;
   for (const theme of opts.themes) {
@@ -245,6 +278,8 @@ async function run() {
       await page.goto(opts.target, { waitUntil: "load" });
       await page.waitForLoadState("networkidle").catch(() => {});
       await page.waitForTimeout(800);
+      const unsettled = await page.evaluate(settleAnimations, opts.settle);
+      if (unsettled) add("WARN", "動きが終わらない", ctx, `${opts.settle} ms 待っても終わらない有限のアニメーション ${unsettled} 個。その途中の状態で測った`);
 
       const r = await page.evaluate(pageChecks);
       await page.screenshot({ path: join(opts.out, `${width}-${theme}.png`), fullPage: true });
