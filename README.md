@@ -62,7 +62,11 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-c-dark.png"><img src="docs/images/sample/kanban-c-light.png" alt="デザイン案 C ホワイトボード：枠とペン置きのある板に、磁石で紙を留めたかんばんと、スマホの画面" width="100%"></picture>
 
-アイコン案も 3 つ出し、大きい表示・ホーム画面の実寸（48 px）・モノクロ版を、明るい壁紙と暗い壁紙で並べて比べる。見本を描いた段階で、B の地の色が暗い壁紙に沈んで見えなくなることが分かり、地を明るくした。
+名前「Cadence」（チームのリズム）のロゴも、案ごとに考える。A は一段ずつ高くなる 3 枚の付箋、B は拍のように並ぶ 4 本のバー（最後の 1 本だけ色）、C はマーカーで書いた「C」の開いたところから ✓ が抜ける形。明るい地・暗い地、アプリのアイコン、ファビコンの大きさ（32・16 px）で崩れないかを並べて確かめる。
+
+<img src="docs/images/sample/logos.png" alt="ロゴ案 3 つ：明るい地と暗い地のワードマーク、アプリのアイコン、32 px と 16 px" width="100%">
+
+アイコン案も 3 つ出し、大きい表示・ホーム画面の実寸（48 px）・モノクロ版を、明るい壁紙と暗い壁紙で並べて比べる。見本を描いた段階で、A と B の地の色が暗い壁紙に沈んで見えなくなることが分かり、地を明るくした。
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/icons-dark.png"><img src="docs/images/sample/icons-light.png" alt="アイコン案 3 つの比較：大きい表示、ホーム画面の 48 px、モノクロ版" width="100%"></picture>
 

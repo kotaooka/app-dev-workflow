@@ -29,4 +29,5 @@ for (const d of ["a", "b", "c"]) {
   for (const t of ["light", "dark"]) await shot("kanban.html", `?d=${d}&t=${t}`, `kanban-${d}-${t}.png`, { width: 1600, height: 940 });
 }
 for (const t of ["light", "dark"]) await shot("icons.html", `?t=${t}`, `icons-${t}.png`, { width: 1200, height: 520 });
+await shot("logo.html", "", "logos.png", { width: 1600, height: 900 });
 await browser.close();

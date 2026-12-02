@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="brand.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Yomogi&display=block" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
@@ -86,24 +87,25 @@ svg.i { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-widt
 .ghost { position: absolute; z-index: 7; width: 200px; transform: rotate(var(--ghost-rot)); box-shadow: 0 26px 40px -14px rgba(0, 0, 0, 0.45); }
 .slot { border: 2px dashed var(--line); border-radius: var(--r-card); height: 70px; background: var(--slot); }
 
-.brand { display: flex; align-items: center; gap: 9px; font: var(--brand-font); color: var(--ink); white-space: nowrap; letter-spacing: var(--brand-ls, 0); }
-.brand svg { width: 28px; height: 28px; flex: none; }
+.wm { display: inline-flex; align-items: center; gap: 0.32em; white-space: nowrap; line-height: 1; color: var(--ink); }
+.wm .mark { width: 1.3em; height: 1.3em; flex: none; }
+.wm-a { font: 600 28px "Klee One", serif; }
+.wm-b { font: 600 18px "IBM Plex Mono", monospace; letter-spacing: 0.01em; }
+.wm-b i { font-style: normal; color: var(--accent); }
+.wm-c { font: 400 31px "Yomogi", cursive; }
+.wm-c > span { position: relative; }
+.wm-c .swoosh { position: absolute; left: -2%; bottom: -0.22em; width: 104%; height: 0.3em; }
 .sep { width: 1px; height: 24px; background: var(--line); flex: none; }
-.ph-top .brand svg { width: 24px; height: 24px; }
-[data-d="a"] { --brand-font: 600 27px/1 "Klee One", serif; }
-[data-d="b"] { --brand-font: 600 16px/1 "IBM Plex Mono", monospace; --brand-ls: .06em; }
-[data-d="c"] { --brand-font: 400 31px/1 "Yomogi", cursive; }
+.ph-top > .icon { width: 28px; height: 28px; flex: none; }
 [data-d="a"] .top .title { font-size: 21px; }
 [data-d="c"] .top .title { font-size: 22px; }
-[data-d="b"] .brand span::after { content: "_"; color: var(--accent); }
-[data-d="c"] .brand span { background: linear-gradient(transparent 70%, color-mix(in srgb, var(--k2) 45%, transparent) 70% 92%, transparent 92%); padding: 0 2px; }
 /* スマホ */
 .phone { position: absolute; left: 1226px; top: 112px; width: 340px; height: 720px; padding: 12px; border-radius: 52px; background: var(--bezel); box-shadow: 0 40px 60px -24px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.08); z-index: 9; }
 .scr { position: relative; width: 100%; height: 100%; border-radius: 41px; background: var(--win); overflow: hidden; display: flex; flex-direction: column; }
 .sbar { display: flex; justify-content: space-between; padding: 14px 26px 6px; font: 600 13px var(--f-num); color: var(--ink); }
 .island { position: absolute; left: 50%; top: 10px; width: 96px; height: 28px; margin-left: -48px; border-radius: 16px; background: #000; }
 .ph-top { display: flex; align-items: center; gap: 8px; padding: 8px 18px 10px; }
-.ph-top .title { font-size: 18px; } .ph-top > svg { width: 26px; height: 26px; flex: none; }
+.ph-top .title { font-size: 18px; }
 .ph-top .people { margin-left: auto; }
 .ph-top .av { width: 24px; height: 24px; font-size: 10.5px; }
 .offline { margin: 0 14px 10px; padding: 8px 12px; border-radius: var(--r-card); background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
@@ -198,12 +200,14 @@ const D = q.get("d") || "a";
 document.documentElement.dataset.d = D;
 document.documentElement.dataset.t = q.get("t") || "light";
 
-const LOGO = {
-  a: '<svg viewBox="0 0 108 108"><rect width="108" height="108" rx="26" fill="#f2c94c"/><rect x="30" y="36" width="40" height="40" rx="3" transform="rotate(-9 50 56)" fill="#fff"/><path d="M40 32h38v30l-10 10H40z" transform="rotate(7 59 52)" fill="#ff8a65"/><path d="M68 72l10-10h-10z" transform="rotate(7 59 52)" fill="#c9563a"/></svg>',
-  b: '<svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#2b3345"/><rect x="30" y="32" width="12" height="44" rx="4" fill="#6aa8ff"/><rect x="48" y="32" width="12" height="30" rx="4" fill="#f2b33d"/><rect x="66" y="32" width="12" height="18" rx="4" fill="#4cd18b"/></svg>',
-  c: '<svg viewBox="0 0 108 108"><rect width="108" height="108" rx="54" fill="#1f5fd1"/><rect x="28" y="34" width="52" height="40" rx="3" fill="#fff"/><circle cx="54" cy="34" r="4.5" fill="#d1452f"/><path d="M40 55l9 8 17-17" fill="none" stroke="#1d8f57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-};
-const brand = `<div class="brand">${LOGO[D]}<span>${D === "b" ? "cadence" : "Cadence"}</span></div>`;const P = { yu: ["ゆ", "#e0703c", "ゆうき"], ta: ["た", "#3a7bd5", "たける"], mi: ["み", "#2f9e6b", "みさき"], sa: ["さ", "#8a55c9", "さき"] };
+const T = document.documentElement.dataset.t;
+const BRAND_OPT = {
+  a: { light: {}, dark: { n1: "#d9b64a", n2: "#d97a5c", n3: "#6fae88", tape: "rgba(255,255,255,.35)" } },
+  b: { light: { bar: "#b7bfcc", hot: "#2d6fd6" }, dark: { bar: "#4a5366", hot: "#6aa8ff" } },
+  c: { light: { arc: "#1f5fd1", tick: "#d1452f" }, dark: { arc: "#9cc6ff", tick: "#ffb2a1" } },
+}[D][T];
+const brand = BRAND.word(D, BRAND_OPT);
+const P = { yu: ["ゆ", "#e0703c", "ゆうき"], ta: ["た", "#3a7bd5", "たける"], mi: ["み", "#2f9e6b", "みさき"], sa: ["さ", "#8a55c9", "さき"] };
 const av = (k, live) => `<span class="av${live ? " live" : ""}" style="background:${P[k][1]}">${P[k][0]}</span>`;
 const ic = {
   cm: '<svg class="i" viewBox="0 0 16 16"><path d="M3 3h10v7H7l-3 3v-3H3z"/></svg>',
@@ -278,7 +282,7 @@ document.getElementById("stage").innerHTML = `
 <div class="phone"><div class="scr">
   <div class="island"></div>
   <div class="sbar"><span>9:41</span><span>100%</span></div>
-  <div class="ph-top">${LOGO[D]}<h2 class="title">春の新サービス公開</h2><div class="people">${av("ta", 1)}${av("mi", 1)}</div></div>
+  <div class="ph-top">${BRAND.icon(D)}<h2 class="title">春の新サービス公開</h2><div class="people">${av("ta", 1)}${av("mi", 1)}</div></div>
   <div class="offline">オフライン中・変更 3 件を端末に保存済み</div>
   <div class="tabs"><span class="tab">やること 4</span><span class="tab on">作業中 3</span><span class="tab">確認待ち 2</span></div>
   <div class="ph-cards">${cols[1][3].map((c) => card(c, true)).join("")}</div>
