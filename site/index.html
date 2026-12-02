@@ -83,7 +83,7 @@ try {
   </section>
 
   <section class="statement" aria-label="要約" data-i18n-label="st.label">
-    <p class="say" data-i18n="st.text">答える。選ぶ。承認する。OK を出す。あなたがするのは、この 4 つだけ。残りは Claude が進め、動かして確かめた結果を、毎回あなたに見せます。</p>
+    <p class="say" data-i18n="st.text">あなたがするのは、答える・選ぶ・承認する・OK を出す。この 4 つだけ。</p>
   </section>
 
   <section class="flow" id="flow">
@@ -92,18 +92,18 @@ try {
       <p class="counter" aria-hidden="true"><span id="count">01</span><small>/10</small></p>
     </div>
     <ol class="steps" id="steps">
-      <li data-n="01"><h3 data-i18n="flow.s1">聞き取り</h3><p data-i18n="flow.d1">何に困っているか、誰がどこで使うか、正しさを何で確かめるか。</p></li>
-      <li data-n="02"><h3 data-i18n="flow.s2">技術を選ぶ</h3><p data-i18n="flow.d2">候補を 2〜3 案に絞り、得失を比べて選んでもらう。</p></li>
-      <li data-n="03"><h3 data-i18n="flow.s3">デザイン案を 3 つ</h3><p data-i18n="flow.d3">題材から考えた、方向性の違う案。配色・書体・アイコンまで、実物の画面で。</p></li>
-      <li data-n="04"><h3 data-i18n="flow.s4">仕様書</h3><p data-i18n="flow.d4">完了の条件と、それぞれの確かめ方。</p></li>
+      <li data-n="01"><h3 data-i18n="flow.s1">聞き取り</h3></li>
+      <li data-n="02"><h3 data-i18n="flow.s2">技術を選ぶ</h3></li>
+      <li data-n="03"><h3 data-i18n="flow.s3">デザイン案を 3 つ</h3></li>
+      <li data-n="04"><h3 data-i18n="flow.s4">仕様書</h3></li>
       <li data-n="04" class="you"><h3 data-i18n="flow.g1">あなたが承認する</h3><p data-i18n="flow.gd1">承認があるまで、1 行も作らない。</p></li>
-      <li data-n="05"><h3 data-i18n="flow.s5">実装の計画</h3><p data-i18n="flow.d5">縦に薄く切った作業の順番と、作業ごとのテスト。</p></li>
-      <li data-n="06"><h3 data-i18n="flow.s6">テストを先に書く</h3><p data-i18n="flow.d6">期待値は規格の表や手計算から。コードと同じ計算は使わない。</p></li>
-      <li data-n="07"><h3 data-i18n="flow.s7">自動の検査</h3><p data-i18n="flow.d7">4 つの画面幅とライト・ダーク、秘密情報の漏れ、依存の脆弱性。</p></li>
-      <li data-n="08"><h3 data-i18n="flow.s8">レビュー</h3><p data-i18n="flow.d8">作業の経緯を知らない目で、差分を読む。</p></li>
-      <li data-n="08" class="you"><h3 data-i18n="flow.g2">あなたが OK を出す</h3><p data-i18n="flow.gd2">結果と画面を見てから。OK が出るまでマージしない。</p></li>
-      <li data-n="09"><h3 data-i18n="flow.s9">自動でリリース</h3><p data-i18n="flow.d9">版番号を上げてマージすると、署名つきの成果物ができる。</p></li>
-      <li data-n="10"><h3 data-i18n="flow.s10">報告</h3><p data-i18n="flow.d10">やったこと、確かめた方法と結果、残っている問題。</p></li>
+      <li data-n="05"><h3 data-i18n="flow.s5">実装の計画</h3></li>
+      <li data-n="06"><h3 data-i18n="flow.s6">テストを先に書く</h3></li>
+      <li data-n="07"><h3 data-i18n="flow.s7">自動の検査</h3></li>
+      <li data-n="08"><h3 data-i18n="flow.s8">レビュー</h3></li>
+      <li data-n="08" class="you"><h3 data-i18n="flow.g2">あなたが OK を出す</h3><p data-i18n="flow.gd2">OK が出るまでマージしない。</p></li>
+      <li data-n="09"><h3 data-i18n="flow.s9">自動でリリース</h3></li>
+      <li data-n="10"><h3 data-i18n="flow.s10">報告</h3></li>
     </ol>
   </section>
 
@@ -124,7 +124,7 @@ try {
           </table>
         </div>
         <h3 data-i18n="out.s.h">仕様書</h3>
-        <p data-i18n="out.s.p">完了の条件ごとに確かめ方を決め、終わったら結果を埋める。確かめられなかったものは「要確認」のまま残す。</p>
+        <p data-i18n="out.s.p">条件ごとに、確かめ方と結果を残す。</p>
       </article>
 
       <article class="plate">
@@ -140,7 +140,7 @@ try {
           <p class="score"><span class="ok">FAIL 0</span> / WARN 0 / PASS 55</p>
         </div>
         <h3 data-i18n="out.c.h">画面の検査</h3>
-        <p data-i18n="out.c.p">スマホから PC まで 4 つの幅と、ライト・ダーク。はみ出し、押しにくさ、文字の読みにくさ、表示の速さを数字で。</p>
+        <p data-i18n="out.c.p">4 つの幅とライト・ダークを、数字で検査する。</p>
       </article>
 
       <article class="plate">
@@ -153,7 +153,7 @@ try {
           </ul>
         </div>
         <h3 data-i18n="out.r.h">レビュー</h3>
-        <p data-i18n="out.r.p">指摘はうのみにせず、1 つずつ確かめてから直すか決める。採用しないものは理由を残す。</p>
+        <p data-i18n="out.r.p">指摘は確かめてから直す。不採用には理由を残す。</p>
       </article>
 
       <article class="plate">
@@ -167,7 +167,7 @@ try {
           <p class="sig"><span class="ok">✓</span> <span data-i18n="out.l.sig">署名証明書が登録した値と一致</span></p>
         </div>
         <h3 data-i18n="out.l.h">リリース</h3>
-        <p data-i18n="out.l.p">版番号を上げてマージすると、CI がテストし、署名して公開する。違う鍵で署名されたものは出さない。</p>
+        <p data-i18n="out.l.p">マージすると、テストと署名を経て公開される。</p>
       </article>
     </div>
   </section>
@@ -177,17 +177,17 @@ try {
     <div class="ways">
       <div class="way">
         <h3>claude.ai</h3>
-        <p data-i18n="in.web">Release の <code>.skill</code> を開き、Save skill で保存します。Claude Code のクラウドのセッションでも使えます。</p>
+        <p data-i18n="in.web"><code>.skill</code> を開き、Save skill で保存します。</p>
         <a class="btn" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" data-download><span data-i18n="hero.download">.skill を入手</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v12m0 0-5-5m5 5 5-5"/></svg></a>
       </div>
       <div class="way">
         <h3>Claude Code</h3>
-        <p data-i18n="in.cli">Windows の PowerShell で、手元の <code>~/.claude/skills</code> に展開します。</p>
+        <p data-i18n="in.cli">PowerShell で <code>~/.claude/skills</code> に展開します。</p>
         <div class="cmd"><pre id="cmd"><code>$zip = Join-Path $env:TEMP "adw.zip"; Invoke-WebRequest -Uri "https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" -OutFile $zip; Expand-Archive -Path $zip -DestinationPath "$HOME\.claude\skills" -Force; Remove-Item $zip</code></pre><button class="copy" type="button" data-copy="cmd" data-i18n="in.copy">コピー</button></div>
       </div>
       <div class="way">
         <h3>Microsoft 365 Copilot</h3>
-        <p data-i18n="in.m365">職場向けの版。Excel・VBA・Power Query・Python・Web のツールを、PowerShell を介して読み書きしながら作ります。</p>
+        <p data-i18n="in.m365">Excel・VBA・Python などのツールを作る、職場向けの版。</p>
         <a class="textlink" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-m365-v__VERSION__.zip" data-download data-i18n="in.m365dl">M365 版の zip</a>
       </div>
     </div>
