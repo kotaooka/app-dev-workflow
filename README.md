@@ -2,6 +2,8 @@
 
 **「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。** Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
 
+紹介ページ：**https://kotaooka.github.io/app-dev-workflow/**
+
 AI にアプリを頼むと、よく次のことが起きる。このスキルは、それぞれを手順と自動の検査で防ぐ。
 
 | AI 任せで起きがちなこと | このスキルでは |
@@ -67,7 +69,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 ## 中身の作り
 
-`SKILL.md`（約 190 行）には流れと判断だけを書き、詳しい手順は必要になった段で 13 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作る（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
+`SKILL.md`（約 190 行）には流れと判断だけを書き、詳しい手順は必要になった段で 13 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作り、色と組みは紹介ページ（`site/`）にそろえる（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
 
 
 取り入れた考え方：
