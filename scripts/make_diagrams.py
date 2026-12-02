@@ -1,24 +1,9 @@
-import base64
-import io
-import re
-import urllib.request
 from pathlib import Path
-from xml.sax.saxutils import escape, unescape
-
-from fontTools import subset
-from fontTools.ttLib import TTFont
+from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "images"
-FONT_DIR = ROOT / ".cache" / "fonts"
-FONT_BASE = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
-FONTS = {
-    ("ZK", 500): "zenkakugothicnew/ZenKakuGothicNew-Medium.ttf",
-    ("ZK", 700): "zenkakugothicnew/ZenKakuGothicNew-Bold.ttf",
-    ("ZK", 900): "zenkakugothicnew/ZenKakuGothicNew-Black.ttf",
-    ("JBM", 700): "jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
-}
-WEIGHT_MAP = {"ZK": {400: 500, 500: 500, 700: 700, 800: 900, 900: 900}, "JBM": {400: 700, 500: 700, 700: 700, 800: 700}}
+WEIGHT = {400: 400, 500: 400, 600: 600, 700: 700, 800: 700, 900: 700}
 
 THEMES = {
     "dark": {
@@ -55,52 +40,18 @@ THEMES = {
     },
 }
 
-SANS = "ZK,'Hiragino Sans','Yu Gothic UI',sans-serif"
-MONO = "JBM,'Consolas',monospace"
-
-
-def font_file(key):
-    FONT_DIR.mkdir(parents=True, exist_ok=True)
-    path = FONT_DIR / Path(FONTS[key]).name.replace("%5B", "[").replace("%5D", "]")
-    if not path.exists():
-        with urllib.request.urlopen(FONT_BASE + FONTS[key]) as r:
-            path.write_bytes(r.read())
-    return path
-
-
-def embedded_fonts(body):
-    used = {}
-    for fam, weight, content in re.findall(r'<text [^>]*font-family="([^",]+)[^"]*" font-size="[^"]*" font-weight="(\d+)"[^>]*>(.*?)</text>', body):
-        key = (fam, WEIGHT_MAP[fam][int(weight)])
-        used.setdefault(key, set()).update(unescape(content))
-    rules = []
-    for (fam, weight), chars in sorted(used.items()):
-        font = TTFont(font_file((fam, weight)))
-        opts = subset.Options()
-        opts.flavor = "woff2"
-        opts.layout_features = ["*"]
-        sub = subset.Subsetter(opts)
-        sub.populate(text="".join(sorted(chars)) + " ")
-        sub.subset(font)
-        buf = io.BytesIO()
-        font.flavor = "woff2"
-        font.save(buf)
-        data = base64.b64encode(buf.getvalue()).decode("ascii")
-        css_weight = "100 900" if fam == "JBM" else str(weight)
-        rules.append(f"@font-face{{font-family:{fam};font-weight:{css_weight};src:url(data:font/woff2;base64,{data}) format('woff2')}}")
-    return "<style>" + "".join(rules) + "</style>"
+SANS = "'Segoe UI','Yu Gothic UI','Hiragino Sans','Noto Sans JP',system-ui,sans-serif"
+MONO = SANS
 
 
 def text(x, y, s, size, fill, weight=400, anchor="start", family=SANS, extra=""):
-    zk = family.startswith("ZK")
-    w = WEIGHT_MAP["ZK" if zk else "JBM"][weight]
-    return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{w if zk else weight}" fill="{fill}" text-anchor="{anchor}" {extra}>{escape(s)}</text>'
+    return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{WEIGHT[weight]}" fill="{fill}" text-anchor="{anchor}" {extra}>{escape(s)}</text>'
 
 
 def svg(w, h, t, body):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">'
-        f'{embedded_fonts(body)}<rect width="{w}" height="{h}" rx="18" fill="{t["bg"]}"/>{body}</svg>'
+        f'<rect width="{w}" height="{h}" rx="18" fill="{t["bg"]}"/>{body}</svg>'
     )
 
 
