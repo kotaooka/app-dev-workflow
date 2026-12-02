@@ -1,63 +1,69 @@
 @font-face {
-  font-family: "Shippori Mincho B1";
-  src: url("../fonts/mincho-800.woff2") format("woff2");
-  font-weight: 800;
+  font-family: "M PLUS 1";
+  src: url("../fonts/mplus1.woff2") format("woff2");
+  font-weight: 500 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
+  font-family: "Geist";
+  src: url("../fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("../fonts/instrument-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
+  font-family: "Geist Mono";
+  src: url("../fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
 :root {
-  --sans: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+  --sans: "Geist", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gutter: clamp(20px, 5vw, 72px);
 }
 
-[data-theme="light"] {
-  color-scheme: light;
-  --paper: #f5f2ec;
-  --paper-2: #ece7de;
-  --ink: #16140f;
-  --ink-2: #4a453c;
-  --ink-3: #6b6458;
-  --ghost: #857d70;
-  --rule: rgba(22, 20, 15, 0.14);
-  --accent: #2a3fd6;
-  --accent-ink: #ffffff;
-  --wash: linear-gradient(140deg, #dfe4ff 0%, #f1ecff 45%, #fde9dc 100%);
-  --ok: #19713f;
-  --wait: #9a4a00;
-}
-
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #12110e;
-  --paper-2: #1c1a16;
-  --ink: #f1ece2;
-  --ink-2: #c3bcae;
-  --ink-3: #a39b8c;
-  --ghost: #7b7468;
-  --rule: rgba(241, 236, 226, 0.14);
-  --accent: #8e9dff;
-  --accent-ink: #0e1033;
-  --wash: linear-gradient(140deg, #1c2250 0%, #231c3a 50%, #3a2318 100%);
-  --ok: #6fd69a;
-  --wait: #f0a85a;
+  --paper: #0a0a0b;
+  --paper-2: #151517;
+  --surface: #161618;
+  --ink: #f3f3f0;
+  --ink-2: #b8b8b2;
+  --ink-3: #8f8f89;
+  --ghost: #66665f;
+  --rule: rgba(255, 255, 255, 0.11);
+  --edge: rgba(255, 255, 255, 0.08);
+  --accent: #d4ff3f;
+  --accent-text: #d4ff3f;
+  --accent-ink: #0a0a0b;
+  --wash: radial-gradient(120% 90% at 0% 0%, #2b3510 0%, #121213 55%, #0d0d0e 100%);
+  --ok: #d4ff3f;
+  --wait: #ffb347;
+  --shadow: 0 40px 80px -40px #000;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f4f4f1;
+  --paper-2: #e9e9e4;
+  --surface: #ffffff;
+  --ink: #0a0a0b;
+  --ink-2: #3c3c38;
+  --ink-3: #5e5e58;
+  --ghost: #8a8a83;
+  --rule: rgba(10, 10, 11, 0.12);
+  --edge: rgba(10, 10, 11, 0.08);
+  --accent: #d4ff3f;
+  --accent-text: #3a4d00;
+  --accent-ink: #0a0a0b;
+  --wash: radial-gradient(120% 90% at 0% 0%, #e6ff8f 0%, #eef0e2 50%, #e7e7e2 100%);
+  --ok: #2f6b00;
+  --wait: #9a4a00;
+  --shadow: 0 40px 80px -45px rgba(10, 10, 11, 0.35);
 }
 
 [data-pending] body {
@@ -101,18 +107,20 @@ pre {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 3px;
 }
 
 .display {
-  font-family: "Instrument Serif", "Shippori Mincho B1", serif;
-  font-weight: 400;
+  font-family: "Geist", "M PLUS 1", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.05em;
 }
 
 [lang="ja"] .display {
-  font-family: "Shippori Mincho B1", "Instrument Serif", serif;
+  font-family: "M PLUS 1", "Geist", sans-serif;
   font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 .sr {
@@ -306,15 +314,15 @@ main {
 h1 {
   grid-area: title;
   margin: 8px 0 0;
-  font-size: clamp(58px, 11.5vw, 188px);
-  line-height: 0.98;
+  font-size: clamp(48px, 9.4vw, 148px);
+  line-height: 0.96;
   letter-spacing: -0.035em;
 }
 
 [lang="ja"] h1 {
   font-size: clamp(52px, 10vw, 164px);
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 
 h1 .line {
@@ -329,12 +337,19 @@ h1 .line > * {
 }
 
 h1 em {
-  font-style: italic;
-  color: var(--accent);
+  font-style: normal;
+  color: var(--accent-text);
 }
 
-[lang="ja"] h1 em {
-  font-style: normal;
+[data-theme="light"] h1 em {
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-theme="light"] .foot-mark {
+  color: var(--ink);
 }
 
 .motion h1 .line > * {
@@ -382,8 +397,8 @@ h1 em {
   padding: 0 28px;
   overflow: hidden;
   isolation: isolate;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--accent-ink);
+  background: var(--accent);
   border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
@@ -395,13 +410,13 @@ h1 em {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--accent);
+  background: var(--ink);
   transform: translateY(101%);
   transition: transform 0.55s var(--ease);
 }
 
 .btn:hover {
-  color: var(--accent-ink);
+  color: var(--paper);
 }
 
 .btn:hover::before {
@@ -442,11 +457,11 @@ h1 em {
 .sheet {
   grid-area: sheet;
   align-self: start;
-  margin: 0;
+  margin: 56px 0 0;
   padding: 22px 24px 18px;
-  background: var(--paper-2);
-  border-radius: 4px;
-  box-shadow: 0 1px 0 var(--rule), 0 30px 60px -40px rgba(0, 0, 0, 0.45);
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow);
   transform: rotate(1.2deg);
   transition: transform 0.8s var(--ease);
 }
@@ -493,7 +508,7 @@ h1 em {
 }
 
 .log li.you.on span {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -529,8 +544,8 @@ h1 em {
 
 [lang="ja"] .fill {
   max-width: 19em;
-  line-height: 1.55;
-  letter-spacing: 0;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
 }
 
 .fill .w {
@@ -566,9 +581,11 @@ h1 em {
   font-variant-numeric: tabular-nums;
 }
 
+.counter,
 [lang="ja"] .counter {
-  font-family: "Instrument Serif", serif;
-  font-weight: 400;
+  font-family: "Geist", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.06em;
 }
 
 .counter span {
@@ -617,7 +634,7 @@ h1 em {
 }
 
 .motion .steps li.you.active h3 {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .steps h3 {
@@ -636,7 +653,7 @@ h1 em {
 }
 
 .steps li.you h3 {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .steps li.you::before {
@@ -647,7 +664,7 @@ h1 em {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-text);
 }
 
 .sec-head {
@@ -664,8 +681,8 @@ h1 em {
 }
 
 [lang="ja"] .sec-head h2 {
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
 }
 
 .outputs {
@@ -688,8 +705,8 @@ h1 em {
 }
 
 .row-text .num {
-  font: italic 400 24px/1 "Instrument Serif", serif;
-  color: var(--accent);
+  font: 500 13px/1 var(--mono);
+  color: var(--accent-text);
 }
 
 .row-text h3 {
@@ -710,16 +727,16 @@ h1 em {
   min-height: 380px;
   padding: clamp(24px, 5vw, 64px);
   background: var(--wash);
-  border-radius: 6px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
 .doc {
   width: min(100%, 520px);
   padding: 24px 26px;
-  background: var(--paper);
-  border-radius: 4px;
-  box-shadow: 0 40px 80px -50px rgba(10, 12, 40, 0.55), 0 1px 0 var(--rule);
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--edge), var(--shadow);
   transition: transform 0.9s var(--ease);
 }
 
@@ -853,9 +870,9 @@ h1 em {
 
 .rel {
   margin: 0;
-  font-family: "Instrument Serif", serif !important;
-  font-weight: 400 !important;
-  font-size: 64px;
+  font-family: "Geist", sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 56px;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -954,8 +971,8 @@ h1 em {
   min-width: 64px;
   min-height: 44px;
   padding: 0 16px;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--accent-ink);
+  background: var(--accent);
   border: 0;
   border-radius: 999px;
   font: 500 12px/1 var(--mono);
@@ -975,13 +992,13 @@ h1 em {
 
 .foot-mark {
   margin: 0;
-  font-family: "Instrument Serif", serif !important;
-  font-weight: 400 !important;
-  font-size: clamp(56px, 13.4vw, 236px);
+  font-family: "Geist", sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(40px, 10.2vw, 176px);
   line-height: 0.9;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.06em;
   white-space: nowrap;
-  color: var(--ink);
+  color: var(--accent-text);
 }
 
 .foot-row {

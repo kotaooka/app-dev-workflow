@@ -83,7 +83,7 @@ export const STRINGS = {
     "in.m365": "職場向けの版。Excel・VBA・Power Query・Python・Web のツールを、PowerShell を介して読み書きしながら作ります。",
     "in.m365dl": "M365 版の zip",
     "in.usage": "あとは「〜を作りたい」と頼むだけ。名前で呼ぶなら",
-    "foot.fonts": "書体：しっぽり明朝 B1・Instrument Serif（SIL Open Font License 1.1、ページに同梱）。このページは外部に何も送りません。",
+    "foot.fonts": "書体：Geist・Geist Mono・M PLUS 1（SIL Open Font License 1.1、ページに同梱）。このページは外部に何も送りません。",
   },
   en: {
     skip: "Skip to content",
@@ -169,7 +169,7 @@ export const STRINGS = {
     "in.m365": "A workplace edition for Excel, VBA, Power Query, Python and web tools, reading and writing files through PowerShell.",
     "in.m365dl": "M365 edition zip",
     "in.usage": "Then just ask “I want to build…”. To call it by name:",
-    "foot.fonts": "Fonts: Shippori Mincho B1 and Instrument Serif (SIL Open Font License 1.1, bundled). This page sends nothing anywhere.",
+    "foot.fonts": "Fonts: Geist, Geist Mono and M PLUS 1 (SIL Open Font License 1.1, bundled). This page sends nothing anywhere.",
   },
 };
 

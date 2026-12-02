@@ -16,19 +16,19 @@ app-dev-workflow スキルが何をして、何が手に入るかを一目で伝
 ブログ、検索、解析、外部の API の呼び出し。
 
 ## 画面と操作
-生成りの紙と墨の 2 色に、差し色は藍 1 色。見出しは明朝（日本語）と Instrument Serif（英語）。見せ場は、スクロールに合わせて言葉が墨に染まる要約の文章と、番号が固定されたまま進む工程の流れ。光のぼかし・方眼・カードの格子は使わない。端末の「動きを減らす」設定ではすべての動きを止める。
+ほぼ黒の地（ライトでは明るい灰白）に、差し色はライム 1 色。見出しは M PLUS 1（日本語）と Geist（英語）、等幅は Geist Mono。見せ場は、スクロールに合わせて言葉が墨に染まる要約の文章と、番号が固定されたまま進む工程の流れ。光のぼかし・方眼・カードの格子は使わない。端末の「動きを減らす」設定ではすべての動きを止める。
 
 ## 動かす環境
 GitHub Pages（`https://kotaooka.github.io/app-dev-workflow/`）。素の HTML・CSS・JS、ビルドは版番号の置き換えだけ。
 
 ## 外部への送信
-無い。書体（しっぽり明朝 B1・Instrument Serif、SIL Open Font License 1.1）は使う文字だけに絞って同梱する（`scripts/site_fonts.py` で作り直す）。
+無い。書体（Geist・Geist Mono・M PLUS 1、SIL Open Font License 1.1）は使う文字だけに絞って同梱する（`scripts/site_fonts.py` で作り直す）。
 
 ## 完了の条件と確かめ方
 | 条件 | 確かめ方 |
 |---|---|
 | すべての文言に日本語と英語がある | `node --test site/tests/i18n.test.mjs` |
-| 同梱した明朝にすべての日本語の文字がある | `python scripts/site_fonts.py --check` |
+| 同梱した M PLUS 1 にすべての日本語の文字がある | `python scripts/site_fonts.py --check` |
 | 4 つの幅 × ライト・ダークで、はみ出し・押せる大きさ・コントラスト・速さの基準を満たす | `assets/check-web.mjs` で FAIL 0 |
 | 言語を切り替えてもレイアウトがずれない（CLS） | 英語のブラウザで開いて check-web の CLS |
 | 版番号とダウンロードのリンクが今の版になる | `scripts/build_site.sh` の出力に `__VERSION__` が残らない |
