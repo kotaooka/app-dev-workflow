@@ -12,10 +12,20 @@
 
 ## 1. 方針
 
-- リリースは GitHub Actions で自動にする。きっかけは既定ブランチ（main）への push（PR のマージ）。版番号はリポジトリの 1 か所（Android は `version.properties`、Web は `version.js`）に書き、その番号の Release がまだ無ければ、workflow がテスト・ビルドしてタグ `v<版番号>` と Release を作る。既にあれば何もしない
-- つまり「版番号を上げた PR をマージする」ことがリリースになる。Claude はタグを自分で作らない（クラウドのセッションではタグの push と作成が権限で拒否されるため、どの環境でも止まらない方式にしている）
+- リリースは GitHub Actions で自動にする。版番号はリポジトリの 1 か所（Android は `version.properties`、Web は `version.js`）に書く。リリースのきっかけは、リポジトリが公開か非公開かで変える
+
+| | 公開リポジトリ | 非公開リポジトリ |
+|---|---|---|
+| Actions の料金 | 標準のランナーは無料 | プランの枠から引かれる（Free は月 12 ドル分、Pro は 18 ドル分。Linux 0.006 ドル/分、Windows 0.010 ドル/分。ジョブごとに 1 分単位で切り上げ。2026-12 時点の GitHub Docs） |
+| リリースのきっかけ | 版番号を上げた PR を main にマージする（案 A） | 版番号のタグ `v<版番号>` を push する（案 B） |
+| PR の CI | テスト、debug 版のビルド、R8 の確認 | Linux の 1 ジョブでテストだけ |
+| ビルド・Windows のジョブ | マージのとき | タグの push のときだけ |
+
+- **案 A（公開）**：main への push で workflow が版番号を読み、その Release がまだ無ければテスト・ビルドしてタグと Release を作る。既にあれば何もしない。つまり「版番号を上げた PR をマージする」ことがリリースになる。Claude はタグを自分で作らない（クラウドのセッションではタグの push と作成が権限で拒否されるため、どの環境でも止まらない方式にしている）
+- **案 B（非公開）**：マージではビルドしない。リリース前の確認で OK をもらい、版番号を上げた PR をマージしたあと、マージのコミットにタグ `v<版番号>` を付けて push すると、workflow がタグと版番号のファイルが合っているかを確かめてからテスト・ビルドし、Release を作る。タグは、ユーザーの PC で動いているセッションなら Claude が push する。クラウドのセッション（タグの push が拒否される）では、5 章のコマンドをユーザーに渡して実行してもらう
 - 成果物（APK・zip など）は GitHub Releases に付ける
-- PR ごとにテストを走らせる workflow（`on: pull_request` で `./gradlew test` など）も入れ、マージ前に通っていることを確かめられるようにする
+- PR ごとにテストを走らせる workflow も入れ、マージ前に通っていることを確かめられるようにする。軽くする工夫は 3 章の「CI を軽くする」
+- 枠をさらに節約したい非公開リポジトリでは、ユーザーの PC に self-hosted runner を置く方法もある（2026-12 時点の Docs では課金の対象外だが、GitHub は課金を予告したことがあるので、入れる前にその時点の規定を確かめる。PC の電源が入っている間だけ動く）。公開リポジトリには使わない（他人の PR のコードが PC で動くおそれがある）
 - 署名鍵・パスワード・API キーは GitHub Secrets に置き、リポジトリにもチャットにも出さない。登録はユーザーが自分の PC の PowerShell から `gh` で行う
 - Web アプリ（GitHub Pages など）は既定ブランチへのマージで公開される。同じ workflow の形で `version.js` の番号を読み、その Release が無ければ GitHub Release（成果物なし、変更点のみ）を作る
 
@@ -81,13 +91,30 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、版を固定して使う。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
 
+### CI を軽くする
+
+効く順に：
+
+1. **非公開リポジトリの PR ではテストだけ**にし、APK・MSI のビルドと Windows のジョブはリリースのとき（タグの push）だけにする。ビルドは CI の時間の多くを占める
+2. **`concurrency` の `cancel-in-progress: true`**：同じ PR に続けて push したら、前の実行を止める
+3. **push の前に手元で同じテストを通し、作業の区切りでまとめて push する**。push の回数がそのまま CI の回数になる。細かな修正のたびに push しない
+4. **ドキュメントだけの変更では走らせない**（`paths-ignore`）。ブランチ保護で必須のチェックにしている workflow に付けると、そのチェックが来ずにマージできなくなるので、その場合は付けない
+5. **ジョブを 1 つにまとめる**（ジョブごとに 1 分単位で切り上げて数えるため）。Windows でしかできない確認以外は Linux で行う
+6. **キャッシュと上限**：`gradle/actions/setup-gradle`（Gradle）や `actions/setup-node` の `cache`（npm）を使い、どのジョブにも `timeout-minutes` を付ける
+
 ### PR ごとのテスト（`.github/workflows/ci.yml`）
+
+公開リポジトリの例。非公開リポジトリでは `Build debug APK`・`Check R8`・`upload-artifact` の段を消し、テストだけにする（R8 はタグの push のビルドで確かめる）。
 
 ```yaml
 name: ci
 
 on:
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "design/**"
   workflow_dispatch:
 
 concurrency:
@@ -109,6 +136,8 @@ jobs:
         run: ./gradlew test --stacktrace
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
+      - name: Check R8
+        run: ./gradlew :app:minifyReleaseWithR8 --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: <app>-pr${{ github.event.number }}-debug
@@ -245,7 +274,12 @@ jobs:
         run: |
           name="<app>-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$name"
-          gh release create "$TAG" "$name" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
+          files=("$name")
+          if [ -f app/build/outputs/mapping/release/mapping.txt ]; then
+            cp app/build/outputs/mapping/release/mapping.txt "<app>-${TAG}-mapping.txt"
+            files+=("<app>-${TAG}-mapping.txt")
+          fi
+          gh release create "$TAG" "${files[@]}" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
       - name: Remove signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
@@ -271,6 +305,68 @@ jobs:
 - 版番号を上げた PR を短い間に続けてマージすると、待ち行列の仕組みで途中の版の実行が取り消され、その版の Release が出ないことがある。版番号を上げる PR は、前の Release ができたのを確かめてから次をマージする
 - `gradlew` に実行権限が無いと失敗する。`git update-index --chmod=+x gradlew` でコミットしておく
 - 失敗したら `gh run view --log-failed` でログを読み、原因と対処を報告する。Secrets の問題ならユーザーに登録し直しを頼む（2 章）
+
+### 非公開リポジトリ：タグの push でリリースする（案 B）
+
+上の `release.yml` の `on:`・`jobs.release.if`・`Decide version` の段を次に差し替える。`skip` は常に `false` になるので、後ろの段（鍵・テスト・ビルド・署名の確認・リリースノート・公開）はそのまま使える。Windows の MSI などを作るジョブも、この workflow に置く。
+
+```yaml
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Decide version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*[=:][[:space:]]*//p' version.properties | tr -d '[:space:]')
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Version '$version' is not in the form x.y.z"
+            exit 1
+          fi
+          if [ "$TAG" != "v${version}" ]; then
+            echo "::error::Tag $TAG does not match version.properties ($version)"
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $TAG is not on main"
+            exit 1
+          fi
+          if out=$(gh release view "$TAG" 2>&1); then
+            echo "::error::Release $TAG already exists"
+            exit 1
+          elif ! printf '%s' "$out" | grep -qi "not found"; then
+            echo "::error::Could not check release $TAG: $out"
+            exit 1
+          fi
+          {
+            echo "skip=false"
+            echo "version=$version"
+            echo "tag=$TAG"
+          } >> "$GITHUB_OUTPUT"
+```
+
+| 安全策 | 理由 |
+|---|---|
+| タグと版番号のファイルが合わなければ止める | 番号を上げ忘れたまま、前の版と同じ番号の成果物を出さない |
+| main に入っていないコミットのタグなら止める | マージしていないコードが Release になるのを防ぐ |
+| 同じ番号の Release が既にあれば止める | 出した版を上書きしない |
+| Release の有無を確かめられないときは止める | 一時的なエラーのままビルドして枠を無駄にしない |
+
+- `gh release create` は push されたタグをそのまま使う（`--target` は無視される）
+- Web アプリは、案 A と同じく `version.js` から読む（上の注意の `sed`）
+
 
 ## 4. Android の署名設定
 
@@ -317,7 +413,16 @@ android {
 
 1. 版番号を決める。セマンティックバージョニングで、不具合修正は 3 桁目、機能追加は 2 桁目、データ形式や操作が前と両立しない変更は 1 桁目を上げる。初版は `1.0.0`
 2. 同じ PR の中で、版番号のファイル（`version.properties` か `version.js`）と README・変更点を更新する
-3. SKILL.md の 4 章のテストを通し、「リリース前の確認」でユーザーの OK をもらってから Claude がマージする（改めての了承は要らない）。マージがそのままリリースになる
+3. SKILL.md の 4 章のテストを通し、「リリース前の確認」でユーザーの OK をもらってから Claude がマージする（改めての了承は要らない）。公開リポジトリ（案 A）ではマージがそのままリリースになる
+   - 非公開リポジトリ（案 B）では、マージのあとに main のマージのコミットへタグを付けて push する（OK はリリース前の確認でもらったものでよい）。クラウドのセッションでタグの push が拒否されたら、次のコマンドをユーザーに渡す
+
+```powershell
+git switch main
+git pull
+git tag v1.3.0
+git push origin v1.3.0
+```
+
 4. release workflow の結果を確かめる
 
 ```bash
@@ -329,3 +434,4 @@ gh release view v1.3.0
 
 - `gh` が使えない環境（クラウドのセッションで GraphQL が拒否されるなど）では、REST API（`gh api repos/<owner>/<repo>/actions/runs`、`gh api repos/<owner>/<repo>/releases/tags/<tag>`）で確かめる
 - 版番号を上げない PR は、マージしてもリリースされない。リリースしたいのに番号を上げ忘れたら、番号を上げる PR を追加で出す
+- 非公開リポジトリでタグの workflow が失敗したら、原因を直す PR をマージしたあと、タグを消して（`git push origin :refs/tags/v1.3.0`、`git tag -d v1.3.0`）新しいマージのコミットに付け直す。Release が既にできていたら、タグを付け直さずに版番号を上げる

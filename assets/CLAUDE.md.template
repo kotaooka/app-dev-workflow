@@ -6,7 +6,8 @@
 - 返答は日本語。コード内コメントは書かない。
 - 「できた」と言う前に実際に動かして確かめる（単体テスト、エミュレーター、実機）。確かめていないものは未確認と書く。
 - 頼まれていない変更はしない。範囲外の問題は Issue に起票する（ラベル：不具合／改善）。
-- 挙動を変えたら README も同じコミットで直す。
+- 挙動を変えたら README も同じコミットで直す。README は使う人向け、開発の手順は `docs/development.md`。
+- 未確認のままマージした項目は Issue（ラベル：要確認）にある。作業を始めるときに見て、確かめられるものは確かめて閉じる。
 
 ## コミット
 - 作者・コミッタは `<profile のコミットの作者：名前 <メール>>`。コミット前に次を実行する。
@@ -25,7 +26,8 @@
 - <作業中に分かった癖・回避策をここに書き足す>
 
 ## リリース
-- 版番号（`version.properties` か `version.js`）を上げた PR を main にマージすると自動リリース（`.github/workflows/release.yml`）。Claude はタグを作らない。
+- <公開リポジトリ>版番号（`version.properties` か `version.js`）を上げた PR を main にマージすると自動リリース（`.github/workflows/release.yml`）。Claude はタグを作らない。
+- <非公開リポジトリ>版番号を上げた PR をマージしたあと、main のマージのコミットにタグ `v<版番号>` を付けて push するとリリース（`.github/workflows/release.yml`）。PR の CI はテストだけ。push の前に手元で同じテストを通す。
 - Secrets：<名前の一覧>
 - 署名証明書の SHA-256：<値>（`apksigner verify --print-certs` で確認）
 
