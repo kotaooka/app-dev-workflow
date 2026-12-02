@@ -18,6 +18,8 @@ p { margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.6; }
 .label { margin-top: 18px; color: var(--sub); font-size: 12px; }
 .home { display: flex; gap: 12px; margin-top: 8px; }
 .home svg, .home i { width: 48px; height: 48px; display: block; }
+.home figure { margin: 0; display: grid; justify-items: center; gap: 5px; }
+.home figcaption { font-size: 11px; color: var(--ink); }
 .home i { border-radius: 50%; background: var(--dummy); }
 .mono { display: flex; gap: 12px; margin-top: 8px; }
 .mono svg { width: 48px; height: 48px; }
@@ -61,7 +63,7 @@ document.getElementById("wrap").innerHTML = opts.map(([id, name, desc, bg]) => `
     <div>
       <h2>${name}</h2><p>${desc}</p>
       <div class="label">ホーム画面（48 px）</div>
-      <div class="home"><i></i>${icon(id, bg)}<i></i><i></i></div>
+      <div class="home"><figure><i></i><figcaption>カメラ</figcaption></figure><figure>${icon(id, bg)}<figcaption>Cadence</figcaption></figure><figure><i></i><figcaption>メモ</figcaption></figure><figure><i></i><figcaption>地図</figcaption></figure></div>
       <div class="label">モノクロ版</div>
       <div class="mono">${mono(id)}</div>
     </div>
