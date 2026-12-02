@@ -5,7 +5,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 
 # 仕事の道具を作る進め方（Microsoft 365 Copilot Chat 版）
 
-版：1.8.1
+版：1.9.0
 
 ねらいは 3 つ。
 
