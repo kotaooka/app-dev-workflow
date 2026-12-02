@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>app-dev-workflow — 作りたい、と言うだけ。</title>
 <meta name="description" content="「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、確かめながら進める Agent Skill。">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#0d0e0c">
 <meta property="og:title" content="app-dev-workflow">
 <meta property="og:description" content="作りたい、と言うだけ。聞き取りからリリースまでを、確かめながら。">
 <meta property="og:type" content="website">
@@ -54,8 +54,8 @@ try {
 
 <main id="main">
   <section class="hero" id="top">
-    <p class="eyebrow"><span data-i18n="hero.eyebrow">Claude のための Agent Skill</span> <span aria-hidden="true">—</span> <a href="https://github.com/kotaooka/app-dev-workflow/releases/latest" data-version>v__VERSION__</a></p>
-    <h1 class="display"><span class="line"><span data-i18n="hero.t1">作りたい、と</span></span><span class="line"><em data-i18n="hero.t2">言うだけ。</em></span></h1>
+    <p class="eyebrow"><span data-i18n="hero.eyebrow">Claude のための Agent Skill</span><a class="ver" href="https://github.com/kotaooka/app-dev-workflow/releases/latest" data-version>v__VERSION__</a></p>
+    <h1 class="display"><span class="line" data-i18n="hero.t1">作りたい、と</span><span class="line" data-i18n="hero.t2">言うだけ。</span></h1>
     <div class="hero-foot">
       <p class="lead" data-i18n="hero.lead">聞き取りから仕様、デザイン、テスト、レビュー、リリースまで。Claude がアプリ作りを最後まで進め、確かめた結果を残します。</p>
       <div class="cta">
@@ -83,13 +83,13 @@ try {
   </section>
 
   <section class="statement" aria-label="要約" data-i18n-label="st.label">
-    <p class="fill display" id="fill" data-i18n="st.text">答える。選ぶ。承認する。OK を出す。あなたがするのは、この 4 つだけ。残りは Claude が進め、動かして確かめた結果を、毎回あなたに見せます。</p>
+    <p class="say" data-i18n="st.text">答える。選ぶ。承認する。OK を出す。あなたがするのは、この 4 つだけ。残りは Claude が進め、動かして確かめた結果を、毎回あなたに見せます。</p>
   </section>
 
   <section class="flow" id="flow">
     <div class="flow-side">
-      <h2 class="label" data-i18n="flow.kicker">流れ</h2>
-      <p class="counter display" aria-hidden="true"><span id="count">01</span><small>/10</small></p>
+      <h2 class="sec-title" data-i18n="flow.title">聞き取りからリリースまで。</h2>
+      <p class="counter" aria-hidden="true"><span id="count">01</span><small>/10</small></p>
     </div>
     <ol class="steps" id="steps">
       <li data-n="01"><h3 data-i18n="flow.s1">聞き取り</h3><p data-i18n="flow.d1">何に困っているか、誰がどこで使うか、正しさを何で確かめるか。</p></li>
@@ -108,14 +108,10 @@ try {
   </section>
 
   <section class="outputs" id="outputs">
-    <header class="sec-head">
-      <p class="label" data-i18n="out.kicker">成果物</p>
-      <h2 class="display" data-i18n="out.title">言葉ではなく、証拠を残す。</h2>
-    </header>
+    <h2 class="sec-title" data-i18n="out.title">言葉ではなく、証拠を残す。</h2>
 
-    <article class="row reveal">
-      <div class="row-text"><span class="num">i</span><h3 data-i18n="out.s.h">仕様書</h3><p data-i18n="out.s.p">完了の条件ごとに確かめ方を決め、終わったら結果を埋める。確かめられなかったものは「要確認」のまま残す。</p></div>
-      <div class="panel">
+    <div class="plates">
+      <article class="plate">
         <div class="doc">
           <p class="doc-title">SPEC.md</p>
           <table>
@@ -127,12 +123,11 @@ try {
             </tbody>
           </table>
         </div>
-      </div>
-    </article>
+        <h3 data-i18n="out.s.h">仕様書</h3>
+        <p data-i18n="out.s.p">完了の条件ごとに確かめ方を決め、終わったら結果を埋める。確かめられなかったものは「要確認」のまま残す。</p>
+      </article>
 
-    <article class="row flip reveal">
-      <div class="row-text"><span class="num">ii</span><h3 data-i18n="out.c.h">画面の検査</h3><p data-i18n="out.c.p">スマホから PC まで 4 つの幅と、ライト・ダーク。はみ出し、押しにくさ、文字の読みにくさ、表示の速さを数字で。</p></div>
-      <div class="panel">
+      <article class="plate">
         <div class="doc">
           <p class="doc-title">check-web</p>
           <div class="matrix" aria-hidden="true">
@@ -142,14 +137,13 @@ try {
             <b>768</b><i></i><i></i>
             <b>1280</b><i></i><i></i>
           </div>
-          <p class="score"><span class="ok">FAIL 0</span> · WARN 0 · PASS 55</p>
+          <p class="score"><span class="ok">FAIL 0</span> / WARN 0 / PASS 55</p>
         </div>
-      </div>
-    </article>
+        <h3 data-i18n="out.c.h">画面の検査</h3>
+        <p data-i18n="out.c.p">スマホから PC まで 4 つの幅と、ライト・ダーク。はみ出し、押しにくさ、文字の読みにくさ、表示の速さを数字で。</p>
+      </article>
 
-    <article class="row reveal">
-      <div class="row-text"><span class="num">iii</span><h3 data-i18n="out.r.h">レビュー</h3><p data-i18n="out.r.p">指摘はうのみにせず、1 つずつ確かめてから直すか決める。採用しないものは理由を残す。</p></div>
-      <div class="panel">
+      <article class="plate">
         <div class="doc">
           <p class="doc-title">review</p>
           <ul class="finds">
@@ -158,30 +152,28 @@ try {
             <li><span data-i18n="out.r.f3">料金の書き方が古い</span><em class="muted" data-i18n="out.r.d3">理由を添えて不採用</em></li>
           </ul>
         </div>
-      </div>
-    </article>
+        <h3 data-i18n="out.r.h">レビュー</h3>
+        <p data-i18n="out.r.p">指摘はうのみにせず、1 つずつ確かめてから直すか決める。採用しないものは理由を残す。</p>
+      </article>
 
-    <article class="row flip reveal">
-      <div class="row-text"><span class="num">iv</span><h3 data-i18n="out.l.h">リリース</h3><p data-i18n="out.l.p">版番号を上げてマージすると、CI がテストし、署名して公開する。違う鍵で署名されたものは出さない。</p></div>
-      <div class="panel">
+      <article class="plate">
         <div class="doc">
           <p class="doc-title">release</p>
-          <p class="rel display">v1.0.0</p>
+          <p class="rel">v1.0.0</p>
           <ul class="files">
             <li><span>app-v1.0.0.apk</span><small>3.4 MB</small></li>
             <li><span>app-v1.0.0-mapping.txt</span><small>R8</small></li>
           </ul>
           <p class="sig"><span class="ok">✓</span> <span data-i18n="out.l.sig">署名証明書が登録した値と一致</span></p>
         </div>
-      </div>
-    </article>
+        <h3 data-i18n="out.l.h">リリース</h3>
+        <p data-i18n="out.l.p">版番号を上げてマージすると、CI がテストし、署名して公開する。違う鍵で署名されたものは出さない。</p>
+      </article>
+    </div>
   </section>
 
   <section class="install" id="install">
-    <header class="sec-head">
-      <p class="label" data-i18n="in.kicker">入手</p>
-      <h2 class="display" data-i18n="in.title">どこからでも、すぐに。</h2>
-    </header>
+    <h2 class="sec-title" data-i18n="in.title">どこからでも、すぐに。</h2>
     <div class="ways">
       <div class="way">
         <h3>claude.ai</h3>
@@ -204,11 +196,8 @@ try {
 </main>
 
 <footer class="foot">
-  <p class="foot-mark display" aria-hidden="true">app-dev-workflow</p>
-  <div class="foot-row">
-    <span><a href="https://github.com/kotaooka/app-dev-workflow/releases/latest" data-version>v__VERSION__</a> · <a href="https://github.com/kotaooka/app-dev-workflow">GitHub</a> · MIT</span>
-    <span data-i18n="foot.fonts">書体：Geist・Geist Mono・M PLUS 1（SIL Open Font License 1.1、ページに同梱）。このページは外部に何も送りません。</span>
-  </div>
+  <p class="foot-links"><a class="brand" href="#top"><i aria-hidden="true"></i><span>app-dev-workflow</span></a><a href="https://github.com/kotaooka/app-dev-workflow/releases/latest" data-version>v__VERSION__</a><a href="https://github.com/kotaooka/app-dev-workflow">GitHub</a><span>MIT</span></p>
+  <p class="foot-note" data-i18n="foot.fonts">書体：Geist・Geist Mono・M PLUS 1（SIL Open Font License 1.1、ページに同梱）。このページは外部に何も送りません。</p>
 </footer>
 </body>
 </html>

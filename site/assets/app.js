@@ -15,39 +15,6 @@ function store(key, value) {
   return null;
 }
 
-function splitWords(el, lang) {
-  const text = el.textContent;
-  const seg = "Segmenter" in Intl ? new Intl.Segmenter(lang, { granularity: "word" }) : null;
-  const parts = seg ? [...seg.segment(text)].map((s) => s.segment) : text.split(/(\s+)/);
-  el.textContent = "";
-  for (const p of parts) {
-    if (!p.trim()) {
-      el.append(p);
-      continue;
-    }
-    const s = document.createElement("span");
-    s.className = "w";
-    s.textContent = p;
-    el.append(s);
-  }
-}
-
-const fill = document.getElementById("fill");
-
-function updateFill() {
-  const words = fill.querySelectorAll(".w");
-  if (!motion) {
-    words.forEach((w) => w.classList.add("lit"));
-    return;
-  }
-  const r = fill.getBoundingClientRect();
-  const start = innerHeight * 0.85;
-  const end = innerHeight * 0.35;
-  const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height * 0.6)));
-  const n = Math.round(p * words.length);
-  words.forEach((w, i) => w.classList.toggle("lit", i < n));
-}
-
 function applyLang(lang) {
   const s = STRINGS[lang];
   root.lang = lang;
@@ -60,8 +27,6 @@ function applyLang(lang) {
   const btn = document.getElementById("lang");
   btn.textContent = lang === "ja" ? "EN" : "JA";
   btn.setAttribute("aria-label", lang === "ja" ? "English" : "日本語");
-  splitWords(fill, lang);
-  updateFill();
 }
 
 let lang = pickLang(store("adw-lang"), navigator.languages);
@@ -96,55 +61,30 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
   });
 });
 
-document.querySelectorAll(".matrix i").forEach((c, k) => c.style.setProperty("--k", k));
-
 const bar = document.querySelector(".bar");
-const count = document.getElementById("count");
-const steps = [...document.querySelectorAll("#steps li")];
-
-function onScroll() {
-  bar.classList.toggle("scrolled", scrollY > 8);
-  updateFill();
-}
+const onScroll = () => bar.classList.toggle("scrolled", scrollY > 8);
 addEventListener("scroll", onScroll, { passive: true });
-addEventListener("resize", updateFill);
 onScroll();
 
-if (motion) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }
-      }
-    },
-    { rootMargin: "0px 0px -12% 0px" }
-  );
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
+// 流れ：画面の中ほどにある工程の番号を左に出す（スクロールへの反応）
+const count = document.getElementById("count");
+const steps = [...document.querySelectorAll("#steps li")];
+if ("IntersectionObserver" in window) {
   const stepIO = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         steps.forEach((s) => s.classList.toggle("active", s === e.target));
-        if (count.textContent !== e.target.dataset.n) {
-          count.textContent = e.target.dataset.n;
-          count.classList.remove("tick");
-          void count.offsetWidth;
-          count.classList.add("tick");
-        }
+        count.textContent = e.target.dataset.n;
       }
     },
     { rootMargin: "-45% 0px -45% 0px" }
   );
   steps.forEach((s) => stepIO.observe(s));
   steps[0].classList.add("active");
-} else {
-  document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
 }
 
+// 会話の記録：ページで唯一の自動の動き
 const lines = [...document.getElementById("log").children];
 if (!motion) {
   lines.forEach((li) => li.classList.add("on"));
