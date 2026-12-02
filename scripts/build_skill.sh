@@ -12,6 +12,8 @@ dest="$work/app-dev-workflow"
 mkdir -p "$dest"
 cp "$root/SKILL.md" "$root/profile.example.md" "$root/LICENSE" "$dest/"
 cp -r "$root/references" "$root/assets" "$dest/"
+find "$dest" -type d -name __pycache__ -prune -exec rm -rf {} +
+find "$dest" -type f -name '*.pyc' -delete
 if [ "$with_profile" = "--with-profile" ]; then
   if [ ! -f "$root/profile.md" ]; then
     echo "profile.md not found" >&2
