@@ -18,14 +18,14 @@
 |---|---|---|
 | Actions の料金 | 標準のランナーは無料 | プランの枠から引かれる（Free は月 12 ドル分、Pro は 18 ドル分。Linux 0.006 ドル/分、Windows 0.010 ドル/分。ジョブごとに 1 分単位で切り上げ。2026-12 時点の GitHub Docs） |
 | リリースのきっかけ | 版番号を上げた PR を main にマージする（案 A） | 版番号のタグ `v<版番号>` を push する（案 B） |
-| PR の CI | テストと debug 版のビルド | Linux の 1 ジョブでテストだけ |
+| PR の CI | テスト、debug 版のビルド、R8 の確認 | Linux の 1 ジョブでテストだけ |
 | ビルド・Windows のジョブ | マージのとき | タグの push のときだけ |
 
 - **案 A（公開）**：main への push で workflow が版番号を読み、その Release がまだ無ければテスト・ビルドしてタグと Release を作る。既にあれば何もしない。つまり「版番号を上げた PR をマージする」ことがリリースになる。Claude はタグを自分で作らない（クラウドのセッションではタグの push と作成が権限で拒否されるため、どの環境でも止まらない方式にしている）
 - **案 B（非公開）**：マージではビルドしない。リリース前の確認で OK をもらい、版番号を上げた PR をマージしたあと、マージのコミットにタグ `v<版番号>` を付けて push すると、workflow がタグと版番号のファイルが合っているかを確かめてからテスト・ビルドし、Release を作る。タグは、ユーザーの PC で動いているセッションなら Claude が push する。クラウドのセッション（タグの push が拒否される）では、5 章のコマンドをユーザーに渡して実行してもらう
 - 成果物（APK・zip など）は GitHub Releases に付ける
 - PR ごとにテストを走らせる workflow も入れ、マージ前に通っていることを確かめられるようにする。軽くする工夫は 3 章の「CI を軽くする」
-- 枠をさらに節約したい非公開リポジトリでは、ユーザーの PC に self-hosted runner を置く方法もある（課金されない。PC の電源が入っている間だけ動く）。公開リポジトリには使わない（他人の PR のコードが PC で動くおそれがある）。入れる前に、その時点の料金の規定を確かめる
+- 枠をさらに節約したい非公開リポジトリでは、ユーザーの PC に self-hosted runner を置く方法もある（2026-12 時点の Docs では課金の対象外だが、GitHub は課金を予告したことがあるので、入れる前にその時点の規定を確かめる。PC の電源が入っている間だけ動く）。公開リポジトリには使わない（他人の PR のコードが PC で動くおそれがある）
 - 署名鍵・パスワード・API キーは GitHub Secrets に置き、リポジトリにもチャットにも出さない。登録はユーザーが自分の PC の PowerShell から `gh` で行う
 - Web アプリ（GitHub Pages など）は既定ブランチへのマージで公開される。同じ workflow の形で `version.js` の番号を読み、その Release が無ければ GitHub Release（成果物なし、変更点のみ）を作る
 
@@ -274,9 +274,12 @@ jobs:
         run: |
           name="<app>-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$name"
-          mapping="<app>-${TAG}-mapping.txt"
-          cp app/build/outputs/mapping/release/mapping.txt "$mapping"
-          gh release create "$TAG" "$name" "$mapping" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
+          files=("$name")
+          if [ -f app/build/outputs/mapping/release/mapping.txt ]; then
+            cp app/build/outputs/mapping/release/mapping.txt "<app>-${TAG}-mapping.txt"
+            files+=("<app>-${TAG}-mapping.txt")
+          fi
+          gh release create "$TAG" "${files[@]}" --target "$GITHUB_SHA" --title "<アプリ名> ${TAG}" --notes-file release-notes.md --latest
       - name: Remove signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
@@ -300,6 +303,9 @@ jobs:
 
 - Web アプリは `version.properties` の代わりに `version.js` から読む：`version=$(sed -n 's/.*VERSION[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' version.js)`。あとは同じ（ビルドと署名の段は無く、Release に成果物は付けない）
 - 版番号を上げた PR を短い間に続けてマージすると、待ち行列の仕組みで途中の版の実行が取り消され、その版の Release が出ないことがある。版番号を上げる PR は、前の Release ができたのを確かめてから次をマージする
+- `gradlew` に実行権限が無いと失敗する。`git update-index --chmod=+x gradlew` でコミットしておく
+- 失敗したら `gh run view --log-failed` でログを読み、原因と対処を報告する。Secrets の問題ならユーザーに登録し直しを頼む（2 章）
+
 ### 非公開リポジトリ：タグの push でリリースする（案 B）
 
 上の `release.yml` の `on:`・`jobs.release.if`・`Decide version` の段を次に差し替える。`skip` は常に `false` になるので、後ろの段（鍵・テスト・ビルド・署名の確認・リリースノート・公開）はそのまま使える。Windows の MSI などを作るジョブも、この workflow に置く。
@@ -337,8 +343,11 @@ jobs:
             echo "::error::Tag $TAG is not on main"
             exit 1
           fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if out=$(gh release view "$TAG" 2>&1); then
             echo "::error::Release $TAG already exists"
+            exit 1
+          elif ! printf '%s' "$out" | grep -qi "not found"; then
+            echo "::error::Could not check release $TAG: $out"
             exit 1
           fi
           {
@@ -353,11 +362,11 @@ jobs:
 | タグと版番号のファイルが合わなければ止める | 番号を上げ忘れたまま、前の版と同じ番号の成果物を出さない |
 | main に入っていないコミットのタグなら止める | マージしていないコードが Release になるのを防ぐ |
 | 同じ番号の Release が既にあれば止める | 出した版を上書きしない |
+| Release の有無を確かめられないときは止める | 一時的なエラーのままビルドして枠を無駄にしない |
 
 - `gh release create` は push されたタグをそのまま使う（`--target` は無視される）
+- Web アプリは、案 A と同じく `version.js` から読む（上の注意の `sed`）
 
-- `gradlew` に実行権限が無いと失敗する。`git update-index --chmod=+x gradlew` でコミットしておく
-- 失敗したら `gh run view --log-failed` でログを読み、原因と対処を報告する。Secrets の問題ならユーザーに登録し直しを頼む（2 章）
 
 ## 4. Android の署名設定
 

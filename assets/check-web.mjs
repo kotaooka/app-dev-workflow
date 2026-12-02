@@ -43,6 +43,10 @@ function parseArgs(argv) {
     else if (a === "--channel") opts.channel = argv[++i];
     else if (!opts.target) opts.target = a;
   }
+  if (!Number.isFinite(opts.settle) || opts.settle < 0) {
+    console.error("--settle must be a number of milliseconds (0 or more)");
+    process.exit(2);
+  }
   if (!opts.target) {
     console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget] [--settle 10000] [--channel msedge]");
     process.exit(2);
@@ -278,7 +282,7 @@ async function run() {
       await page.goto(opts.target, { waitUntil: "load" });
       await page.waitForLoadState("networkidle").catch(() => {});
       await page.waitForTimeout(800);
-      const unsettled = await page.evaluate(settleAnimations, opts.settle);
+      const unsettled = opts.settle > 0 ? await page.evaluate(settleAnimations, opts.settle) : 0;
       if (unsettled) add("WARN", "動きが終わらない", ctx, `${opts.settle} ms 待っても終わらない有限のアニメーション ${unsettled} 個。その途中の状態で測った`);
 
       const r = await page.evaluate(pageChecks);

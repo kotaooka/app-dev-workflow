@@ -316,8 +316,8 @@ buildTypes {
 }
 ```
 
-- アイコンは `material-icons-core` だけを使う。`material-icons-extended` は全アイコンが入り、APK が数十 MB 増える。core に無いものは `res/drawable` にベクターで置く
-- Play ストアを通さず adb や Release の APK で入れるので、`androidx.profileinstaller:profileinstaller` を入れる。ライブラリに入っている Baseline Profile（起動直後から速く動かすための事前コンパイルの指定）が使われるようになる
+- アイコンは `material-icons-core` だけを使う。`material-icons-extended` は全アイコンが入るので、縮小しないビルド（debug・R8 を切った release）が数十 MB になり、ビルドも遅くなる（car-log では R8 なしの release が約 50 MB だった）。core に無いものは `res/drawable` にベクターで置く
+- Play ストアを通さず adb や Release の APK で入れるので、`androidx.profileinstaller:profileinstaller` が入っていることを確かめる（Compose・activity を使っていれば間接的に入っていることが多い。`./gradlew :app:dependencies --configuration releaseRuntimeClasspath` で探し、無ければ足す）。ライブラリに入っている Baseline Profile（起動直後から速く動かすための事前コンパイルの指定）が使われるようになる
 - リフレクションで作るクラス（シリアライズ、WorkManager の Worker、Room など）は、ライブラリが持つ keep 規則で足りることが多い。足りなければ `proguard-rules.pro` に書く。足したら、縮小した release の APK をエミュレーター（使い捨ての鍵で署名）で動かし、保存・読み込み・通知・書き出しと読み込みが動くことを確かめる
 - CI では `:app:minifyReleaseWithR8` を通し、縮小の失敗を早く見つける。Release には APK と一緒に R8 の対応表（`app/build/outputs/mapping/release/mapping.txt` を `<app>-vX.Y.Z-mapping.txt` にしたもの）を付け、release のクラッシュのスタックトレースを読み解けるようにする（`references/release.md` の 3 章）
 - 版ごとに APK の大きさを控え、大きく増えたら原因（依存ライブラリ・画像）を確かめる

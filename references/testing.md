@@ -57,9 +57,9 @@ SKILL.md の 3 章・4 章の詳細。
 
 日本語の Windows の手元では通っても、英語版の Windows（GitHub Actions の `windows-latest` もこれ。コードページは 1252）や Windows PowerShell 5.1 で壊れることがある。
 
-- **PowerShell のスクリプト（`.ps1`）**：日本語を含むなら UTF-8 の BOM 付きで保存する。5.1 は BOM の無い UTF-8 を Shift_JIS として読み、文字化けや構文エラーになる。日本語を含まないなら BOM は要らない
+- **PowerShell のスクリプト（`.ps1`）**：日本語を含むなら UTF-8 の BOM 付きで保存する。5.1 は BOM の無い UTF-8 をシステムの既定のコードページ（日本語版は Shift_JIS、英語版は 1252）として読み、文字化けや構文エラーになる。日本語を含まないなら BOM は要らない
 - **PowerShell でファイルを読み書きする**：文字コードを明示する（`[IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)`、`[IO.File]::WriteAllText($p, $s, [Text.UTF8Encoding]::new($false))`）。5.1 の `Set-Content`・`Out-File` の既定は UTF-8 ではない
 - **`.bat`・`.cmd`**：改行は CRLF。`.gitattributes` で `*.bat text eol=crlf` にする
-- **Python**：`open()` に `encoding="utf-8"` を付ける（Windows の既定はコードページ）。標準出力に日本語を出すなら、最初に `sys.stdout.reconfigure(encoding="utf-8", errors="replace")` を呼ぶか、出力を英数字だけにする。リダイレクトした標準出力は英語版では 1252 になり、`UnicodeEncodeError` で止まる
+- **Python**：`open()` に `encoding="utf-8"` を付ける（3.14 までの Windows の既定はコードページ。3.15 から UTF-8 モードが既定になるが、利用者の Python の版は選べない）。標準出力に日本語を出すなら、最初に `sys.stdout.reconfigure(encoding="utf-8", errors="replace")` を呼ぶか、出力を英数字だけにする。リダイレクトした標準出力は英語版では 1252 になり、`UnicodeEncodeError` で止まる
 - **インストーラー（MSI・WiX・jpackage）**：説明・発行元などの付加情報は英数字だけにする。英語版の環境では WiX が日本語を扱えずに失敗する（エラー LGHT0311）
-- **CI**：Windows で動くものは、`windows-latest` で、PowerShell なら 5.1（`shell: powershell`）と 7（`shell: pwsh`）の両方でテストする。英語版の環境は手元でも作れる（Java は `-Duser.language=en -Duser.country=US`、Python は環境変数 `PYTHONIOENCODING=cp1252` を付けて実行）
+- **CI**：Windows で動くものは、`windows-latest` で、PowerShell なら 5.1（`shell: powershell`）と 7（`shell: pwsh`）の両方でテストする。英語版の環境の一部は手元でも再現できる：jpackage と WiX の失敗は Java に `-Duser.language=en -Duser.country=US` を付けて（radikall-auto#8 で再現した）、Java の標準出力は `-Dstdout.encoding=Cp1252` を付けて、Python の標準出力は環境変数 `PYTHONIOENCODING=cp1252` を付けて実行する。ファイルの既定の文字コードまでは再現できないので、CI の `windows-latest` で確かめる
