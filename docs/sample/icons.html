@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- README のアイコン案の見本（Cadence）。印は brand.js。大きい表示・ホーム画面の実寸（48 px）・モノクロ版を並べる -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=block" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; width: 1200px; height: 520px; font-family: "Zen Kaku Gothic New", sans-serif; }
+[data-t="light"] body { --bg: #e9ecef; --ink: #1d2126; --sub: #5d6670; --tile: #ffffff; --dummy: #c5cbd2; --mono: #3c434b; --mono-bg: #d5dadf; }
+[data-t="dark"] body { --bg: #15181c; --ink: #eef1f4; --sub: #9aa3ad; --tile: #1f2328; --dummy: #3a4048; --mono: #e7ebef; --mono-bg: #2c3238; }
+body { background: var(--bg); color: var(--ink); }
+.wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 40px; }
+.opt { display: grid; gap: 18px; justify-items: start; }
+.big svg { width: 140px; height: 140px; display: block; }
+h2 { margin: 0; font-size: 18px; font-weight: 700; }
+p { margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.6; }
+.label { margin-top: 18px; color: var(--sub); font-size: 12px; }
+.home { display: flex; gap: 12px; margin-top: 8px; }
+.home svg, .home i { width: 48px; height: 48px; display: block; }
+.home figure { margin: 0; display: grid; justify-items: center; gap: 5px; }
+.home figcaption { font-size: 11px; color: var(--ink); }
+.home i { border-radius: 50%; background: var(--dummy); }
+.mono { display: flex; gap: 12px; margin-top: 8px; }
+.mono svg { width: 48px; height: 48px; }
+.shape { clip-path: circle(50%); }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+const t = new URLSearchParams(location.search).get("t") || "light";
+document.documentElement.dataset.t = t;
+const opts = [
+  ["a", "A 付箋の壁", "コルク色の地に、一段ずつ高くなる 3 枚の付箋", ""],
+  ["b", "B 制御盤", "紺の地に、拍のように並ぶ 4 本のバー。最後の 1 本だけ青", ""],
+  ["c", "C ホワイトボード", "青の地に、白いマーカーの「C」と黄色の ✓", ""],
+];
+const icon = (id) => BRAND.icon(id, { shape: "circle" });
+const mono = (id) => BRAND.icon(id, { shape: "circle", mono: true });
+document.getElementById("wrap").innerHTML = opts.map(([id, name, desc, bg]) => `
+  <section class="opt">
+    <div class="big">${icon(id, bg)}</div>
+    <div>
+      <h2>${name}</h2><p>${desc}</p>
+      <div class="label">ホーム画面（48 px）</div>
+      <div class="home"><figure><i></i><figcaption>カメラ</figcaption></figure><figure>${icon(id, bg)}<figcaption>Cadence</figcaption></figure><figure><i></i><figcaption>メモ</figcaption></figure><figure><i></i><figcaption>地図</figcaption></figure></div>
+      <div class="label">モノクロ版</div>
+      <div class="mono">${mono(id)}</div>
+    </div>
+  </section>`).join("");
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

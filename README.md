@@ -37,35 +37,40 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
   <img src="docs/images/gates-light.svg" alt="品質の関門：仕様の承認、テスト先行、画面の検査、漏れの検査、脆弱性、レビュー、署名の照合" width="100%">
 </picture>
 
-## 実例：car-log（車の給油・燃費・整備の記録アプリ）
+## デザイン案の見本：Cadence（共同編集のかんばん）
 
-このスキルを使って作られた Android アプリ [kotaooka/car-log](https://github.com/kotaooka/car-log)。依頼から 3 日で、次のものがそろった（2026-12-01 時点）。
+デザインの段で Claude が出す案の見本。題材は、チームで同時に編集できるかんばんの Web アプリ「Cadence」。**説明のために描いた見本で、実際に作ったアプリではない。**
 
-- 仕様書：完了の条件ごとに確かめ方（手計算の値の単体テスト、エミュレーターでの操作など）
-- デザイン案 3 つ（計器盤・整備手帳・給油機）をライト・ダークで比較し、組み合わせて決定。書体も 9 種を実物で比較
-- アイコン案 3 つを、ホーム画面での実寸（48 dp）とモノクロ版まで並べて比較
-- 単体テスト 49 件（燃費・整備の時期・書き出しと読み込みなど）、コードレビューの指摘への対応
-- 署名つき APK の自動リリース 4 回（v1.0.0〜v1.0.3）
+題材の世界（壁の付箋・制御盤・会議室の板）から方向性の違う 3 案を考え、計画した書体を実際に読み込んで、PC とスマホの実寸の画面で描く。どの案にも同じ中身を入れて、違いが見た目だけになるようにしている。
 
-デザイン案 3 つ（ホームと給油の入力。ダーク／ライトは閲覧者の設定で切り替わる）：
+- ほかの人のカーソルと、ドラッグ中のカード
+- カードの詳細（チェックリスト、コメント、ほかの人が入力中の欄）
+- 操作の通知、上限つきの列（作業中 3/3）、期限の近いカード
+- スマホ：オフラインのあいだに変えた分を端末に残している表示
 
-| A 計器盤 | B 整備手帳 | C 給油機 |
-|:---:|:---:|:---:|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/a-gauge-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/a-gauge-light.png" alt="デザイン案 A 計器盤：燃費の円弧メーターと整備の残量バー" width="260"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/b-logbook-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/b-logbook-light.png" alt="デザイン案 B 整備手帳：罫線の表で次回整備と記録を一覧" width="260"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/c-pump-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/c-pump-light.png" alt="デザイン案 C 給油機：表示窓の数字と大きな記録ボタン、1 問ずつの入力" width="260"></picture> |
-| 燃費のメーターと整備の残量バー | 罫線の表で一覧する手帳 | 給油機の表示窓と大きなボタン |
+ダーク／ライトは閲覧者の設定で切り替わる。
 
-利用者は「A の配置に C の表示窓」を選び、次のデザインに決まった。
+**A 付箋の壁**：コルクの壁に貼った紙。丸い字（Zen Maru Gothic）、テープで留めた少し傾いた付箋、罫線のメモ帳の詳細、手書きの題（Klee One）
 
-決まったデザイン（ライト／ダーク）：
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-a-dark.png"><img src="docs/images/sample/kanban-a-light.png" alt="デザイン案 A 付箋の壁：コルクの壁に、色の違う付箋をテープで貼ったかんばんと、同じ見た目のスマホの画面" width="100%"></picture>
 
-<p>
-<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/final-light.png" width="380" alt="car-log のホームと給油の入力（ライト）">
-<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/final-dark.png" width="380" alt="car-log のホームと給油の入力（ダーク）">
-</p>
+**B 制御盤**：一覧を速く読む。カードの番号、状態の色の帯、作業中の列の上限のメーター、キーボードの操作（⌘K）。IBM Plex Sans JP と IBM Plex Mono
 
-アイコン案の比較（大きい表示・ホーム画面の実寸・モノクロ版）：
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-b-dark.png"><img src="docs/images/sample/kanban-b-light.png" alt="デザイン案 B 制御盤：方眼の地に、番号と状態の色の帯で詰めて並べたかんばんと、スマホの画面" width="100%"></picture>
 
-<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/icon/icons.png" width="640" alt="car-log のアイコン案 3 つの比較">
+**C ホワイトボード**：会議室の板。アルミの枠とペン置き、マーカーの見出しと手書きの矢印（Yomogi）、磁石で留めた紙、終わったものは線で消す。ダークでは木の枠の黒板になる
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-c-dark.png"><img src="docs/images/sample/kanban-c-light.png" alt="デザイン案 C ホワイトボード：枠とペン置きのある板に、磁石で紙を留めたかんばんと、スマホの画面" width="100%"></picture>
+
+名前「Cadence」（チームのリズム）のロゴも、案ごとに考える。A は一段ずつ高くなる 3 枚の付箋、B は拍のように並ぶ 4 本のバー（最後の 1 本だけ色）、C はマーカーで書いた「C」の開いたところから ✓ が抜ける形。明るい地・暗い地、アプリのアイコン、ファビコンの大きさ（32・16 px）で崩れないかを並べて確かめる。
+
+<img src="docs/images/sample/logos.png" alt="ロゴ案 3 つ：明るい地と暗い地のワードマーク、アプリのアイコン、32 px と 16 px" width="100%">
+
+アイコン案も 3 つ出し、大きい表示・ホーム画面の実寸（48 px）・モノクロ版を、明るい壁紙と暗い壁紙で並べて比べる。見本を描いた段階で、A と B の地の色が暗い壁紙に沈んで見えなくなることが分かり、地を明るくした。
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/icons-dark.png"><img src="docs/images/sample/icons-light.png" alt="アイコン案 3 つの比較：大きい表示、ホーム画面の 48 px、モノクロ版" width="100%"></picture>
+
+見本の元の HTML は `docs/sample/`、画像は `node scripts/render_sample.mjs`（Playwright が要る）で作る。
 
 ## 中身の作り
 
@@ -84,7 +89,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 | impeccable | 崩れにくさの確認、Material 3 |
 | LottieFiles motion-design | 動きの時間と曲線の決まり |
 | cloudflare security-audit | リリース前のセキュリティの確認 |
-| 実際の使用（car-log など） | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
+| 実際の使用 | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
 
 ## インストール
 
@@ -174,6 +179,8 @@ assets/workflows/        セキュリティの検査の workflow（gitleaks・OS
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
 m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に同梱）
 scripts/                 スキルの検査と .skill・M365 用 ZIP の作成（このリポジトリの CI 用）
+docs/                    README の図と、デザイン案の見本（docs/sample/）
+site/                    紹介ページ（GitHub Pages）
 ```
 
 ## リリース
