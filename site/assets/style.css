@@ -145,15 +145,13 @@ pre {
   align-items: center;
   gap: 28px;
   padding: 10px var(--gutter);
+  background: var(--paper);
   border-bottom: 1px solid transparent;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: border-color 0.2s;
 }
 
 .bar.scrolled {
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
   border-bottom-color: var(--rule);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .brand {
