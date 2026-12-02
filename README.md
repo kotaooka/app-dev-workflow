@@ -152,15 +152,15 @@ bash scripts/build_skill.sh dist/app-dev-workflow.skill --with-profile
 SKILL.md                 全体の流れと判断、既定の決めごと（詳細は references/ を必要なときに読む）
 references/spec.md       インタビュー・デザイン案・仕様書
 references/setup.md      リポジトリの準備・CLAUDE.md・作業前のテスト・Git の決まり
-references/testing.md    テストを先に書く・検証の項目
+references/testing.md    テストを先に書く・検証の項目・揺れないテスト・Windows の文字コード・要確認の Issue
 references/review.md     コードレビュー・リリース前の確認・セキュリティの確認
 references/debug.md      不具合修正の手順
 references/stack.md      技術スタックの選び方
 references/security.md   秘密情報・個人情報の漏れ、依存の脆弱性、GitHub の設定
 profile.example.md       利用者の設定の記入例
 references/web.md        Web ツール（レスポンシブ、ダーク／ライト、UI/UX、確かめ方）
-references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb）
-references/release.md    署名鍵の登録、CI とリリースの workflow、版番号
+references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb、R8 での縮小と軽さの測り方）
+references/release.md    署名鍵の登録、CI とリリースの workflow（公開はマージ・非公開はタグ）、CI を軽くする工夫、版番号
 references/plan.md       実装計画の書き方とひな形
 references/design.md     画面のデザイン（題材から決める、ありがちな見た目、書体、文言）
 references/wizard.md     ユーザーの手作業を案内するスクリプトの作り方
