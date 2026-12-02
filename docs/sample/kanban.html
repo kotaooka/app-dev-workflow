@@ -250,7 +250,7 @@ const board = cols.map(([name, n, wip, cs], i) => `<section class="col${i === 3 
 document.getElementById("stage").innerHTML = `
 <div class="win" id="win">
   <header class="top">
-    ${brand}<span class="sep"></span><h1 class="title">春の新サービス公開</h1>
+    ${brand}<span class="sep"></span><h1 class="title">Orbit ローンチ</h1>
     <div class="chips"><span class="chip on">${ic.fl} 自分の担当</span><span class="chip">期限が近い</span><span class="chip">ラベル</span></div>
     <div class="search">${ic.sr} カードを探す <kbd>⌘K</kbd></div>
     <div class="people">${av("yu")}${av("ta", 1)}${av("mi", 1)}${av("sa", 1)}</div>
@@ -282,7 +282,7 @@ document.getElementById("stage").innerHTML = `
 <div class="phone"><div class="scr">
   <div class="island"></div>
   <div class="sbar"><span>9:41</span><span>100%</span></div>
-  <div class="ph-top">${BRAND.icon(D)}<h2 class="title">春の新サービス公開</h2><div class="people">${av("ta", 1)}${av("mi", 1)}</div></div>
+  <div class="ph-top">${BRAND.icon(D)}<h2 class="title">Orbit ローンチ</h2><div class="people">${av("ta", 1)}${av("mi", 1)}</div></div>
   <div class="offline">オフライン中・変更 3 件を端末に保存済み</div>
   <div class="tabs"><span class="tab">やること 4</span><span class="tab on">作業中 3</span><span class="tab">確認待ち 2</span></div>
   <div class="ph-cards">${cols[1][3].map((c) => card(c, true)).join("")}</div>
