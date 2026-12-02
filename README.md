@@ -67,7 +67,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 ## 中身の作り
 
-`SKILL.md`（約 190 行）には流れと判断だけを書き、詳しい手順は必要になった段で 13 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作る（Zen Kaku Gothic New と JetBrains Mono を、使う字だけに絞って SVG に埋め込んでいる。どちらも SIL Open Font License 1.1）。
+`SKILL.md`（約 190 行）には流れと判断だけを書き、詳しい手順は必要になった段で 13 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作る（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
 
 
 取り入れた考え方：
