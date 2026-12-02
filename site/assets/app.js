@@ -1,9 +1,8 @@
 import { STRINGS, pickLang } from "./i18n.js";
 
 const root = document.documentElement;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const motion = !reduced && "IntersectionObserver" in window;
-if (motion) root.classList.add("motion");
+// .motion は head の中で付ける（最初の描画の前に、出てくる前の状態にするため）
+const motion = root.classList.contains("motion");
 
 function store(key, value) {
   try {
@@ -75,7 +74,12 @@ if ("IntersectionObserver" in window) {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         steps.forEach((s) => s.classList.toggle("active", s === e.target));
-        count.textContent = e.target.dataset.n;
+        if (count.textContent !== e.target.dataset.n) {
+          count.textContent = e.target.dataset.n;
+          count.classList.remove("tick");
+          void count.offsetWidth;
+          count.classList.add("tick");
+        }
       }
     },
     { rootMargin: "-45% 0px -45% 0px" }
@@ -84,7 +88,30 @@ if ("IntersectionObserver" in window) {
   steps[0].classList.add("active");
 }
 
-// 会話の記録：ページで唯一の自動の動き
+// スクロールで現れる：見出し・要約・工程・成果物・入れ方
+document.querySelectorAll(".matrix i").forEach((c, k) => c.style.setProperty("--k", k));
+if (motion) {
+  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .way, .usage");
+  document.querySelectorAll(".plates, .ways").forEach((g) =>
+    [...g.children].forEach((c, i) => c.style.setProperty("--d", `${(i % (g.classList.contains("ways") ? 3 : 2)) * 90}ms`))
+  );
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" }
+  );
+  targets.forEach((el) => {
+    el.classList.add("reveal");
+    io.observe(el);
+  });
+}
+
+// 会話の記録：順に流れる
 const lines = [...document.getElementById("log").children];
 if (!motion) {
   lines.forEach((li) => li.classList.add("on"));

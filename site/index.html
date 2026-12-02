@@ -14,6 +14,7 @@
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script>
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
 try {
   const t = localStorage.getItem("adw-theme");
   if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
@@ -71,19 +72,19 @@ try {
       <div class="sheet-head"><span>session</span><span data-i18n="sheet.title">車の記録アプリ</span></div>
       <ol class="log" id="log">
         <li class="you"><b>you</b><span data-i18n="log.1">車の給油と整備を記録する Android アプリを作りたい</span></li>
-        <li><b>claude</b><span data-i18n="log.2">目的・使う場面・正しさの基準を 5 つ聞く</span></li>
-        <li><b>claude</b><span data-i18n="log.3">仕様書を書いた。承認をください</span></li>
+        <li><b>claude</b><span data-i18n="log.2">目的や使う場面など、5 つ質問します</span></li>
+        <li><b>claude</b><span data-i18n="log.3">仕様書を書きました。承認をお願いします</span></li>
         <li class="you"><b>you</b><span data-i18n="log.4">承認</span></li>
         <li><b>claude</b><span data-i18n="log.5">デザイン案を 3 つ。どれにしますか</span></li>
-        <li><b>claude</b><span data-i18n="log.6">テスト 49 件合格、画面の検査 FAIL 0</span></li>
+        <li><b>claude</b><span data-i18n="log.6">テスト 49 件合格、画面の検査も FAIL 0 です</span></li>
         <li class="you"><b>you</b><span data-i18n="log.7">OK</span></li>
-        <li class="done"><b>v1.0.0</b><span data-i18n="log.8">リリースした</span></li>
+        <li class="done"><b>v1.0.0</b><span data-i18n="log.8">リリースしました</span></li>
       </ol>
     </figure>
   </section>
 
   <section class="statement" aria-label="要約" data-i18n-label="st.label">
-    <p class="say" data-i18n="st.text">あなたがするのは、答える・選ぶ・承認する・OK を出す。この 4 つだけ。</p>
+    <p class="say" data-i18n="st.text">あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけです。</p>
   </section>
 
   <section class="flow" id="flow">
@@ -93,16 +94,16 @@ try {
     </div>
     <ol class="steps" id="steps">
       <li data-n="01"><h3 data-i18n="flow.s1">聞き取り</h3></li>
-      <li data-n="02"><h3 data-i18n="flow.s2">技術を選ぶ</h3></li>
-      <li data-n="03"><h3 data-i18n="flow.s3">デザイン案を 3 つ</h3></li>
+      <li data-n="02"><h3 data-i18n="flow.s2">技術選び</h3></li>
+      <li data-n="03"><h3 data-i18n="flow.s3">3 つのデザイン案</h3></li>
       <li data-n="04"><h3 data-i18n="flow.s4">仕様書</h3></li>
-      <li data-n="04" class="you"><h3 data-i18n="flow.g1">あなたが承認する</h3><p data-i18n="flow.gd1">承認があるまで、1 行も作らない。</p></li>
-      <li data-n="05"><h3 data-i18n="flow.s5">実装の計画</h3></li>
+      <li data-n="04" class="you"><h3 data-i18n="flow.g1">あなたが承認する</h3><p data-i18n="flow.gd1">承認があるまで、1 行も作りません。</p></li>
+      <li data-n="05"><h3 data-i18n="flow.s5">実装計画</h3></li>
       <li data-n="06"><h3 data-i18n="flow.s6">テストを先に書く</h3></li>
-      <li data-n="07"><h3 data-i18n="flow.s7">自動の検査</h3></li>
+      <li data-n="07"><h3 data-i18n="flow.s7">自動検査</h3></li>
       <li data-n="08"><h3 data-i18n="flow.s8">レビュー</h3></li>
-      <li data-n="08" class="you"><h3 data-i18n="flow.g2">あなたが OK を出す</h3><p data-i18n="flow.gd2">OK が出るまでマージしない。</p></li>
-      <li data-n="09"><h3 data-i18n="flow.s9">自動でリリース</h3></li>
+      <li data-n="08" class="you"><h3 data-i18n="flow.g2">あなたが OK を出す</h3><p data-i18n="flow.gd2">OK が出るまでマージしません。</p></li>
+      <li data-n="09"><h3 data-i18n="flow.s9">自動リリース</h3></li>
       <li data-n="10"><h3 data-i18n="flow.s10">報告</h3></li>
     </ol>
   </section>
@@ -118,13 +119,13 @@ try {
             <thead><tr><th data-i18n="out.s.c">条件</th><th data-i18n="out.s.m">確かめ方</th><th><span class="sr" data-i18n="out.s.r">結果</span></th></tr></thead>
             <tbody>
               <tr><td data-i18n="out.s.c1">燃費を km/L で出す</td><td data-i18n="out.s.m1">手計算の値で単体テスト</td><td class="ok">✓</td></tr>
-              <tr><td data-i18n="out.s.c2">書き出し → 読み込みで戻る</td><td data-i18n="out.s.m2">エミュレーターで操作</td><td class="ok">✓</td></tr>
-              <tr><td data-i18n="out.s.c3">リモコンだけで全操作</td><td data-i18n="out.s.m3">実機で十字キー</td><td class="wait" data-i18n="out.s.r3">要確認</td></tr>
+              <tr><td data-i18n="out.s.c2">書き出して読み込むと元に戻る</td><td data-i18n="out.s.m2">エミュレーターで操作</td><td class="ok">✓</td></tr>
+              <tr><td data-i18n="out.s.c3">リモコンだけで操作できる</td><td data-i18n="out.s.m3">実機の十字キーで操作</td><td class="wait" data-i18n="out.s.r3">要確認</td></tr>
             </tbody>
           </table>
         </div>
         <h3 data-i18n="out.s.h">仕様書</h3>
-        <p data-i18n="out.s.p">条件ごとに、確かめ方と結果を残す。</p>
+        <p data-i18n="out.s.p">条件ごとに、確かめ方と結果を残します。</p>
       </article>
 
       <article class="plate">
@@ -140,20 +141,20 @@ try {
           <p class="score"><span class="ok">FAIL 0</span> / WARN 0 / PASS 55</p>
         </div>
         <h3 data-i18n="out.c.h">画面の検査</h3>
-        <p data-i18n="out.c.p">4 つの幅とライト・ダークを、数字で検査する。</p>
+        <p data-i18n="out.c.p">4 つの画面幅とライト・ダークで、見やすさと速さを数字で検査します。</p>
       </article>
 
       <article class="plate">
         <div class="doc">
           <p class="doc-title">review</p>
           <ul class="finds">
-            <li><span data-i18n="out.r.f1">配布物に対応表が付いていない</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
+            <li><span data-i18n="out.r.f1">配布物に mapping.txt が付いていない</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
             <li><span data-i18n="out.r.f2">誤った値を渡すと待ち続ける</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
             <li><span data-i18n="out.r.f3">料金の書き方が古い</span><em class="muted" data-i18n="out.r.d3">理由を添えて不採用</em></li>
           </ul>
         </div>
         <h3 data-i18n="out.r.h">レビュー</h3>
-        <p data-i18n="out.r.p">指摘は確かめてから直す。不採用には理由を残す。</p>
+        <p data-i18n="out.r.p">指摘は確かめてから直します。採用しないものには理由を残します。</p>
       </article>
 
       <article class="plate">
@@ -164,10 +165,10 @@ try {
             <li><span>app-v1.0.0.apk</span><small>3.4 MB</small></li>
             <li><span>app-v1.0.0-mapping.txt</span><small>R8</small></li>
           </ul>
-          <p class="sig"><span class="ok">✓</span> <span data-i18n="out.l.sig">署名証明書が登録した値と一致</span></p>
+          <p class="sig"><span class="ok">✓</span> <span data-i18n="out.l.sig">署名の証明書が、登録した値と一致</span></p>
         </div>
         <h3 data-i18n="out.l.h">リリース</h3>
-        <p data-i18n="out.l.p">マージすると、テストと署名を経て公開される。</p>
+        <p data-i18n="out.l.p">マージすると、テストと署名を経て自動で公開されます。</p>
       </article>
     </div>
   </section>
@@ -177,7 +178,7 @@ try {
     <div class="ways">
       <div class="way">
         <h3>claude.ai</h3>
-        <p data-i18n="in.web"><code>.skill</code> を開き、Save skill で保存します。</p>
+        <p data-i18n="in.web"><code>.skill</code> をダウンロードして開き、Save skill で保存します。</p>
         <a class="btn" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" data-download><span data-i18n="hero.download">.skill を入手</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v12m0 0-5-5m5 5 5-5"/></svg></a>
       </div>
       <div class="way">
@@ -187,11 +188,11 @@ try {
       </div>
       <div class="way">
         <h3>Microsoft 365 Copilot</h3>
-        <p data-i18n="in.m365">Excel・VBA・Python などのツールを作る、職場向けの版。</p>
+        <p data-i18n="in.m365">Excel・VBA・Python などのツールを作る、職場向けの版です。</p>
         <a class="textlink" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-m365-v__VERSION__.zip" data-download data-i18n="in.m365dl">M365 版の zip</a>
       </div>
     </div>
-    <p class="usage"><span data-i18n="in.usage">あとは「〜を作りたい」と頼むだけ。名前で呼ぶなら</span> <code>/app-dev-workflow</code></p>
+    <p class="usage"><span data-i18n="in.usage">あとは「〜を作りたい」と頼むだけです。名前で呼ぶときは</span> <code>/app-dev-workflow</code></p>
   </section>
 </main>
 
