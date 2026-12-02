@@ -69,14 +69,14 @@ try {
     </div>
 
     <figure class="sheet" aria-hidden="true">
-      <div class="sheet-head"><span>session</span><span data-i18n="sheet.title">車の記録アプリ</span></div>
+      <div class="sheet-head"><span>session</span><span data-i18n="sheet.title">共同編集のかんばん</span></div>
       <ol class="log" id="log">
-        <li class="you"><b>you</b><span data-i18n="log.1">車の給油と整備を記録する Android アプリを作りたい</span></li>
+        <li class="you"><b>you</b><span data-i18n="log.1">チームで同時に編集できる、かんばんの Web アプリを作りたい</span></li>
         <li><b>claude</b><span data-i18n="log.2">目的や使う場面など、5 つ質問します</span></li>
         <li><b>claude</b><span data-i18n="log.3">仕様書を書きました。承認をお願いします</span></li>
         <li class="you"><b>you</b><span data-i18n="log.4">承認</span></li>
         <li><b>claude</b><span data-i18n="log.5">デザイン案を 3 つ。どれにしますか</span></li>
-        <li><b>claude</b><span data-i18n="log.6">テスト 49 件合格、画面の検査も FAIL 0 です</span></li>
+        <li><b>claude</b><span data-i18n="log.6">テスト 128 件合格、画面の検査も FAIL 0 です</span></li>
         <li class="you"><b>you</b><span data-i18n="log.7">OK</span></li>
         <li class="done"><b>v1.0.0</b><span data-i18n="log.8">リリースしました</span></li>
       </ol>
@@ -118,9 +118,9 @@ try {
           <table>
             <thead><tr><th data-i18n="out.s.c">条件</th><th data-i18n="out.s.m">確かめ方</th><th><span class="sr" data-i18n="out.s.r">結果</span></th></tr></thead>
             <tbody>
-              <tr><td data-i18n="out.s.c1">燃費を km/L で出す</td><td data-i18n="out.s.m1">手計算の値で単体テスト</td><td class="ok">✓</td></tr>
-              <tr><td data-i18n="out.s.c2">書き出して読み込むと元に戻る</td><td data-i18n="out.s.m2">エミュレーターで操作</td><td class="ok">✓</td></tr>
-              <tr><td data-i18n="out.s.c3">リモコンだけで操作できる</td><td data-i18n="out.s.m3">実機の十字キーで操作</td><td class="wait" data-i18n="out.s.r3">要確認</td></tr>
+              <tr><td data-i18n="out.s.c1">2 人が同時に動かしても食い違わない</td><td data-i18n="out.s.m1">2 つのブラウザで同時に操作</td><td class="ok">✓</td></tr>
+              <tr><td data-i18n="out.s.c2">通信が切れても編集が消えない</td><td data-i18n="out.s.m2">オフラインにして操作</td><td class="ok">✓</td></tr>
+              <tr><td data-i18n="out.s.c3">カード 1,000 枚でも滑らかに動く</td><td data-i18n="out.s.m3">手元のスマホで計測</td><td class="wait" data-i18n="out.s.r3">要確認</td></tr>
             </tbody>
           </table>
         </div>
@@ -148,9 +148,9 @@ try {
         <div class="doc">
           <p class="doc-title">review</p>
           <ul class="finds">
-            <li><span data-i18n="out.r.f1">配布物に mapping.txt が付いていない</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
-            <li><span data-i18n="out.r.f2">誤った値を渡すと待ち続ける</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
-            <li><span data-i18n="out.r.f3">料金の書き方が古い</span><em class="muted" data-i18n="out.r.d3">理由を添えて不採用</em></li>
+            <li><span data-i18n="out.r.f1">同じカードを 2 人で消すと片方に残る</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
+            <li><span data-i18n="out.r.f2">招待リンクに有効期限が無い</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
+            <li><span data-i18n="out.r.f3">ドラッグ中の影が濃い</span><em class="muted" data-i18n="out.r.d3">理由を添えて不採用</em></li>
           </ul>
         </div>
         <h3 data-i18n="out.r.h">レビュー</h3>
@@ -162,8 +162,8 @@ try {
           <p class="doc-title">release</p>
           <p class="rel">v1.0.0</p>
           <ul class="files">
-            <li><span>app-v1.0.0.apk</span><small>3.4 MB</small></li>
-            <li><span>app-v1.0.0-mapping.txt</span><small>R8</small></li>
+            <li><span>kanban-v1.0.0.apk</span><small>4.1 MB</small></li>
+            <li><span>kanban-v1.0.0-web.zip</span><small>612 KB</small></li>
           </ul>
           <p class="sig"><span class="ok">✓</span> <span data-i18n="out.l.sig">署名の証明書が、登録した値と一致</span></p>
         </div>

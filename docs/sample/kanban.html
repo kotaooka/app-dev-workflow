@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- README のデザイン案の見本（共同編集のかんばん）。実際に作ったアプリではない。
+     描き方：scripts/render_sample.mjs が ?d=a|b|c&t=light|dark を開いて撮る -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&family=IBM+Plex+Sans+JP:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Yomogi&display=block" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 1200px; height: 740px; overflow: hidden; }
+.app { position: relative; width: 1200px; height: 740px; display: grid; grid-template-rows: auto 1fr; }
+.top { display: flex; align-items: center; gap: 16px; }
+.title { margin: 0; }
+.people { display: flex; margin-left: auto; }
+.av { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 700; }
+.av + .av { margin-left: -6px; }
+.sync { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.sync i { width: 8px; height: 8px; border-radius: 50%; }
+.cols { display: grid; grid-template-columns: repeat(4, 1fr); }
+.col h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.col h2 small { font-weight: 400; }
+.cards { display: flex; flex-direction: column; }
+.card { position: relative; }
+.card p { margin: 0; }
+.meta { display: flex; align-items: center; gap: 8px; }
+.meta .av { width: 22px; height: 22px; font-size: 11px; }
+.tag { display: inline-block; }
+.cursor { position: absolute; z-index: 5; pointer-events: none; }
+.cursor svg { display: block; width: 18px; height: 18px; }
+.cursor b { display: inline-block; margin: 2px 0 0 12px; padding: 2px 8px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ghost { position: absolute; z-index: 4; }
+
+/* A 付箋の壁：手で貼ってはがす付箋。丸い字、少し傾いた紙、手書きの題 */
+[data-d="a"] body { font-family: "Zen Maru Gothic", sans-serif; }
+[data-d="a"][data-t="light"] { --bg: #efe8dc; --ink: #2b2620; --sub: #7a6f62; --rule: #d9cfbf; --n1: #fff3a8; --n2: #ffd6c9; --n3: #cfe9d8; --n4: #d6e2ff; --shadow: rgba(60, 40, 10, 0.16); }
+[data-d="a"][data-t="dark"] { --bg: #26221d; --ink: #f2ebdf; --sub: #b3a796; --rule: #3d372f; --n1: #6b6230; --n2: #6e4a3f; --n3: #3f5f4b; --n4: #3e4b6e; --shadow: rgba(0, 0, 0, 0.45); }
+[data-d="a"] .app { background: var(--bg); color: var(--ink); padding: 34px 44px; gap: 30px; }
+[data-d="a"] .title { font: 600 34px/1.2 "Klee One", serif; }
+[data-d="a"] .sync { color: var(--sub); }
+[data-d="a"] .sync i { background: #5aa36f; }
+[data-d="a"] .cols { gap: 30px; }
+[data-d="a"] .col h2 { font-size: 17px; padding-bottom: 12px; border-bottom: 2px dashed var(--rule); }
+[data-d="a"] .col h2 small { color: var(--sub); font-size: 14px; }
+[data-d="a"] .cards { gap: 18px; padding-top: 20px; }
+[data-d="a"] .card { padding: 16px 16px 14px; min-height: 96px; background: var(--n1); box-shadow: 0 6px 12px -6px var(--shadow); font-size: 15px; line-height: 1.55; font-weight: 500; }
+[data-d="a"] .card:nth-child(3n + 1) { transform: rotate(-1.2deg); }
+[data-d="a"] .card:nth-child(3n + 2) { transform: rotate(0.9deg); }
+[data-d="a"] .card.c2 { background: var(--n2); } [data-d="a"] .card.c3 { background: var(--n3); } [data-d="a"] .card.c4 { background: var(--n4); }
+[data-d="a"] .meta { margin-top: 12px; color: var(--sub); font-size: 12px; }
+[data-d="a"][data-t="dark"] .meta { color: #e6dccb; }
+[data-d="a"] .tag { padding: 1px 8px; border: 1.5px solid currentColor; border-radius: 99px; }
+[data-d="a"] .col.done .card { opacity: 0.62; }
+[data-d="a"] .ghost { transform: rotate(4deg) !important; box-shadow: 0 22px 30px -12px var(--shadow); }
+
+/* B 制御盤：一覧を速く読む。詰めた行、番号、上限つきの列、状態のランプ */
+[data-d="b"] body { font-family: "IBM Plex Sans JP", sans-serif; }
+[data-d="b"][data-t="dark"] { --bg: #0e1014; --panel: #151820; --line: #262b36; --ink: #e6e9ef; --sub: #8b93a3; --mono: #6f7889; --amber: #f2b33d; --green: #4cd18b; --red: #ff6b5e; --blue: #6aa8ff; }
+[data-d="b"][data-t="light"] { --bg: #f4f5f7; --panel: #ffffff; --line: #dfe2e8; --ink: #161a22; --sub: #5d6575; --mono: #7b8394; --amber: #b07300; --green: #1c8a52; --red: #d23b2f; --blue: #2d6fd6; }
+[data-d="b"] .app { background: var(--bg); color: var(--ink); padding: 20px 24px; gap: 18px; }
+[data-d="b"] .top { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+[data-d="b"] .title { font-size: 18px; font-weight: 600; }
+[data-d="b"] .title::before { content: "KB /"; margin-right: 8px; color: var(--mono); font: 500 14px "IBM Plex Mono", monospace; }
+[data-d="b"] .sync { color: var(--sub); font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+[data-d="b"] .sync i { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent); }
+[data-d="b"] .av { border-radius: 6px; border: 2px solid var(--bg); }
+[data-d="b"] .cols { gap: 12px; }
+[data-d="b"] .col { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+[data-d="b"] .col h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 2px 10px; }
+[data-d="b"] .col h2 small { margin-left: auto; font: 500 12px "IBM Plex Mono", monospace; color: var(--mono); }
+[data-d="b"] .col.full h2 small { color: var(--amber); }
+[data-d="b"] .cards { gap: 6px; }
+[data-d="b"] .card { padding: 10px 12px 10px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; line-height: 1.5; }
+[data-d="b"] .card::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--blue); }
+[data-d="b"] .card.c2::before { background: var(--amber); } [data-d="b"] .card.c3::before { background: var(--green); } [data-d="b"] .card.c4::before { background: var(--red); }
+[data-d="b"] .meta { margin-top: 6px; color: var(--mono); font: 400 11.5px "IBM Plex Mono", monospace; }
+[data-d="b"] .meta .av { margin-left: auto; border-radius: 4px; border: 0; }
+[data-d="b"] .tag { color: var(--sub); }
+[data-d="b"] .col.done .card { color: var(--sub); }
+[data-d="b"] .ghost { box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5); border-color: var(--blue); }
+
+/* C ホワイトボード：会議室の板。マーカーの見出し、磁石で留めた紙。ダークは黒板 */
+[data-d="c"] body { font-family: "Zen Kaku Gothic New", sans-serif; }
+[data-d="c"][data-t="light"] { --bg: #fbfbf8; --frame: #c9ccd1; --ink: #1d2126; --sub: #66707b; --paper: #ffffff; --edge: #e3e5e8; --m1: #1f5fd1; --m2: #d1452f; --m3: #1d8f57; --m4: #7a3fc4; --mag: #2b2f36; }
+[data-d="c"][data-t="dark"] { --bg: #1e2a25; --frame: #4a3a2a; --ink: #eef2ee; --sub: #a9b8b0; --paper: #27352f; --edge: #34453d; --m1: #9cc6ff; --m2: #ffb2a1; --m3: #a6e6bf; --m4: #d5b8ff; --mag: #e9e1cf; }
+[data-d="c"] .app { background: var(--bg); color: var(--ink); padding: 30px 40px; gap: 26px; border: 10px solid var(--frame); border-radius: 6px; }
+[data-d="c"] .title { font: 400 32px/1.2 "Yomogi", cursive; }
+[data-d="c"] .sync { color: var(--sub); }
+[data-d="c"] .sync i { background: var(--m3); }
+[data-d="c"] .cols { gap: 26px; }
+[data-d="c"] .col h2 { font: 400 22px/1.3 "Yomogi", cursive; padding-bottom: 8px; color: var(--m1); }
+[data-d="c"] .col:nth-child(2) h2 { color: var(--m2); } [data-d="c"] .col:nth-child(3) h2 { color: var(--m4); } [data-d="c"] .col:nth-child(4) h2 { color: var(--m3); }
+[data-d="c"] .col h2::after { content: ""; flex: 1; height: 3px; margin-left: 4px; border-radius: 3px; background: currentColor; opacity: 0.85; align-self: center; }
+[data-d="c"] .col h2 small { order: 2; font: 500 14px "Zen Kaku Gothic New", sans-serif; color: var(--sub); }
+[data-d="c"] .cards { gap: 14px; padding-top: 10px; }
+[data-d="c"] .card { padding: 18px 16px 14px; background: var(--paper); border: 1px solid var(--edge); border-radius: 3px; font-size: 15px; line-height: 1.55; font-weight: 500; }
+[data-d="c"] .card::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--mag); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25); }
+[data-d="c"] .meta { margin-top: 10px; color: var(--sub); font-size: 12.5px; }
+[data-d="c"] .tag { color: var(--m1); font-weight: 700; }
+[data-d="c"] .card.c2 .tag { color: var(--m2); } [data-d="c"] .card.c3 .tag { color: var(--m3); } [data-d="c"] .card.c4 .tag { color: var(--m4); }
+[data-d="c"] .col.done .card p { text-decoration: line-through; text-decoration-color: var(--m3); text-decoration-thickness: 2px; color: var(--sub); }
+[data-d="c"] .ghost { transform: rotate(-3deg) !important; box-shadow: 0 18px 28px -12px rgba(0, 0, 0, 0.35); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 class="title">春の新サービス公開</h1>
+    <div class="sync"><i></i><span>全員に反映済み</span></div>
+    <div class="people"><span class="av" style="background:#e0703c">ゆ</span><span class="av" style="background:#3a7bd5">た</span><span class="av" style="background:#2f9e6b">み</span><span class="av" style="background:#8a55c9">さ</span></div>
+  </header>
+  <main class="cols">
+    <section class="col"><h2>やること <small>4</small></h2><div class="cards">
+      <article class="card c1"><p>料金ページの文言を決める</p><div class="meta"><span class="tag">文言</span><span>4/10</span><span class="av" style="background:#e0703c">ゆ</span></div></article>
+      <article class="card c4"><p>障害のときの連絡手順を書く</p><div class="meta"><span class="tag">運用</span><span>4/12</span></div></article>
+      <article class="card c2"><p>招待メールの下書き</p><div class="meta"><span class="tag">文言</span><span class="av" style="background:#8a55c9">さ</span></div></article>
+      <article class="card c3"><p>公開日の告知を予約する</p><div class="meta"><span class="tag">広報</span><span>4/15</span></div></article>
+    </div></section>
+    <section class="col full"><h2>作業中 <small>3/3</small></h2><div class="cards">
+      <article class="card c2"><p>スマホでのドラッグを滑らかに</p><div class="meta"><span class="tag">画面</span><span class="av" style="background:#3a7bd5">た</span></div></article>
+      <article class="card c1"><p>検索の結果を 0.2 秒以内に</p><div class="meta"><span class="tag">速さ</span><span class="av" style="background:#2f9e6b">み</span></div></article>
+      <article class="card c3"><p>オフラインでも編集を残す</p><div class="meta"><span class="tag">同期</span><span class="av" style="background:#3a7bd5">た</span></div></article>
+    </div></section>
+    <section class="col"><h2>確認待ち <small>2</small></h2><div class="cards">
+      <article class="card c4"><p>ログイン画面のデザイン</p><div class="meta"><span class="tag">画面</span><span class="av" style="background:#e0703c">ゆ</span></div></article>
+      <article class="card c1"><p>利用規約の見直し</p><div class="meta"><span class="tag">法務</span><span class="av" style="background:#8a55c9">さ</span></div></article>
+    </div></section>
+    <section class="col done"><h2>完了 <small>5</small></h2><div class="cards">
+      <article class="card c3"><p>招待リンクに期限を付ける</p><div class="meta"><span class="tag">安全</span></div></article>
+      <article class="card c2"><p>カードの並べ替えを保存</p><div class="meta"><span class="tag">同期</span></div></article>
+      <article class="card c1"><p>ダークモード</p><div class="meta"><span class="tag">画面</span></div></article>
+    </div></section>
+  </main>
+  <article class="card c2 ghost" id="ghost"><p>利用規約の見直し</p><div class="meta"><span class="tag">法務</span><span class="av" style="background:#8a55c9">さ</span></div></article>
+  <div class="cursor" id="cur-sa"><svg viewBox="0 0 18 18"><path d="M1 1l6 15 2.5-6.5L16 7z" fill="#8a55c9" stroke="#fff" stroke-width="1.2"/></svg><b style="background:#8a55c9">さき</b></div>
+  <div class="cursor" id="cur-ta"><svg viewBox="0 0 18 18"><path d="M1 1l6 15 2.5-6.5L16 7z" fill="#3a7bd5" stroke="#fff" stroke-width="1.2"/></svg><b style="background:#3a7bd5">たける</b></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.documentElement.dataset.d = q.get("d") || "a";
+document.documentElement.dataset.t = q.get("t") || "light";
+// ドラッグ中のカード：確認待ちの 2 枚目を、完了の列の上に持ち上げた形で置く
+addEventListener("load", () => {
+  const src = document.querySelectorAll(".col")[2].querySelectorAll(".card")[1];
+  const dst = document.querySelectorAll(".col")[3].querySelector(".cards");
+  const r = src.getBoundingClientRect(), d = dst.getBoundingClientRect();
+  src.style.visibility = "hidden";
+  const g = document.getElementById("ghost");
+  g.style.width = r.width + "px";
+  g.style.left = d.left + 18 + "px";
+  g.style.top = d.bottom + 26 + "px";
+  const gr = g.getBoundingClientRect();
+  const sa = document.getElementById("cur-sa");
+  sa.style.left = gr.left + gr.width * 0.62 + "px";
+  sa.style.top = gr.top + gr.height * 0.55 + "px";
+  const ta = document.querySelectorAll(".col")[1].querySelectorAll(".card")[0].getBoundingClientRect();
+  const tc = document.getElementById("cur-ta");
+  tc.style.left = ta.left + ta.width * 0.7 + "px";
+  tc.style.top = ta.top + ta.height * 0.6 + "px";
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>

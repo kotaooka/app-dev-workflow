@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- README のアイコン案の見本（共同編集のかんばん）。大きい表示・ホーム画面の実寸（48 px）・モノクロ版を並べる -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=block" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; width: 1200px; height: 520px; font-family: "Zen Kaku Gothic New", sans-serif; }
+[data-t="light"] body { --bg: #e9ecef; --ink: #1d2126; --sub: #5d6670; --tile: #ffffff; --dummy: #c5cbd2; --mono: #3c434b; --mono-bg: #d5dadf; }
+[data-t="dark"] body { --bg: #15181c; --ink: #eef1f4; --sub: #9aa3ad; --tile: #1f2328; --dummy: #3a4048; --mono: #e7ebef; --mono-bg: #2c3238; }
+body { background: var(--bg); color: var(--ink); }
+.wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 40px; }
+.opt { display: grid; gap: 18px; justify-items: start; }
+.big svg { width: 140px; height: 140px; display: block; }
+h2 { margin: 0; font-size: 18px; font-weight: 700; }
+p { margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.6; }
+.label { margin-top: 18px; color: var(--sub); font-size: 12px; }
+.home { display: flex; gap: 12px; margin-top: 8px; }
+.home svg, .home i { width: 48px; height: 48px; display: block; }
+.home i { border-radius: 50%; background: var(--dummy); }
+.mono { display: flex; gap: 12px; margin-top: 8px; }
+.mono svg { width: 48px; height: 48px; }
+.shape { clip-path: circle(50%); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="a-glyph">
+      <rect x="30" y="36" width="40" height="40" rx="3" transform="rotate(-9 50 56)" fill="var(--a2, #fff)"/>
+      <path d="M40 32h38v30l-10 10H40z" transform="rotate(7 59 52)" fill="var(--a1, #ff8a65)"/>
+      <path d="M68 72l10-10h-10z" transform="rotate(7 59 52)" fill="var(--a3, #c9563a)"/>
+    </g>
+    <g id="b-glyph">
+      <rect x="30" y="32" width="12" height="44" rx="4" fill="var(--b1, #6aa8ff)"/>
+      <rect x="48" y="32" width="12" height="30" rx="4" fill="var(--b2, #f2b33d)"/>
+      <rect x="66" y="32" width="12" height="18" rx="4" fill="var(--b3, #4cd18b)"/>
+    </g>
+    <g id="c-glyph">
+      <rect x="28" y="34" width="52" height="40" rx="3" fill="var(--c1, #fff)"/>
+      <circle cx="54" cy="34" r="4.5" fill="var(--c3, #d1452f)"/>
+      <path d="M40 55l9 8 17-17" fill="none" stroke="var(--c2, #1d8f57)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+</svg>
+<div class="wrap" id="wrap"></div>
+<script>
+const t = new URLSearchParams(location.search).get("t") || "light";
+document.documentElement.dataset.t = t;
+const opts = [
+  ["a", "A 付箋の壁", "黄色の地に 2 枚の付箋。手で貼る気軽さ", "#f2c94c"],
+  ["b", "B 制御盤", "濃い地に、長さの違う 3 本の列。進み具合が一目で", "#2b3345"],
+  ["c", "C ホワイトボード", "青の地に、磁石で留めた紙とマーカーの ✓", "#1f5fd1"],
+];
+const icon = (id, bg, cls = "") => `<svg viewBox="0 0 108 108" class="${cls}"><g class="shape"><rect width="108" height="108" fill="${bg}"/><use href="#${id}-glyph"/></g></svg>`;
+const mono = (id) => `<svg viewBox="0 0 108 108" style="--a1:var(--mono);--a2:var(--mono-bg);--a3:var(--mono-bg);--b1:var(--mono);--b2:var(--mono);--b3:var(--mono);--c1:var(--mono);--c2:var(--mono-bg);--c3:var(--mono-bg)"><g class="shape"><rect width="108" height="108" fill="var(--mono-bg)"/><use href="#${id}-glyph"/></g></svg>`;
+document.getElementById("wrap").innerHTML = opts.map(([id, name, desc, bg]) => `
+  <section class="opt">
+    <div class="big">${icon(id, bg)}</div>
+    <div>
+      <h2>${name}</h2><p>${desc}</p>
+      <div class="label">ホーム画面（48 px）</div>
+      <div class="home"><i></i>${icon(id, bg)}<i></i><i></i></div>
+      <div class="label">モノクロ版</div>
+      <div class="mono">${mono(id)}</div>
+    </div>
+  </section>`).join("");
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

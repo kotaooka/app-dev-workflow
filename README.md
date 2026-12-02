@@ -37,35 +37,31 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
   <img src="docs/images/gates-light.svg" alt="品質の関門：仕様の承認、テスト先行、画面の検査、漏れの検査、脆弱性、レビュー、署名の照合" width="100%">
 </picture>
 
-## 実例：car-log（車の給油・燃費・整備の記録アプリ）
+## デザイン案の見本：共同編集のかんばん
 
-このスキルを使って作られた Android アプリ [kotaooka/car-log](https://github.com/kotaooka/car-log)。依頼から 3 日で、次のものがそろった（2026-12-01 時点）。
+デザインの段で Claude が出す案の見本。題材は「チームで同時に編集できる、かんばんの Web アプリ」。**説明のために描いた見本で、実際に作ったアプリではない。** 題材の世界（付箋・制御盤・会議室の板）から方向性の違う 3 案を考え、計画した書体を実際に読み込んで、実寸の画面で描く。どの案にも、ほかの人のカーソルと、ドラッグ中のカード、全員への反映の状態を入れている（ダーク／ライトは閲覧者の設定で切り替わる）。
 
-- 仕様書：完了の条件ごとに確かめ方（手計算の値の単体テスト、エミュレーターでの操作など）
-- デザイン案 3 つ（計器盤・整備手帳・給油機）をライト・ダークで比較し、組み合わせて決定。書体も 9 種を実物で比較
-- アイコン案 3 つを、ホーム画面での実寸（48 dp）とモノクロ版まで並べて比較
-- 単体テスト 49 件（燃費・整備の時期・書き出しと読み込みなど）、コードレビューの指摘への対応
-- 署名つき APK の自動リリース 4 回（v1.0.0〜v1.0.3）
+**A 付箋の壁**：手で貼ってはがす付箋。丸い字（Zen Maru Gothic）、少し傾いた紙、手書きの題（Klee One）
 
-デザイン案 3 つ（ホームと給油の入力。ダーク／ライトは閲覧者の設定で切り替わる）：
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-a-dark.png"><img src="docs/images/sample/kanban-a-light.png" alt="デザイン案 A 付箋の壁：色の違う付箋を 4 列に貼ったかんばん" width="100%"></picture>
 
-| A 計器盤 | B 整備手帳 | C 給油機 |
-|:---:|:---:|:---:|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/a-gauge-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/a-gauge-light.png" alt="デザイン案 A 計器盤：燃費の円弧メーターと整備の残量バー" width="260"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/b-logbook-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/b-logbook-light.png" alt="デザイン案 B 整備手帳：罫線の表で次回整備と記録を一覧" width="260"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kotaooka/car-log/main/design/c-pump-dark.png"><img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/c-pump-light.png" alt="デザイン案 C 給油機：表示窓の数字と大きな記録ボタン、1 問ずつの入力" width="260"></picture> |
-| 燃費のメーターと整備の残量バー | 罫線の表で一覧する手帳 | 給油機の表示窓と大きなボタン |
+**B 制御盤**：一覧を速く読む。詰めた行、状態の色の帯、上限つきの列（作業中 3/3）。IBM Plex Sans JP と IBM Plex Mono
 
-利用者は「A の配置に C の表示窓」を選び、次のデザインに決まった。
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-b-dark.png"><img src="docs/images/sample/kanban-b-light.png" alt="デザイン案 B 制御盤：詰めた行と状態の色の帯で一覧するかんばん" width="100%"></picture>
 
-決まったデザイン（ライト／ダーク）：
+**C ホワイトボード**：会議室の板。マーカーの見出し（Yomogi）、磁石で留めた紙、終わったものは線で消す。ダークでは黒板になる
 
-<p>
-<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/final-light.png" width="380" alt="car-log のホームと給油の入力（ライト）">
-<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/final-dark.png" width="380" alt="car-log のホームと給油の入力（ダーク）">
-</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/kanban-c-dark.png"><img src="docs/images/sample/kanban-c-light.png" alt="デザイン案 C ホワイトボード：マーカーの見出しと磁石で留めた紙のかんばん" width="100%"></picture>
 
-アイコン案の比較（大きい表示・ホーム画面の実寸・モノクロ版）：
+アイコン案も 3 つ出し、大きい表示・ホーム画面の実寸（48 px）・モノクロ版を、明るい壁紙と暗い壁紙で並べて比べる。見本を描いた段階で、B の地の色が暗い壁紙に沈んで見えなくなることが分かり、地を明るくした。
 
-<img src="https://raw.githubusercontent.com/kotaooka/car-log/main/design/icon/icons.png" width="640" alt="car-log のアイコン案 3 つの比較">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/icons-dark.png"><img src="docs/images/sample/icons-light.png" alt="アイコン案 3 つの比較：大きい表示、ホーム画面の 48 px、モノクロ版" width="100%"></picture>
+
+見本の元の HTML は `docs/sample/`、画像は `node scripts/render_sample.mjs`（Playwright が要る）で作る。
+
+## 実例：car-log
+
+このスキルを使って実際に作られた Android アプリ [kotaooka/car-log](https://github.com/kotaooka/car-log)（車の給油・燃費・整備の記録）。依頼から 3 日で、仕様書、デザイン案 3 つとアイコン案 3 つの比較、単体テスト 49 件、コードレビューへの対応、署名つき APK の自動リリース 4 回（v1.0.0〜v1.0.3）までそろった（2026-12-01 時点）。デザイン案と決まった画面は、car-log の [design/](https://github.com/kotaooka/car-log/tree/main/design) にある。
 
 ## 中身の作り
 
@@ -174,6 +170,8 @@ assets/workflows/        セキュリティの検査の workflow（gitleaks・OS
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
 m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に同梱）
 scripts/                 スキルの検査と .skill・M365 用 ZIP の作成（このリポジトリの CI 用）
+docs/                    README の図と、デザイン案の見本（docs/sample/）
+site/                    紹介ページ（GitHub Pages）
 ```
 
 ## リリース
