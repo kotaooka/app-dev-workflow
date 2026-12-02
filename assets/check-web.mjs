@@ -30,7 +30,7 @@ const BUDGET = {
 };
 
 function parseArgs(argv) {
-  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true, settle: 10000, channel: process.env.PW_CHANNEL || "" };
+  const opts = { target: null, out: "check-web-out", widths: [320, 375, 768, 1280], themes: ["light", "dark"], json: null, height: 800, scale: 1, fontBudget: true, scroll: true, settle: 10000, channel: process.env.PW_CHANNEL || "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--out") opts.out = argv[++i];
@@ -40,6 +40,7 @@ function parseArgs(argv) {
     else if (a === "--scale") opts.scale = Number(argv[++i]);
     else if (a === "--no-font-budget") opts.fontBudget = false;
     else if (a === "--settle") opts.settle = Number(argv[++i]);
+    else if (a === "--no-scroll") opts.scroll = false;
     else if (a === "--channel") opts.channel = argv[++i];
     else if (!opts.target) opts.target = a;
   }
@@ -48,7 +49,7 @@ function parseArgs(argv) {
     process.exit(2);
   }
   if (!opts.target) {
-    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget] [--settle 10000] [--channel msedge]");
+    console.error("usage: node check-web.mjs <index.html | http://localhost:...> [--out dir] [--widths 320,375,768,1280] [--themes light,dark] [--json result.json] [--scale 2] [--no-font-budget] [--settle 10000] [--no-scroll] [--channel msedge]");
     process.exit(2);
   }
   if (!/^https?:\/\//.test(opts.target)) {
@@ -238,6 +239,19 @@ async function focusCheck(page) {
   return missing;
 }
 
+async function scrollThrough() {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const step = Math.max(200, Math.floor(innerHeight * 0.8));
+  for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+    scrollTo({ top: y, behavior: "instant" });
+    await pause(120);
+  }
+  scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+  await pause(300);
+  scrollTo({ top: 0, behavior: "instant" });
+  await pause(300);
+}
+
 async function settleAnimations(limit) {
   const deadline = Date.now() + limit;
   const finite = () => document.getAnimations().filter((a) => {
@@ -282,6 +296,8 @@ async function run() {
       await page.goto(opts.target, { waitUntil: "load" });
       await page.waitForLoadState("networkidle").catch(() => {});
       await page.waitForTimeout(800);
+      const perfAtLoad = await page.evaluate(() => ({ ...window.__cw }));
+      if (opts.scroll) await page.evaluate(scrollThrough);
       const unsettled = opts.settle > 0 ? await page.evaluate(settleAnimations, opts.settle) : 0;
       if (unsettled) add("WARN", "動きが終わらない", ctx, `${opts.settle} ms 待っても終わらない有限のアニメーション ${unsettled} 個。その途中の状態で測った`);
 
@@ -326,7 +342,7 @@ async function run() {
           if (type === "image") imageMax = Math.max(imageMax, size);
           if (type === "font") fontFiles++;
         }
-        const perf = await page.evaluate(() => window.__cw);
+        const perf = perfAtLoad;
         add(grade(kib(sums.total), BUDGET.total), opts.fontBudget ? "転送量の合計" : "転送量の合計（フォントを除く）", "", `${kib(sums.total)} KiB`);
         add(grade(kib(sums.script), BUDGET.script), "JavaScript", "", `${kib(sums.script)} KiB`);
         add(grade(kib(sums.stylesheet), BUDGET.stylesheet), "CSS", "", `${kib(sums.stylesheet)} KiB`);

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>app-dev-workflow — 作りたい、と言うだけ。</title>
+<meta name="description" content="「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進める Agent Skill。">
+<meta name="theme-color" content="#0b1218">
+<meta property="og:title" content="app-dev-workflow">
+<meta property="og:description" content="作りたい、と言うだけ。聞き取りからリリースまでを、品質の確認つきで。">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plexmono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+try {
+  const t = localStorage.getItem("adw-theme");
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  else document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+} catch (e) {}
+try {
+  const saved = localStorage.getItem("adw-lang");
+  const first = String((navigator.languages || [])[0] || "ja").toLowerCase();
+  const lang = saved === "ja" || saved === "en" ? saved : first.startsWith("ja") ? "ja" : "en";
+  if (lang !== "ja") {
+    document.documentElement.dataset.pending = "";
+    setTimeout(() => delete document.documentElement.dataset.pending, 1500);
+  }
+} catch (e) {}
+</script>
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">本文へ</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="app-dev-workflow">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" class="b-bg"/><path d="M9 21h5l3-10h6" class="b-line"/><circle cx="9" cy="21" r="2.4" class="b-dot"/><path d="M20.5 8.5l3 2.5-3 2.5" class="b-line"/></svg>
+    <span>app-dev-workflow</span>
+  </a>
+  <nav class="nav" aria-label="ページ内">
+    <a href="#flow" data-i18n="nav.flow">流れ</a>
+    <a href="#gates" data-i18n="nav.gates">関門</a>
+    <a href="#outputs" data-i18n="nav.outputs">成果物</a>
+    <a href="#install" data-i18n="nav.install">入手</a>
+  </nav>
+  <div class="tools">
+    <button class="pill" id="lang" type="button" aria-label="English">EN</button>
+    <button class="pill icon" id="theme" type="button" data-i18n-label="theme" aria-label="テーマを切り替える">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+    </button>
+    <a class="pill icon" href="https://github.com/kotaooka/app-dev-workflow" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.7-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Claude の Agent Skill</span><span class="sep" aria-hidden="true">·</span><a class="ver" href="https://github.com/kotaooka/app-dev-workflow/releases/latest" data-version>v__VERSION__</a></p>
+      <h1><span data-i18n="hero.title1">作りたい、と</span><br><em data-i18n="hero.title2">言うだけ。</em></h1>
+      <p class="lead" data-i18n="hero.lead">聞き取りから仕様の承認、デザイン案、テスト、レビュー、自動リリースまで。Claude がアプリ作りを、品質の確認つきで最後まで進めます。あなたがするのは、答える・選ぶ・承認する・OK を出す、の 4 つだけ。</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" data-download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+          <span data-i18n="hero.download">.skill を入手</span>
+        </a>
+        <a class="btn ghost" href="#install" data-i18n="hero.how">入れ方を見る</a>
+        <a class="link" href="https://github.com/kotaooka/app-dev-workflow"><span data-i18n="hero.repo">GitHub で見る</span> <span aria-hidden="true">→</span></a>
+      </div>
+      <dl class="facts">
+        <div><dt data-i18n="facts.steps">工程</dt><dd>10</dd></div>
+        <div><dt data-i18n="facts.gates">品質の関門</dt><dd>7</dd></div>
+        <div><dt data-i18n="facts.targets">対象</dt><dd>Web · Android · CLI</dd></div>
+        <div><dt data-i18n="facts.license">ライセンス</dt><dd>MIT</dd></div>
+      </dl>
+    </div>
+
+    <div class="session glass" aria-hidden="true">
+      <div class="session-top"><i></i><i></i><i></i><span>claude — app-dev-workflow</span></div>
+      <ol class="log" id="log">
+        <li class="you"><b>you</b><span data-i18n="log.1">車の給油と整備を記録する Android アプリを作りたい</span></li>
+        <li><b>claude</b><span data-i18n="log.2">目的・使う場面・正しさの基準を聞きます（5 問）</span></li>
+        <li class="ok"><b>✓</b><span data-i18n="log.3">仕様書 SPEC.md — 承認待ち</span></li>
+        <li class="gate"><b>you</b><span data-i18n="log.4">承認</span></li>
+        <li class="ok"><b>✓</b><span data-i18n="log.5">デザイン案 3 つ・アイコン案 3 つ</span></li>
+        <li class="ok"><b>✓</b><span data-i18n="log.6">テスト 49 件 合格 · 漏れの検査 FAIL 0</span></li>
+        <li class="ok"><b>✓</b><span data-i18n="log.7">レビューの指摘 2 件を修正</span></li>
+        <li class="gate"><b>you</b><span data-i18n="log.8">OK</span></li>
+        <li class="rel"><b>↗</b><span data-i18n="log.9">v1.0.0 を自動リリース（署名を照合済み）</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ticker" aria-label="頼み方の例" data-i18n-label="ticker.label">
+    <div class="track">
+      <span data-i18n="ticker.1">「〜を作りたい」</span><span data-i18n="ticker.2">「この機能を足して」</span><span data-i18n="ticker.3">「このバグを直して」</span><span data-i18n="ticker.4">「リリースして」</span><span data-i18n="ticker.5">「実機に入れたい」</span><span data-i18n="ticker.6">「誤字を直して」</span>
+      <span aria-hidden="true" data-i18n="ticker.1">「〜を作りたい」</span><span aria-hidden="true" data-i18n="ticker.2">「この機能を足して」</span><span aria-hidden="true" data-i18n="ticker.3">「このバグを直して」</span><span aria-hidden="true" data-i18n="ticker.4">「リリースして」</span><span aria-hidden="true" data-i18n="ticker.5">「実機に入れたい」</span><span aria-hidden="true" data-i18n="ticker.6">「誤字を直して」</span>
+    </div>
+  </section>
+
+  <section class="block" id="why">
+    <p class="kicker">01 — <span data-i18n="why.kicker">ありがちな失敗を、手順で防ぐ</span></p>
+    <h2 data-i18n="why.title">AI に任せると起きること、<br>起きないようにしたこと。</h2>
+    <div class="pairs reveal">
+      <article class="pair glass"><p class="before" data-i18n="why.b1">聞き返さずに作り始め、作り終えてから「そういう意味ではなかった」</p><p class="after" data-i18n="why.a1">インタビューで目的と正しさの基準を聞き、仕様書の承認をもらうまで作らない</p></article>
+      <article class="pair glass"><p class="before" data-i18n="why.b2">灰色の背景に青 1 色。どこかで見た見た目</p><p class="after" data-i18n="why.a2">題材から考えた方向性の違うデザイン案 3 つを、実物の画面で見せて選んでもらう</p></article>
+      <article class="pair glass"><p class="before" data-i18n="why.b3">「できました」と言うが、動かしていない</p><p class="after" data-i18n="why.a3">失敗するテストを先に書き、期待値は規格の表や手計算から。動かした結果つきで報告</p></article>
+      <article class="pair glass"><p class="before" data-i18n="why.b4">テストが通らないと、期待値を緩める</p><p class="after" data-i18n="why.a4">不合格はそのまま報告。緩めて通すことを禁止</p></article>
+      <article class="pair glass"><p class="before" data-i18n="why.b5">API キーや個人の情報を公開リポジトリに入れてしまう</p><p class="after" data-i18n="why.a5">秘密情報・個人情報の漏れと依存の脆弱性を、手元と CI で自動検査</p></article>
+      <article class="pair glass"><p class="before" data-i18n="why.b6">手作業でビルドして配り、版がばらばら</p><p class="after" data-i18n="why.a6">版番号を上げてマージすると、署名つきの成果物を CI が自動でリリース</p></article>
+    </div>
+  </section>
+
+  <section class="block" id="flow">
+    <p class="kicker">02 — <span data-i18n="flow.kicker">流れ</span></p>
+    <h2 data-i18n="flow.title">10 の工程と、あなたが止める 2 つの関門。</h2>
+    <ol class="pipe reveal">
+      <li><span class="n">01</span><b data-i18n="flow.s1">インタビュー</b><small data-i18n="flow.d1">目的・場面・基準</small></li>
+      <li><span class="n">02</span><b data-i18n="flow.s2">技術の選定</b><small data-i18n="flow.d2">2〜3 案を比較</small></li>
+      <li><span class="n">03</span><b data-i18n="flow.s3">デザイン案 × 3</b><small data-i18n="flow.d3">配色・書体・アイコン</small></li>
+      <li><span class="n">04</span><b data-i18n="flow.s4">仕様書</b><small data-i18n="flow.d4">完了の条件と確かめ方</small></li>
+      <li class="you"><span class="n">YOU</span><b data-i18n="flow.g1">承認</b><small data-i18n="flow.gd">あなたの出番</small></li>
+      <li><span class="n">05</span><b data-i18n="flow.s5">実装計画</b><small data-i18n="flow.d5">作業ごとのテスト</small></li>
+      <li><span class="n">06</span><b data-i18n="flow.s6">テストを先に書く</b><small data-i18n="flow.d6">期待値は別の出典</small></li>
+      <li><span class="n">07</span><b data-i18n="flow.s7">自動検査</b><small data-i18n="flow.d7">画面・漏れ・脆弱性</small></li>
+      <li><span class="n">08</span><b data-i18n="flow.s8">コードレビュー</b><small data-i18n="flow.d8">経緯を知らない目</small></li>
+      <li class="you"><span class="n">YOU</span><b data-i18n="flow.g2">OK</b><small data-i18n="flow.gd">あなたの出番</small></li>
+      <li><span class="n">09</span><b data-i18n="flow.s9">自動リリース</b><small data-i18n="flow.d9">署名つき・鍵を照合</small></li>
+      <li><span class="n">10</span><b data-i18n="flow.s10">報告</b><small data-i18n="flow.d10">結果と残る問題</small></li>
+    </ol>
+    <p class="note" data-i18n="flow.note">誤字や設定値のような小さな変更は、インタビューや設計を省いた軽い手順に自動で切り替わります。</p>
+  </section>
+
+  <section class="block" id="gates">
+    <p class="kicker">03 — <span data-i18n="gates.kicker">品質の関門</span></p>
+    <h2 data-i18n="gates.title">先へ進む前に、ここで止める。</h2>
+    <div class="gates reveal">
+      <article class="gate glass"><span class="n">01</span><h3 data-i18n="gates.t1">仕様の承認</h3><p data-i18n="gates.p1">聞き違いのまま作り始めない</p></article>
+      <article class="gate glass"><span class="n">02</span><h3 data-i18n="gates.t2">テスト先行</h3><p data-i18n="gates.p2">コードと同じ計算の期待値を使わない</p></article>
+      <article class="gate glass"><span class="n">03</span><h3 data-i18n="gates.t3">画面の検査</h3><p data-i18n="gates.p3">4 つの幅 × ライト・ダークで、はみ出し・押しにくさ・コントラスト</p></article>
+      <article class="gate glass"><span class="n">04</span><h3 data-i18n="gates.t4">漏れの検査</h3><p data-i18n="gates.p4">API キー・個人の情報・端末の番号</p></article>
+      <article class="gate glass"><span class="n">05</span><h3 data-i18n="gates.t5">脆弱性</h3><p data-i18n="gates.p5">既知の穴がある依存を CI で止める</p></article>
+      <article class="gate glass"><span class="n">06</span><h3 data-i18n="gates.t6">レビュー</h3><p data-i18n="gates.p6">作業の経緯を知らない目で差分を見る</p></article>
+      <article class="gate glass"><span class="n">07</span><h3 data-i18n="gates.t7">署名の照合</h3><p data-i18n="gates.p7">別の鍵で署名された配布物を出さない</p></article>
+    </div>
+  </section>
+
+  <section class="block" id="outputs">
+    <p class="kicker">04 — <span data-i18n="out.kicker">手に入るもの</span></p>
+    <h2 data-i18n="out.title">言葉だけでなく、確かめた証拠が残る。</h2>
+    <p class="sub" data-i18n="out.lead">各工程で、Claude は次のものを作ってあなたに見せます。どれもリポジトリと PR に残ります。</p>
+    <div class="bento reveal">
+      <article class="art glass a-interview">
+        <header><span class="tag">interview</span><span data-i18n="out.i.h">聞き取り</span></header>
+        <ol class="qs">
+          <li data-i18n="out.i.q1">何に困っていて、今はどうしていますか？</li>
+          <li data-i18n="out.i.q2">誰が、いつ、どの端末で使いますか？</li>
+          <li data-i18n="out.i.q3">正しさは何で確かめますか？（規格の表・手計算）</li>
+        </ol>
+        <p class="foot-note" data-i18n="out.i.n">答えから技術の候補を 2〜3 案に絞り、得失を比べて選んでもらう</p>
+      </article>
+      <article class="art glass a-spec">
+        <header><span class="tag">SPEC.md</span><span data-i18n="out.s.h">完了の条件と確かめ方</span></header>
+        <table>
+          <thead><tr><th data-i18n="out.s.c">条件</th><th data-i18n="out.s.m">確かめ方</th><th data-i18n="out.s.r">結果</th></tr></thead>
+          <tbody>
+            <tr><td data-i18n="out.s.c1">燃費を km/L で出す</td><td data-i18n="out.s.m1">手計算の値で単体テスト</td><td class="ok">✓</td></tr>
+            <tr><td data-i18n="out.s.c2">書き出し → 読み込みで戻る</td><td data-i18n="out.s.m2">エミュレーターで操作</td><td class="ok">✓</td></tr>
+            <tr><td data-i18n="out.s.c3">Fire TV のリモコンで全操作</td><td data-i18n="out.s.m3">実機で十字キー</td><td class="wait" data-i18n="out.s.r3">要確認</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="art glass a-check">
+        <header><span class="tag">check-web</span><span data-i18n="out.c.h">画面の自動検査</span></header>
+        <div class="grid8" aria-hidden="true">
+          <span></span><b>light</b><b>dark</b>
+          <b>320</b><i></i><i></i>
+          <b>375</b><i></i><i></i>
+          <b>768</b><i></i><i></i>
+          <b>1280</b><i></i><i></i>
+        </div>
+        <p class="score"><span class="ok">FAIL 0</span> · WARN 0 · PASS 55</p>
+        <p class="foot-note" data-i18n="out.c.n">はみ出し・押せる大きさ・コントラスト・ラベル・速さの基準</p>
+      </article>
+      <article class="art glass a-review">
+        <header><span class="tag">review</span><span data-i18n="out.r.h">経緯を知らない目のレビュー</span></header>
+        <ul class="finds">
+          <li><span class="sev" data-i18n="out.r.s1">中</span><span data-i18n="out.r.f1">R8 の対応表が Release に無い</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
+          <li><span class="sev" data-i18n="out.r.s2">低</span><span data-i18n="out.r.f2">数でない --settle で待ち続ける</span><em class="ok" data-i18n="out.r.d1">直した</em></li>
+          <li><span class="sev" data-i18n="out.r.s3">低</span><span data-i18n="out.r.f3">無料枠は分数で書くべき</span><em class="no" data-i18n="out.r.d3">理由を添えて不採用</em></li>
+        </ul>
+      </article>
+      <article class="art glass a-release">
+        <header><span class="tag">release</span><span data-i18n="out.l.h">自動リリース</span></header>
+        <p class="relname">v1.0.0 <span class="latest">Latest</span></p>
+        <ul class="assets">
+          <li><span>app-v1.0.0.apk</span><small>3.4 MB</small></li>
+          <li><span>app-v1.0.0-mapping.txt</span><small>R8</small></li>
+        </ul>
+        <p class="sig"><span class="ok">✓</span> <span data-i18n="out.l.sig">署名証明書の SHA-256 が登録値と一致</span><code>83:D3:E9:…:7A:47</code></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="install">
+    <p class="kicker">05 — <span data-i18n="in.kicker">入手</span></p>
+    <h2 data-i18n="in.title">3 つの入れ方。</h2>
+    <div class="ways reveal">
+      <article class="way glass">
+        <h3>claude.ai</h3>
+        <p data-i18n="in.web">Release の <code>.skill</code> を開き、Save skill で保存します。Claude Code のクラウドのセッションでも使えます。</p>
+        <a class="btn primary small" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" data-download><span data-i18n="hero.download">.skill を入手</span></a>
+      </article>
+      <article class="way glass">
+        <h3>Claude Code（Windows）</h3>
+        <p data-i18n="in.cli">PowerShell で、手元の <code>~/.claude/skills</code> に展開します。</p>
+        <div class="cmd"><pre id="cmd"><code>$zip = Join-Path $env:TEMP "adw.zip"; Invoke-WebRequest -Uri "https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" -OutFile $zip; Expand-Archive -Path $zip -DestinationPath "$HOME\.claude\skills" -Force; Remove-Item $zip</code></pre><button class="copy" type="button" data-copy="cmd" data-i18n="in.copy">コピー</button></div>
+      </article>
+      <article class="way glass">
+        <h3>Microsoft 365 Copilot Chat</h3>
+        <p data-i18n="in.m365">職場向けの版。Excel・VBA・Power Query・Python・Web ツールを、PowerShell を介して読み書きしながら作ります。</p>
+        <a class="btn ghost small" href="https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-m365-v__VERSION__.zip" data-download><span data-i18n="in.m365dl">M365 版の zip</span></a>
+      </article>
+    </div>
+    <p class="note"><span data-i18n="in.usage">使い方：「〜を作りたい」と頼むだけ。名前で呼ぶなら</span> <code>/app-dev-workflow</code></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>app-dev-workflow <a href="https://github.com/kotaooka/app-dev-workflow/releases/latest" data-version>v__VERSION__</a></span>
+  <span><a href="https://github.com/kotaooka/app-dev-workflow">GitHub</a> · MIT</span>
+  <span class="small" data-i18n="foot.fonts">書体：Bricolage Grotesque・IBM Plex Mono（SIL Open Font License 1.1、ページに同梱）。このページは外部に何も送りません。</span>
+</footer>
+</body>
+</html>
