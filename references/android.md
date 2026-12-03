@@ -266,7 +266,7 @@ Android の利用者が迷わないよう、構造と操作は Material 3 に沿
 - 一時的な知らせはスナックバー（必要なら操作つき）。ダイアログは、止めて判断してもらう必要があるときだけ
 - 文字は `MaterialTheme.typography` の役割（Display・Headline・Title・Body・Label）で指定し、画面ごとに大きさを決めない。単位は sp
 - 色は役割（`primary`・`onPrimary`・`surface`・`outline`・`error` など）で指定し、色の値を直接書かない。端末の壁紙から色を作る Dynamic Color（Android 12 以降）は、デザイン計画の配色を優先するなら使わない。使う場合も、使えない端末のための固定の配色を用意する
-- 面の高さは Material の面の色の段階で表し、任意の影を足さない
+- 面の高さは Material の面の色の段階で表し、任意の影を足さない。重なりや奥行きの見せ方は `references/design.md` の 11 章の表現の強さに従い、その範囲で Material の高さ（elevation）を使う
 - 画面の切り替えは Material の動き（コンテナの変形、共通の軸、フェードスルー）を使う。時間と曲線は `references/design.md` の「動きの決まり」
 - Fire TV は Material 3 のスマホの作りではなく、3 章（十字キーとフォーカス）を優先する
 
