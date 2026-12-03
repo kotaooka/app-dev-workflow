@@ -762,6 +762,140 @@ h1 .line {
   font-size: 14px;
 }
 
+/* デザイン案（README の見本の画像。A・B・C を切り替える） */
+
+.designs {
+  padding: clamp(96px, 14vh, 144px) 0 clamp(48px, 8vh, 80px);
+  border-top: 1px solid var(--rule);
+}
+
+.designs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+}
+
+.designs-note {
+  max-width: 25em;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(40px, 6vw, 64px);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 5px 16px 5px 5px;
+  color: var(--ink-2);
+  font: 500 15px/1 var(--sans-ja);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 200ms, border-color 200ms, background-color 200ms;
+}
+
+.tab b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+  font: 600 13px/1 var(--mono);
+  background: var(--sunk);
+  border-radius: 4px;
+  transition: color 200ms, background-color 200ms;
+}
+
+.tab:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
+}
+
+/* 選ぶのは利用者の番なので、選んだ案にだけライムを使う */
+.tab[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
+.tab[aria-selected="true"] b {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.shot {
+  margin: 16px 0 0;
+}
+
+.frame {
+  display: block;
+  overflow: hidden;
+  background: var(--sunk);
+  border: 1px solid var(--glass-edge);
+  border-radius: 8px;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 180ms ease-out, transform 600ms var(--ease);
+}
+
+.frame:hover img {
+  transform: scale(1.01);
+}
+
+.shot.swap img {
+  opacity: 0;
+}
+
+.shot figcaption {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+
+.logos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  align-items: end;
+  gap: 24px clamp(24px, 4vw, 56px);
+  margin: clamp(56px, 8vw, 96px) 0 0;
+}
+
+.logos h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.logos p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+
+[lang="ja"] .designs-note,
+[lang="ja"] .shot figcaption,
+[lang="ja"] .logos p {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
 /* 入手 */
 
 .install {
@@ -1158,7 +1292,8 @@ main {
 }
 
 @media (max-width: 720px) {
-  .plates {
+  .plates,
+  .logos {
     grid-template-columns: 1fr;
   }
 
@@ -1190,6 +1325,26 @@ main {
 
   .doc {
     padding: 18px;
+  }
+
+  /* 3 つの案を 1 列に並べる（字の長い案が次の行に落ちないように、記号を上に積む） */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .tab {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px 10px 6px;
+    font-size: 12.5px;
+  }
+
+  .tab b {
+    width: 28px;
+    height: 28px;
   }
 }
 

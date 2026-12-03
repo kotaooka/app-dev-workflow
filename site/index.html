@@ -40,6 +40,7 @@ try {
   <nav class="nav" aria-label="ページ内" data-i18n-label="nav.label">
     <a href="#flow" data-i18n="nav.flow">流れ</a>
     <a href="#outputs" data-i18n="nav.outputs">成果物</a>
+    <a href="#designs" data-i18n="nav.designs">デザイン案</a>
     <a href="#install" data-i18n="nav.install">入手</a>
   </nav>
   <div class="tools">
@@ -171,6 +172,29 @@ try {
         <p data-i18n="out.l.p">マージすると、テストと署名を経て自動で公開されます。</p>
       </article>
     </div>
+  </section>
+
+  <section class="designs" id="designs">
+    <div class="designs-head">
+      <h2 class="sec-title" data-i18n="ds.title">案は、絵で選ぶ。</h2>
+      <p class="designs-note" data-i18n="ds.note">見本の題材「Cadence」で出した 3 案です。実際には作っていません。</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="デザイン案" data-i18n-label="ds.label">
+      <button class="tab" type="button" role="tab" id="tab-a" data-d="a" aria-controls="shot" aria-selected="true" tabindex="0"><b>A</b><span data-i18n="ds.a">付箋の壁</span></button>
+      <button class="tab" type="button" role="tab" id="tab-b" data-d="b" aria-controls="shot" aria-selected="false" tabindex="-1"><b>B</b><span data-i18n="ds.b">制御盤</span></button>
+      <button class="tab" type="button" role="tab" id="tab-c" data-d="c" aria-controls="shot" aria-selected="false" tabindex="-1"><b>C</b><span data-i18n="ds.c">ホワイトボード</span></button>
+    </div>
+    <figure class="shot" id="shot" role="tabpanel" aria-labelledby="tab-a">
+      <a class="frame" id="shot-link" href="assets/samples/kanban-a-dark.webp" target="_blank" rel="noopener" aria-label="大きな画像を開く" data-i18n-label="ds.open"><img id="shot-img" src="assets/samples/kanban-a-dark.webp" width="1600" height="940" loading="lazy" decoding="async" alt="A 案「付箋の壁」のかんばんの画面。PC とスマホ" data-i18n-alt="ds.alt.a"></a>
+      <figcaption id="shot-cap" data-i18n="ds.cap.a">付箋の色と手書きの字。貼って進める、温かい壁。</figcaption>
+    </figure>
+    <figure class="logos">
+      <figcaption>
+        <h3 data-i18n="ds.logo.h">ロゴとアイコンも、3 案。</h3>
+        <p data-i18n="ds.logo.p">名前の書き方、アプリのアイコン、小さく出したときの見え方まで並べます。</p>
+      </figcaption>
+      <a class="frame" href="assets/samples/logos.webp" target="_blank" rel="noopener" aria-label="大きな画像を開く" data-i18n-label="ds.open"><img src="assets/samples/logos.webp" width="1600" height="900" loading="lazy" decoding="async" alt="3 案のロゴ。明るい地と暗い地、アプリのアイコン、48・32・16 ピクセルの大きさ" data-i18n-alt="ds.logo.alt"></a>
+    </figure>
   </section>
 
   <section class="install" id="install">

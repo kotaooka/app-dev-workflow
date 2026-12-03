@@ -23,10 +23,69 @@ function applyLang(lang) {
   document.querySelectorAll("[data-i18n-label]").forEach((el) => {
     el.setAttribute("aria-label", s[el.dataset.i18nLabel]);
   });
+  document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+    el.alt = s[el.dataset.i18nAlt];
+  });
   const btn = document.getElementById("lang");
   btn.textContent = lang === "ja" ? "EN" : "JA";
   btn.setAttribute("aria-label", lang === "ja" ? "English" : "日本語");
 }
+
+// デザイン案：A・B・C の切り替え。画像はページのテーマに合わせる
+const tabs = [...document.querySelectorAll(".tab")];
+const shot = document.getElementById("shot");
+const shotImg = document.getElementById("shot-img");
+const shotLink = document.getElementById("shot-link");
+const shotCap = document.getElementById("shot-cap");
+let design = "a";
+let swapping = 0;
+
+function showDesign(d, focus) {
+  design = d;
+  tabs.forEach((t) => {
+    const on = t.dataset.d === d;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    if (on && focus) t.focus();
+  });
+  shot.setAttribute("aria-labelledby", `tab-${d}`);
+  shotImg.dataset.i18nAlt = `ds.alt.${d}`;
+  shotCap.dataset.i18n = `ds.cap.${d}`;
+  shotImg.alt = STRINGS[lang][`ds.alt.${d}`];
+  shotCap.innerHTML = STRINGS[lang][`ds.cap.${d}`];
+  updateShot();
+}
+
+function updateShot() {
+  const src = `assets/samples/kanban-${design}-${root.dataset.theme === "light" ? "light" : "dark"}.webp`;
+  shotLink.href = src;
+  if (shotImg.getAttribute("src") === src) return;
+  const n = ++swapping;
+  if (!motion) {
+    shotImg.src = src;
+    return;
+  }
+  // 薄くしてから差し替える。次の画像は読み終えてから出す
+  shot.classList.add("swap");
+  const next = new Image();
+  next.src = src;
+  Promise.all([next.decode().catch(() => {}), new Promise((r) => setTimeout(r, 180))]).then(() => {
+    if (n !== swapping) return;
+    shotImg.src = src;
+    shot.classList.remove("swap");
+  });
+}
+
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => showDesign(t.dataset.d));
+  t.addEventListener("keydown", (e) => {
+    const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    showDesign(tabs[(i + k + tabs.length) % tabs.length].dataset.d, true);
+  });
+});
+if (root.dataset.theme === "light") updateShot();
 
 let lang = pickLang(store("adw-lang"), navigator.languages);
 applyLang(lang);
@@ -42,6 +101,7 @@ document.getElementById("theme").addEventListener("click", () => {
   const next = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = next;
   store("adw-theme", next);
+  updateShot();
 });
 
 document.querySelectorAll("[data-copy]").forEach((btn) => {
@@ -91,7 +151,7 @@ if ("IntersectionObserver" in window) {
 // スクロールで現れる：見出し・要約・工程・成果物・入れ方
 document.querySelectorAll(".matrix i").forEach((c, k) => c.style.setProperty("--k", k));
 if (motion) {
-  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .way, .usage");
+  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .designs-note, .tabs, .shot, .logos, .way, .usage");
   document.querySelectorAll(".plates, .ways").forEach((g) =>
     [...g.children].forEach((c, i) => c.style.setProperty("--d", `${(i % (g.classList.contains("ways") ? 3 : 2)) * 90}ms`))
   );
