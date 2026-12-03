@@ -81,6 +81,12 @@ def check_m365(version):
     for ref in set(re.findall(r"`references/([a-z0-9\-]+)\.md`", body)):
         if ref not in shared and not (ROOT / "m365" / "references" / f"{ref}.md").exists():
             fail(f"m365 references/{ref}.md is missing")
+    for ref in sorted(shared):
+        shared_text = (ROOT / "references" / f"{ref}.md").read_text(encoding="utf-8")
+        for linked in set(re.findall(r"`references/([a-z0-9\-]+)\.md`", shared_text)):
+            bundled = linked in shared or (ROOT / "m365" / "references" / f"{linked}.md").exists()
+            if not bundled and f"{linked}.md" not in body:
+                fail(f"references/{ref}.md links {linked}.md, which is not in the M365 package; list it in m365/SKILL.md")
     print(f"OK: {name} {version} (body {len(body)} characters)")
 
 

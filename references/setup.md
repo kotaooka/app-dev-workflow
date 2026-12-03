@@ -14,7 +14,7 @@ SKILL.md の 2 章・5 章の詳細。
 | ファイル | 中身 | ひな形 |
 |---|---|---|
 | `CLAUDE.md` | 作業ルール・コミットの規則・この PC と実機の環境・リリースの情報 | `assets/CLAUDE.md.template` |
-| `.claude/settings.json` | コミットとPRに Claude の帰属表示を付けない設定 | `assets/claude-settings.json` |
+| `.claude/settings.json` | コミットとPRに Claude の帰属表示を付けない設定（profile の帰属表示が「付けない」ときだけ入れる） | `assets/claude-settings.json` |
 | `scripts/check-leaks.py` | 秘密情報・個人情報の漏れの検査 | `assets/check-leaks.py` |
 | `.github/workflows/security.yml` | 漏れ（check-leaks・gitleaks）と依存の脆弱性（OSV-Scanner）の検査 | `assets/workflows/security.yml` |
 | `.github/dependabot.yml` | 依存と Actions の更新の PR | `references/security.md` の例 |
