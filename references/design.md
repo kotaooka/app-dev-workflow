@@ -70,6 +70,8 @@ Web・Android（スマホ・Fire TV）のどちらにも使う。プロジェク
   - 小さなデータの表示だけ等幅書体
   - 見出しの 1 語だけを色・太字・斜体で強調する
   - 順番の無い内容に付けた `01 / 02 / 03`
+- 書体
+  - Inter・Roboto・Geist・Plus Jakarta Sans・Space Grotesk・Fraunces など、多くのサイトで使われている欧文書体を、題材と関係なく選ぶ
 - 動き
   - 全セクションの下からのフェードイン、全カードのホバー効果
 
@@ -99,8 +101,8 @@ Web・Android（スマホ・Fire TV）のどちらにも使う。プロジェク
 | 和文・見出し | Dela Gothic One / RocknRoll One / DotGothic16 | 見出しだけの強い個性（ゲーム・遊び・電光表示） |
 | 欧文・数字 | IBM Plex Mono / JetBrains Mono | 計測値・コード・表の数値 |
 | 欧文・数字 | Barlow Condensed / Rajdhani | 計器・メーター・車・テレビの大きな数字 |
-| 欧文・見出し | Space Grotesk / Sora / Outfit | 現代的な道具の見出し |
-| 欧文・見出し | Fraunces | 読み物・記録の見出し |
+| 欧文・見出し | Sora / Outfit / Schibsted Grotesk | 現代的な道具の見出し |
+| 欧文・見出し | Newsreader / Literata | 読み物・記録の見出し |
 
 ### Web での読み込み
 

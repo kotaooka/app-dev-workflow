@@ -74,7 +74,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 ## 中身の作り
 
-`SKILL.md`（約 190 行）には流れと判断だけを書き、詳しい手順は必要になった段で 13 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作り、色と組みは紹介ページ（`site/`）にそろえる（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
+`SKILL.md`（約 190 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作り、色と組みは紹介ページ（`site/`）にそろえる（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
 
 
 取り入れた考え方：
@@ -113,6 +113,20 @@ macOS・Linux：
 ```bash
 unzip -o ~/Downloads/app-dev-workflow-v1.0.0.skill -d ~/.claude/skills
 ```
+
+### このスキルを直す人（手元の PC）
+
+展開して入れると、リポジトリを直しても手元のスキルは古いままになり、どちらが新しいか分からなくなる。直す人は、スキルのフォルダをリポジトリへのリンクにする。`profile.md` はリポジトリの直下に置く（`.gitignore` 済み）。
+
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\app-dev-workflow" -Target "<リポジトリの場所>"
+```
+
+```bash
+ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
+```
+
+リンクにすると、リポジトリで切り替えているブランチの内容がそのまま使われる。作業用ブランチの変更を試せる代わりに、試しの途中の内容も使われる。claude.ai の分はリンクできないので、Release のたびに入れ替える。
 
 ## Microsoft 365 Copilot Chat 版
 
@@ -168,6 +182,7 @@ references/security.md   秘密情報・個人情報の漏れ、依存の脆弱�
 profile.example.md       利用者の設定の記入例
 references/web.md        Web ツール（レスポンシブ、ダーク／ライト、UI/UX、確かめ方）
 references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb、R8 での縮小と軽さの測り方）
+references/desktop-cli.md デスクトップアプリ・コマンドライン（入出力の決まり、ウィンドウ、データの置き場、配布）
 references/release.md    署名鍵の登録、CI とリリースの workflow（公開はマージ・非公開はタグ）、CI を軽くする工夫、版番号
 references/plan.md       実装計画の書き方とひな形
 references/design.md     画面のデザイン（題材から決める、ありがちな見た目、書体、文言）
