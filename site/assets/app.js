@@ -36,7 +36,6 @@ const tabs = [...document.querySelectorAll(".tab")];
 const shot = document.getElementById("shot");
 const shotImg = document.getElementById("shot-img");
 const shotLink = document.getElementById("shot-link");
-const shotCap = document.getElementById("shot-cap");
 let design = "a";
 let swapping = 0;
 
@@ -47,31 +46,38 @@ function showDesign(d, focus) {
     t.setAttribute("aria-selected", on);
     t.tabIndex = on ? 0 : -1;
     if (on && focus) t.focus();
+    document.getElementById(`spec-${t.dataset.d}`).hidden = !on;
   });
   shot.setAttribute("aria-labelledby", `tab-${d}`);
   shotImg.dataset.i18nAlt = `ds.alt.${d}`;
-  shotCap.dataset.i18n = `ds.cap.${d}`;
   shotImg.alt = STRINGS[lang][`ds.alt.${d}`];
-  shotCap.innerHTML = STRINGS[lang][`ds.cap.${d}`];
   updateShot();
 }
 
 function updateShot() {
-  const src = `assets/samples/kanban-${design}-${root.dataset.theme === "light" ? "light" : "dark"}.webp`;
+  const base = `assets/samples/kanban-${design}-${root.dataset.theme === "light" ? "light" : "dark"}`;
+  const src = `${base}.webp`;
+  const srcset = `${base}-960.webp 960w, ${src} 1600w`;
   shotLink.href = src;
   if (shotImg.getAttribute("src") === src) return;
+  const apply = () => {
+    shotImg.srcset = srcset;
+    shotImg.src = src;
+  };
   const n = ++swapping;
   if (!motion) {
-    shotImg.src = src;
+    apply();
     return;
   }
   // 薄くしてから差し替える。次の画像は読み終えてから出す
   shot.classList.add("swap");
   const next = new Image();
+  next.sizes = shotImg.sizes;
+  next.srcset = srcset;
   next.src = src;
   Promise.all([next.decode().catch(() => {}), new Promise((r) => setTimeout(r, 180))]).then(() => {
     if (n !== swapping) return;
-    shotImg.src = src;
+    apply();
     shot.classList.remove("swap");
   });
 }
@@ -79,7 +85,7 @@ function updateShot() {
 tabs.forEach((t, i) => {
   t.addEventListener("click", () => showDesign(t.dataset.d));
   t.addEventListener("keydown", (e) => {
-    const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
+    const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
     if (k === undefined) return;
     e.preventDefault();
     showDesign(tabs[(i + k + tabs.length) % tabs.length].dataset.d, true);
@@ -151,7 +157,7 @@ if ("IntersectionObserver" in window) {
 // スクロールで現れる：見出し・要約・工程・成果物・入れ方
 document.querySelectorAll(".matrix i").forEach((c, k) => c.style.setProperty("--k", k));
 if (motion) {
-  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .designs-note, .tabs, .shot, .logos, .way, .usage");
+  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .designs-note, .shot, .picks, .way, .usage");
   document.querySelectorAll(".plates, .ways").forEach((g) =>
     [...g.children].forEach((c, i) => c.style.setProperty("--d", `${(i % (g.classList.contains("ways") ? 3 : 2)) * 90}ms`))
   );
