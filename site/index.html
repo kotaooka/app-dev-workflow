@@ -40,6 +40,7 @@ try {
   <nav class="nav" aria-label="ページ内" data-i18n-label="nav.label">
     <a href="#flow" data-i18n="nav.flow">流れ</a>
     <a href="#outputs" data-i18n="nav.outputs">成果物</a>
+    <a href="#designs" data-i18n="nav.designs">デザイン案</a>
     <a href="#install" data-i18n="nav.install">入手</a>
   </nav>
   <div class="tools">
@@ -170,6 +171,67 @@ try {
         <h3 data-i18n="out.l.h">リリース</h3>
         <p data-i18n="out.l.p">マージすると、テストと署名を経て自動で公開されます。</p>
       </article>
+    </div>
+  </section>
+
+  <section class="designs" id="designs">
+    <div class="designs-head">
+      <h2 class="sec-title" data-i18n="ds.title">案は、絵で選ぶ。</h2>
+      <p class="designs-note" data-i18n="ds.note">見本の題材「Cadence」で出した 3 案です。実際には作っていません。</p>
+    </div>
+    <div class="board">
+      <figure class="shot" id="shot" role="tabpanel" aria-labelledby="tab-a">
+        <a class="frame" id="shot-link" href="assets/samples/kanban-a-dark.webp" target="_blank" rel="noopener" aria-label="大きな画像を開く" data-i18n-label="ds.open"><img id="shot-img" src="assets/samples/kanban-a-dark.webp" srcset="assets/samples/kanban-a-dark-960.webp 960w, assets/samples/kanban-a-dark.webp 1600w" sizes="(max-width: 960px) 92vw, 840px" width="1600" height="940" loading="lazy" decoding="async" alt="A 案「付箋の壁」のかんばんの画面。PC とスマホ" data-i18n-alt="ds.alt.a"></a>
+      </figure>
+      <div class="picks">
+      <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="デザイン案" data-i18n-label="ds.label">
+        <button class="tab" type="button" role="tab" id="tab-a" data-d="a" aria-controls="shot spec-a" aria-selected="true" tabindex="0"><b>A</b><span data-i18n="ds.a">付箋の壁</span><span class="dots" aria-hidden="true"><i style="--l:#fff3a8;--k:#6b6230"></i><i style="--l:#ffd6c9;--k:#6e4a3f"></i><i style="--l:#cfe9d8;--k:#3f5f4b"></i></span></button>
+        <button class="tab" type="button" role="tab" id="tab-b" data-d="b" aria-controls="shot spec-b" aria-selected="false" tabindex="-1"><b>B</b><span data-i18n="ds.b">制御盤</span><span class="dots" aria-hidden="true"><i style="--l:#2d6fd6;--k:#6aa8ff"></i><i style="--l:#1c8a52;--k:#4cd18b"></i><i style="--l:#b07300;--k:#f2b33d"></i></span></button>
+        <button class="tab" type="button" role="tab" id="tab-c" data-d="c" aria-controls="shot spec-c" aria-selected="false" tabindex="-1"><b>C</b><span data-i18n="ds.c">ホワイトボード</span><span class="dots" aria-hidden="true"><i style="--l:#1f5fd1;--k:#9cc6ff"></i><i style="--l:#d1452f;--k:#ffb2a1"></i><i style="--l:#1d8f57;--k:#a6e6bf"></i></span></button>
+      </div>
+      <div class="spec" id="spec-a">
+        <p class="spec-cap" data-i18n="ds.cap.a">付箋の色と手書きの字。貼って進める、温かい壁。</p>
+        <dl>
+          <dt data-i18n="ds.k.color">色</dt>
+          <dd class="swatches"><i style="--l:#f7f1e6;--k:#24201b"></i><i style="--l:#2b2620;--k:#f2ebdf"></i><i style="--l:#fff3a8;--k:#6b6230"></i><i style="--l:#ffd6c9;--k:#6e4a3f"></i><i style="--l:#cfe9d8;--k:#3f5f4b"></i></dd>
+          <dt data-i18n="ds.k.type">書体</dt>
+          <dd class="type">Klee One / Zen Maru Gothic</dd>
+          <dt data-i18n="ds.k.logo">ロゴとアイコン</dt>
+          <dd class="brand-row">
+            <span class="logo-card" style="--l:#f7f1e6;--k:#24201b"><img class="on-light" src="assets/samples/logo-a-light.webp" loading="lazy" decoding="async" alt="A 案のロゴ。高さの違う 3 枚の付箋と、手書きの Cadence" data-i18n-alt="ds.logo.a"><img class="on-dark" src="assets/samples/logo-a-dark.webp" loading="lazy" decoding="async" alt="A 案のロゴ。高さの違う 3 枚の付箋と、手書きの Cadence" data-i18n-alt="ds.logo.a"></span>
+            <img class="app-icon" src="assets/samples/icon-a.webp" width="192" height="192" loading="lazy" decoding="async" alt="">
+          </dd>
+        </dl>
+      </div>
+      <div class="spec" id="spec-b" hidden>
+        <p class="spec-cap" data-i18n="ds.cap.b">等幅の字と細い線。詰めて速く動かす制御盤。</p>
+        <dl>
+          <dt data-i18n="ds.k.color">色</dt>
+          <dd class="swatches"><i style="--l:#ffffff;--k:#0f1116"></i><i style="--l:#141821;--k:#e6e9ef"></i><i style="--l:#2d6fd6;--k:#6aa8ff"></i><i style="--l:#1c8a52;--k:#4cd18b"></i><i style="--l:#b07300;--k:#f2b33d"></i></dd>
+          <dt data-i18n="ds.k.type">書体</dt>
+          <dd class="type">IBM Plex Sans JP / IBM Plex Mono</dd>
+          <dt data-i18n="ds.k.logo">ロゴとアイコン</dt>
+          <dd class="brand-row">
+            <span class="logo-card" style="--l:#ffffff;--k:#0f1116"><img class="on-light" src="assets/samples/logo-b-light.webp" loading="lazy" decoding="async" alt="B 案のロゴ。4 本のバーと、等幅の cadence" data-i18n-alt="ds.logo.b"><img class="on-dark" src="assets/samples/logo-b-dark.webp" loading="lazy" decoding="async" alt="B 案のロゴ。4 本のバーと、等幅の cadence" data-i18n-alt="ds.logo.b"></span>
+            <img class="app-icon" src="assets/samples/icon-b.webp" width="192" height="192" loading="lazy" decoding="async" alt="">
+          </dd>
+        </dl>
+      </div>
+      <div class="spec" id="spec-c" hidden>
+        <p class="spec-cap" data-i18n="ds.cap.c">白い盤面とマーカーの線。書いて、終わったら消す。</p>
+        <dl>
+          <dt data-i18n="ds.k.color">色</dt>
+          <dd class="swatches"><i style="--l:#fbfbf8;--k:#1f2b26"></i><i style="--l:#1d2126;--k:#eef2ee"></i><i style="--l:#1f5fd1;--k:#9cc6ff"></i><i style="--l:#d1452f;--k:#ffb2a1"></i><i style="--l:#1d8f57;--k:#a6e6bf"></i></dd>
+          <dt data-i18n="ds.k.type">書体</dt>
+          <dd class="type">Yomogi / Zen Kaku Gothic New</dd>
+          <dt data-i18n="ds.k.logo">ロゴとアイコン</dt>
+          <dd class="brand-row">
+            <span class="logo-card" style="--l:#fbfbf8;--k:#1f2b26"><img class="on-light" src="assets/samples/logo-c-light.webp" loading="lazy" decoding="async" alt="C 案のロゴ。マーカーの C から抜ける ✓ と、下線つきの Cadence" data-i18n-alt="ds.logo.c"><img class="on-dark" src="assets/samples/logo-c-dark.webp" loading="lazy" decoding="async" alt="C 案のロゴ。マーカーの C から抜ける ✓ と、下線つきの Cadence" data-i18n-alt="ds.logo.c"></span>
+            <img class="app-icon" src="assets/samples/icon-c.webp" width="192" height="192" loading="lazy" decoding="async" alt="">
+          </dd>
+        </dl>
+      </div>
+      </div>
     </div>
   </section>
 

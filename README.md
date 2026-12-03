@@ -70,7 +70,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sample/icons-dark.png"><img src="docs/images/sample/icons-light.png" alt="アイコン案 3 つの比較：大きい表示、ホーム画面の 48 px、モノクロ版" width="100%"></picture>
 
-見本の元の HTML は `docs/sample/`、画像は `node scripts/render_sample.mjs`（Playwright が要る）で作る。
+見本の元の HTML は `docs/sample/`、画像は `node scripts/render_sample.mjs`（Playwright が要る）で作る。紹介ページに載せる WebP は、そのあと `python scripts/site_samples.py`（Pillow が要る）で作る。
 
 ## 中身の作り
 
