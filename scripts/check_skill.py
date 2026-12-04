@@ -81,8 +81,15 @@ def check_m365(version):
     for ref in set(re.findall(r"`references/([a-z0-9\-]+)\.md`", body)):
         if ref not in shared and not (ROOT / "m365" / "references" / f"{ref}.md").exists():
             fail(f"m365 references/{ref}.md is missing")
+    import tempfile
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from m365_refs import transform
+    tmp = Path(tempfile.mkdtemp())
+    errors = transform(ROOT, tmp)
+    if errors:
+        fail("M365 references: " + "; ".join(errors))
     for ref in sorted(shared):
-        shared_text = (ROOT / "references" / f"{ref}.md").read_text(encoding="utf-8")
+        shared_text = (tmp / f"{ref}.md").read_text(encoding="utf-8")
         for linked in set(re.findall(r"`references/([a-z0-9\-]+)\.md`", shared_text)):
             bundled = linked in shared or (ROOT / "m365" / "references" / f"{linked}.md").exists()
             if not bundled and f"{linked}.md" not in body:
@@ -104,6 +111,13 @@ def check_m365_package(path):
             fail(f"directory too deep for Copilot skills: {n}")
         if Path(n).name in ("profile.md", "profile.example.md"):
             fail(f"personal settings must not be in the M365 package: {n}")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from m365_refs import forbidden_hits
+    with zipfile.ZipFile(path) as z:
+        for n in names:
+            if n.startswith(("references/", "scripts/")):
+                for hit in forbidden_hits(n, z.read(n).decode("utf-8")):
+                    fail(f"GitHub/Google Fonts wording left in the M365 package: {hit}")
     print(f"OK: M365 package {len(names)} files")
 
 
