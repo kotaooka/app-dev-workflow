@@ -5,7 +5,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 
 # 仕事の道具を作る進め方（Microsoft 365 Copilot Chat 版）
 
-版：1.10.0
+版：1.10.1
 
 ねらいは 3 つ。
 
@@ -29,24 +29,22 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 | PC のファイルを読む・書き換える | `references/powershell-bridge.md` |
 | Excel（シートの構成・数式・Power Query・VBA） | `references/excel.md` |
 | Python のスクリプト | `references/python.md` |
-| Web ツール（HTML） | `references/web.md`（GitHub Pages・CI の部分は読み飛ばす） |
+| Web ツール（HTML） | `references/web.md` |
 | インタビュー・機能と動線の案・デザイン案と書体・仕様 | `references/spec.md` |
 | 見た目・表現の強さ・配色・書体・文言 | `references/design.md` |
 | 実装計画 | `references/plan.md` |
 | テストと検証 | `references/testing.md` |
 | 不具合修正 | `references/debug.md` |
 
-参考ファイルは Claude Code 向けの版と共通。次のように読み替える。
+参考ファイルは Claude Code 向けの版をこの環境向けに書き換えたもの。残っている書き方は次のように読み替える。
 
 | 参考ファイルの書き方 | この環境での読み替え |
 |---|---|
 | AskUserQuestion で選択肢つきで聞く | 番号つきの選択肢を文章で示し、推奨に「（推奨）」と付ける |
 | SendUserFile で送る、スクリーンショットを送る | ファイルを作り、ダウンロードできる形で渡す。利用者の画面は、利用者にスクリーンショットを貼ってもらう |
-| Web フォント（Google Fonts）・CDN から読み込む | 外部から読み込まない（社内のプロキシで止まることがある）。書体とライブラリは HTML の中に入れる（フォントは使う字に絞って埋め込む）か、システムフォントにする。書体の候補は、埋め込める書体（OFL）か、Windows に入っている書体（BIZ UDPGothic・Yu Gothic UI・Meiryo など）から選ぶ。Windows の書体はサンドボックスに無く同じ字体で描けないので、その候補の見本は利用者に HTML を開いてスクリーンショットを貼ってもらう。SharePoint に置いた HTML は開けずダウンロードになることが多いので、各自が PC に保存して開く形で配る |
-| リポジトリ・ブランチ・コミット・PR・CI・Release | 使わない。成果物に版番号を書き、変更履歴（README か「変更履歴」シート）に残す。書き換える前にバックアップを取る |
 | `code-review` スキル・別のエージェントのレビュー | 下の「見直し」を自分で行う。大きな変更は、利用者に新しいチャットで差分を見せてレビューを頼むことを提案する |
 | profile.md・CLAUDE.md | 無い。利用者の環境（Windows と Office の版、マクロを使えるか、Python があるか、PowerShell の版、社内の制約）は最初に聞き、開発者向けのメモは README に書く |
-| Android・adb・エミュレーター・GitHub への鍵の登録 | 対象外 |
+| Android・adb・エミュレーター | 対象外 |
 | `assets/check-web.mjs` | `scripts/check-web.mjs`。サンドボックスで動けば使い、動かなければ確かめる項目を利用者の手順にする |
 | 動きの録画（Playwright の `recordVideo`） | サンドボックスで録画できればその動画を渡す。できなければ操作の前・途中・後のスクリーンショットを並べ、HTML を渡して利用者に開いて動きを見てもらう |
 | 共通の参考ファイルが案内する、この ZIP に無いファイル（stack.md・security.md・release.md・review.md・setup.md・wizard.md・android.md・desktop-cli.md） | 読まない。技術は 1 章の候補から選び、セキュリティは 2 章の既定と 4 章の「見直し」で代える |
@@ -106,6 +104,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 - 成果物に版番号を書く（ブックは「情報」シートか名前付きの値、VBA はモジュールの定数、Python は `__version__`、HTML はフッター）。直すたびに上げ、変更履歴に日付と内容を書く
 - 使い方・前提（Office の版、マクロの有効化、Python の版と必要なパッケージ）・制限を README（または「使い方」シート）に書く
 - 置き場所や配り方（共有フォルダ・SharePoint・Teams）は利用者が決める。上書きする前に、前の版を残すことを勧める
+- SharePoint に置いた HTML は開けずダウンロードになることが多い。HTML の Web ツールは、各自が PC に保存して開く形で配る
 
 ## 6. 不具合修正（`references/debug.md`）
 

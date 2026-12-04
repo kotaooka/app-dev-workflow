@@ -104,6 +104,13 @@ def check_m365_package(path):
             fail(f"directory too deep for Copilot skills: {n}")
         if Path(n).name in ("profile.md", "profile.example.md"):
             fail(f"personal settings must not be in the M365 package: {n}")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from m365_refs import forbidden_hits
+    with zipfile.ZipFile(path) as z:
+        for n in names:
+            if n.startswith(("references/", "scripts/")):
+                for hit in forbidden_hits(n, z.read(n).decode("utf-8")):
+                    fail(f"GitHub/Google Fonts wording left in the M365 package: {hit}")
     print(f"OK: M365 package {len(names)} files")
 
 

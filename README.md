@@ -192,7 +192,7 @@ assets/check-web.mjs     Web ツールの自動検査（Playwright）
 assets/check-leaks.py    秘密情報・個人情報の漏れの検査
 assets/workflows/        セキュリティの検査の workflow（gitleaks・OSV-Scanner）
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
-m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に同梱）
+m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に M365 向けに書き換えて同梱。`scripts/m365_refs.py`）
 scripts/                 スキルの検査と .skill・M365 用 ZIP の作成（このリポジトリの CI 用）
 docs/                    README の図と、デザイン案の見本（docs/sample/）
 site/                    紹介ページ（GitHub Pages）
