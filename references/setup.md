@@ -14,7 +14,9 @@ SKILL.md の 2 章・5 章の詳細。
 | ファイル | 中身 | ひな形 |
 |---|---|---|
 | `CLAUDE.md` | 作業ルール・コミットの規則・この PC と実機の環境・リリースの情報 | `assets/CLAUDE.md.template` |
-| `.claude/settings.json` | コミットとPRに Claude の帰属表示を付けない設定（profile の帰属表示が「付けない」ときだけ入れる） | `assets/claude-settings.json` |
+| `.claude/settings.json` | 下のフックの登録。profile の帰属表示が「付けない」ときだけ、`"attribution": {"commit": "", "pr": "", "sessionUrl": false}` も足す（profile がまだ分からないうちは足さない） | `assets/claude-settings.json` |
+| `.claude/hooks/block-dangerous-git.sh` | 取り消せない操作を Claude が実行する前に止めるフック。止めるのは、強制 push、main への push（main にいるときの引数なしの push を含む）、`reset --hard`、`clean -f`、作業中の変更をまとめて捨てる `checkout .`・`restore .`・`checkout -f`、`stash clear`、`gh repo delete`。よく使う書き方を見る簡単な検査で、すべての書き方は止められない | `assets/block-dangerous-git.sh` |
+| `.gitattributes` | `*.sh text eol=lf`（Windows でもフックの改行を LF に保つ。CRLF になると sh で動かない） | — |
 | `scripts/check-leaks.py` | 秘密情報・個人情報の漏れの検査 | `assets/check-leaks.py` |
 | `.github/workflows/security.yml` | 漏れ（check-leaks・gitleaks）と依存の脆弱性（OSV-Scanner）の検査 | `assets/workflows/security.yml` |
 | `.github/dependabot.yml` | 依存と Actions の更新の PR | `references/security.md` の例 |
@@ -28,6 +30,15 @@ gh label create 不具合 --color d73a4a --force
 gh label create 改善 --color a2eeef --force
 gh label create 要確認 --color fbca04 --force
 ```
+
+## 決めたことを残す
+
+コードを読んでも分からない「言葉の意味」と「判断の理由」を、次のセッションの Claude と未来の自分のために残す。ファイルは書くことができたときに作る（空のひな形を先に置かない）。
+
+- **用語集（`GLOSSARY.md`）**：題材の言葉（例：「ロット」「検査」「不合格」）の意味を 1〜2 行ずつ書く。インタビューや作業の中で、同じ言葉が 2 つの意味で使われている・別の言葉で同じものを指していると気づいたら、ユーザーに確かめ、決まった時点で書く。コードの名前（クラス・関数・画面の文言）は用語集の言葉にそろえる。作りの話（どのファイルで処理するか）は書かない
+- **判断の記録（`docs/adr/0001-<短い名前>.md`）**：次の 3 つがそろう判断だけを、1 段落で書く（何を決めたか・なぜか・ほかに何を考えたか）。①後から変えると手間がかかる、②理由を知らないと「なぜこうした？」と思われる、③本当にほかの案があって選んだ。どれかが欠けるなら書かない。番号は通し番号
+- 仕様書（SPEC.md）は「何を作るか」、計画書は「どう作るか」、判断の記録は「なぜそうしたか」。同じことを複数に書かない
+- 作業を始めるときに用語集と判断の記録があれば読み、記録した判断を理由なく覆さない。覆すなら、ユーザーに確かめて記録を書き換える
 
 ## README と開発者向けの文書
 
@@ -58,6 +69,7 @@ CLAUDE.md は次のセッションの Claude が最初に読む。環境につ�
 ## Git の決まり
 
 - 既定ブランチで直接作業しない。作業用ブランチから PR を作る
+- 取り消せない操作（強制 push・`reset --hard`・作業中の変更をまとめて捨てるなど）は Claude が行わない。要るときは、何をなぜしたいかをユーザーに伝えて判断してもらう。フックに止められたときも、別の書き方で回り道をしない
 - PR のマージは Claude が行ってよい。ただし CI とテストがすべて通り、SPEC.md の完了の条件を確かめ、リリース前の確認でユーザーの OK をもらった後に限る
 - コミットは意味のある単位で分け、1 行目に何を・なぜを書く
 - 秘密情報（.env・鍵・keystore・トークン）をコミットしない。`.gitignore` に入れる
