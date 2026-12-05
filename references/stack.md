@@ -49,4 +49,4 @@
 ## 決めたら
 
 - 技術ごとの手順は、Web は `references/web.md`、Android は `references/android.md`、デスクトップアプリとコマンドラインは `references/desktop-cli.md` を読む。そこに無い技術は、その技術の公式の資料で、テスト・自動リリース・配布の方法を確かめて計画書に書く
-- 自動リリース（`references/release.md`）は Android と Web の例なので、別の技術では同じ考え方（版番号は 1 か所、マージで Release を作る）で workflow を書く（デスクトップとコマンドラインの配り方は `references/desktop-cli.md` の 6 章）
+- 自動リリース（`references/release.md`）は Android と Web の例なので、別の技術では同じ考え方（版番号は 1 か所。公開リポジトリはマージ、非公開リポジトリはタグの push で Release を作る）で workflow を書く（デスクトップとコマンドラインの配り方は `references/desktop-cli.md` の 6 章）

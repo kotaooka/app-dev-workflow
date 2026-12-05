@@ -76,7 +76,7 @@ Claude Code では、互いに依存しない作業（デザイン案 3 つ、�
 
 ## 中身の作り
 
-`SKILL.md`（約 210 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作り、色と組みは紹介ページ（`site/`）にそろえる（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
+`SKILL.md`（約 220 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作り、色と組みは紹介ページ（`site/`）にそろえる（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
 
 
 取り入れた考え方：
@@ -195,14 +195,14 @@ assets/check-leaks.py    秘密情報・個人情報の漏れの検査
 assets/workflows/        セキュリティの検査の workflow（gitleaks・OSV-Scanner）
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
 m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に同梱）
-scripts/                 スキルの検査と .skill・M365 用 ZIP の作成（このリポジトリの CI 用）
+scripts/                 スキルの検査、.skill・M365 用 ZIP の作成（CI 用）、図・見本・紹介ページの作成
 docs/                    README の図と、デザイン案の見本（docs/sample/）
 site/                    紹介ページ（GitHub Pages）
 ```
 
 ## リリース
 
-`SKILL.md` の `metadata.version` を上げた PR を main にマージすると、GitHub Actions が検査して、タグ `v<版番号>` と `.skill` 付きの Release を作る。版番号を上げない PR ではリリースされない。
+`SKILL.md` の `metadata.version` を上げた PR を main にマージすると、GitHub Actions が検査して、タグ `v<版番号>` と、`.skill`・M365 版の ZIP 付きの Release を作る。版番号を上げない PR ではリリースされない。
 
 ## ライセンス
 

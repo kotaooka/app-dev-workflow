@@ -43,6 +43,21 @@ def referenced_files(text):
         fail(f"referenced files are missing: {missing}")
 
 
+def reference_links():
+    """Paths that the reference files point to must exist."""
+    missing = []
+    for ref in sorted((ROOT / "references").glob("*.md")) + sorted((ROOT / "m365" / "references").glob("*.md")):
+        text = ref.read_text(encoding="utf-8")
+        for path in set(re.findall(r"`((?:references|assets)/[^`\s*]+)`", text)):
+            name = path.split("/", 1)[1]
+            here = ROOT / path
+            beside = ref.parent / name if path.startswith("references/") else None
+            if not here.exists() and not (beside and beside.exists()):
+                missing.append(f"{ref.relative_to(ROOT).as_posix()} -> {path}")
+    if missing:
+        fail(f"reference files point to missing paths: {missing}")
+
+
 def profile_not_tracked():
     tracked = subprocess.run(
         ["git", "ls-files", "profile.md"], cwd=ROOT, capture_output=True, text=True
@@ -87,6 +102,11 @@ def check_m365(version):
             bundled = linked in shared or (ROOT / "m365" / "references" / f"{linked}.md").exists()
             if not bundled and f"{linked}.md" not in body:
                 fail(f"references/{ref}.md links {linked}.md, which is not in the M365 package; list it in m365/SKILL.md")
+        bundled_scripts = {"check-web.mjs"}
+        skill_scripts = {p.name for p in (ROOT / "assets").rglob("*") if p.suffix in (".py", ".mjs", ".ps1", ".cmd", ".sh", ".bat")}
+        for script in skill_scripts:
+            if script in shared_text and script not in bundled_scripts and script not in body:
+                fail(f"references/{ref}.md mentions {script}, which is not in the M365 package; say what to do instead in m365/SKILL.md")
     print(f"OK: {name} {version} (body {len(body)} characters)")
 
 
@@ -116,6 +136,7 @@ def main():
         check_m365_package(sys.argv[2])
         return
     referenced_files(text)
+    reference_links()
     profile_not_tracked()
     check_m365(str(data["metadata"]["version"]))
     tag = sys.argv[1] if len(sys.argv) > 1 else ""
