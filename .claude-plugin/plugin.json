@@ -1,0 +1,14 @@
+{
+  "name": "app-dev-workflow",
+  "version": "1.12.1",
+  "description": "「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを品質の確認つきで進めるスキル",
+  "skills": ["./"],
+  "author": {
+    "name": "kotaooka",
+    "url": "https://github.com/kotaooka"
+  },
+  "homepage": "https://kotaooka.github.io/app-dev-workflow/",
+  "repository": "https://github.com/kotaooka/app-dev-workflow",
+  "license": "MIT",
+  "keywords": ["skills", "app-development", "workflow", "tdd", "release", "japanese"]
+}

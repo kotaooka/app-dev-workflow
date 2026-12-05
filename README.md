@@ -4,6 +4,8 @@
 
 紹介ページ：**https://kotaooka.github.io/app-dev-workflow/**
 
+> **In English:** An Agent Skill for Claude that takes an app from "I want to build X" to a tested, automatically released product: an interview, an approved spec, design options shown as real screenshots, test-first implementation, checks for leaked secrets and vulnerable dependencies, and CI releases. It covers web, Android (including Fire TV), desktop and CLI apps. The skill and everything it writes are in Japanese. Install in Claude Code with `/plugin marketplace add kotaooka/app-dev-workflow` and `/plugin install app-dev-workflow@app-dev-workflow`.
+
 AI にアプリを頼むと、よく次のことが起きる。このスキルは、それぞれを手順と自動の検査で防ぐ。
 
 | AI 任せで起きがちなこと | このスキルでは |
@@ -102,7 +104,20 @@ Claude Code では、互いに依存しない作業（デザイン案 3 つ、�
 
 ### Claude Code（手元の PC）
 
-`.skill` は zip なので、`~/.claude/skills/` に展開する。
+プラグインとして入れるのがいちばん手軽で、更新も `/plugin` の画面からできる。Claude Code で次を実行する。
+
+```
+/plugin marketplace add kotaooka/app-dev-workflow
+/plugin install app-dev-workflow@app-dev-workflow
+```
+
+新しい Claude Code（2.1.275 以降）なら、次の 1 行でもよい。
+
+```
+/plugin install app-dev-workflow --marketplace kotaooka/app-dev-workflow
+```
+
+プラグインを使わずに入れるなら、`.skill` は zip なので `~/.claude/skills/` に展開する。
 
 PowerShell：
 
@@ -148,7 +163,7 @@ ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
 
 ## 自分用の設定（profile.md）
 
-コミットの作者、帰属表示、手元の PC のシェル、手持ちの端末、併用するスキルは、利用者ごとに違う。`profile.example.md` を `profile.md` という名前で複製して書き換え、スキルのフォルダに置く。無くても動くが、Claude が作業のたびに必要な項目を聞く。
+コミットの作者、帰属表示、手元の PC のシェル、手持ちの端末、併用するスキルは、利用者ごとに違う。`profile.example.md` を `profile.md` という名前で複製して書き換え、スキルのフォルダに置く。プラグインとして入れた場合は、更新で消えないよう `~/.claude/app-dev-workflow-profile.md` という名前で置く。無くても動くが、Claude が作業のたびに必要な項目を聞く。
 
 claude.ai に入れる場合は、`profile.md` を含めた `.skill` を自分で作る。
 
@@ -202,7 +217,7 @@ site/                    紹介ページ（GitHub Pages）
 
 ## リリース
 
-`SKILL.md` の `metadata.version` を上げた PR を main にマージすると、GitHub Actions が検査して、タグ `v<版番号>` と、`.skill`・M365 版の ZIP 付きの Release を作る。版番号を上げない PR ではリリースされない。
+`SKILL.md` の `metadata.version` を上げた PR を main にマージすると（`.claude-plugin/plugin.json` の `version` と `m365/SKILL.md` の版も同じ番号に上げる。食い違うと検査で落ちる）、GitHub Actions が検査して、タグ `v<版番号>` と、`.skill`・M365 版の ZIP 付きの Release を作る。版番号を上げない PR ではリリースされない。
 
 ## ライセンス
 

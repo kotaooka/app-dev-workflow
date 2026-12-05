@@ -9,6 +9,10 @@
 <meta property="og:title" content="app-dev-workflow">
 <meta property="og:description" content="作りたい、と言うだけ。聞き取りからリリースまでを、確かめながら。">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://kotaooka.github.io/app-dev-workflow/assets/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/mplus1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -245,8 +249,9 @@ try {
       </div>
       <div class="way">
         <h3>Claude Code</h3>
-        <p data-i18n="in.cli">PowerShell で <code>~/.claude/skills</code> に展開します。</p>
-        <div class="cmd"><pre id="cmd"><code>$zip = Join-Path $env:TEMP "adw.zip"; Invoke-WebRequest -Uri "https://github.com/kotaooka/app-dev-workflow/releases/latest/download/app-dev-workflow-v__VERSION__.skill" -OutFile $zip; Expand-Archive -Path $zip -DestinationPath "$HOME\.claude\skills" -Force; Remove-Item $zip</code></pre><button class="copy" type="button" data-copy="cmd" data-i18n="in.copy">コピー</button></div>
+        <p data-i18n="in.cli">プラグインとして入れます。Claude Code で次の 2 行を実行します。</p>
+        <div class="cmd"><pre id="cmd"><code>/plugin marketplace add kotaooka/app-dev-workflow
+/plugin install app-dev-workflow@app-dev-workflow</code></pre><button class="copy" type="button" data-copy="cmd" data-i18n="in.copy">コピー</button></div>
       </div>
       <div class="way">
         <h3>Microsoft 365 Copilot</h3>
