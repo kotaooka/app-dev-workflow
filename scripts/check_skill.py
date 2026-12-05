@@ -1,3 +1,4 @@
+import json
 import re
 import subprocess
 import sys
@@ -149,6 +150,17 @@ def check_m365_package(path):
     print(f"OK: M365 package {len(names)} files")
 
 
+def check_plugin(name, version):
+    plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    if plugin.get("name") != name:
+        fail(f"plugin.json name {plugin.get('name')} does not match {name}")
+    if plugin.get("version") != version:
+        fail(f"plugin.json version {plugin.get('version')} does not match {version}")
+    if [p.get("name") for p in market.get("plugins", [])] != [name]:
+        fail("marketplace.json must list exactly the app-dev-workflow plugin")
+
+
 def main():
     data, text = frontmatter()
     if len(sys.argv) > 1 and sys.argv[1] == "--print-version":
@@ -161,6 +173,7 @@ def main():
     reference_links()
     profile_not_tracked()
     check_m365(str(data["metadata"]["version"]))
+    check_plugin(data["name"], str(data["metadata"]["version"]))
     tag = sys.argv[1] if len(sys.argv) > 1 else ""
     version = str(data["metadata"]["version"])
     if tag and tag != f"v{version}":

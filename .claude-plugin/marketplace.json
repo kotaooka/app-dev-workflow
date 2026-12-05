@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "app-dev-workflow",
+  "description": "app-dev-workflow のマーケットプレイス",
+  "owner": {
+    "name": "kotaooka",
+    "url": "https://github.com/kotaooka"
+  },
+  "plugins": [
+    {
+      "name": "app-dev-workflow",
+      "description": "「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを品質の確認つきで進めるスキル",
+      "source": "./",
+      "category": "development",
+      "homepage": "https://kotaooka.github.io/app-dev-workflow/",
+      "repository": "https://github.com/kotaooka/app-dev-workflow",
+      "license": "MIT"
+    }
+  ]
+}
