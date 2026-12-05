@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "images"
 WEIGHT = {400: 400, 500: 400, 600: 600, 700: 700, 800: 700, 900: 700}
 
-# site/assets/style.css と同じ値
 THEMES = {
     "dark": {
         "bg": "#0d0e0c",

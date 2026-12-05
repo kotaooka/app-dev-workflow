@@ -1,5 +1,3 @@
-// README のデザイン案の見本（docs/sample/）を PNG に撮る。Playwright と Google Fonts への接続が要る。
-// 使い方：node scripts/render_sample.mjs  （Playwright が見つからなければ NODE_PATH で場所を渡す）
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
@@ -31,7 +29,6 @@ for (const d of ["a", "b", "c"]) {
 for (const t of ["light", "dark"]) await shot("icons.html", `?t=${t}`, `icons-${t}.png`, { width: 1200, height: 520 });
 await shot("logo.html", "", "logos.png", { width: 1600, height: 900 });
 
-// 紹介ページ用：案ごとのロゴ（明るい地・暗い地）とアイコンを切り出す（2 倍の解像度）
 const hi = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 });
 await hi.goto(pathToFileURL(join(root, "docs", "sample", "logo.html")).href);
 await hi.waitForSelector("body[data-ready]");

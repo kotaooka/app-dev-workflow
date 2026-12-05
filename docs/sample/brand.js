@@ -1,5 +1,3 @@
-// 見本のアプリ「Cadence」のロゴ。kanban.html・icons.html・logo.html で共通に使う（file:// でも読めるよう素のスクリプト）
-// 考え方：Cadence＝チームのリズム。A は一段ずつ高くなる付箋、B は拍のように並ぶバー、C はマーカーの「C」から抜ける ✓
 (() => {
   const A = ({ n1 = "#ffd36e", n2 = "#ff8a65", n3 = "#7cc79a", tape = "rgba(255,255,255,.7)" } = {}) => `
     <g transform="rotate(-7 15 44)"><rect x="4" y="31" width="19" height="25" rx="1.5" fill="${n1}"/><rect x="8" y="28" width="11" height="5" fill="${tape}"/></g>
@@ -17,7 +15,6 @@
 
   const mark = (d, o) => `<svg class="mark" viewBox="0 0 64 64">${{ a: A, b: B, c: C }[d](o)}</svg>`;
 
-  // アプリのアイコン：地の上に印を置く（108 の格子、見える範囲は中央の 72）
   const ICON = {
     a: { bg: "#b8875a", o: {} },
     b: { bg: "#3a4660", o: { bar: "#aab3c4", hot: "#7db4ff" } },
@@ -34,7 +31,6 @@
     return `<svg class="icon" viewBox="0 0 108 108"><clipPath id="${id}">${clip}</clipPath><g clip-path="url(#${id})"><rect width="108" height="108" fill="${bg}"/><g transform="translate(24 24) scale(0.94)">${{ a: A, b: B, c: C }[d](o)}</g></g></svg>`;
   };
 
-  // ワードマーク（印＋名前）
   const swoosh = (color) => `<svg class="swoosh" viewBox="0 0 200 18" preserveAspectRatio="none"><path d="M4 12 C 50 4, 120 3, 196 9" fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round"/></svg>`;
   const word = (d, o = {}) => {
     if (d === "b") return `<span class="wm wm-b">${mark("b", o)}<span>cadence<i>_</i></span></span>`;

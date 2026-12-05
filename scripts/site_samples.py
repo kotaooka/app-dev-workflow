@@ -29,7 +29,7 @@ def trim(img: Image.Image) -> Image.Image:
     color = img.getpixel((img.width // 2, 8))
     bg = Image.new("RGB", img.size, color)
     mask = ImageChops.difference(img, bg).convert("L").point(lambda v: 255 if v > 24 else 0)
-    e = 10  # 切り出しの縁に出る 1〜2 px の線は数えない
+    e = 10
     x0, y0, x1, y1 = mask.crop((e, e, img.width - e, img.height - e)).getbbox()
     box = (x0 + e, y0 + e, x1 + e, y1 + e)
     pad = round((box[3] - box[1]) * 0.18)

@@ -1,7 +1,6 @@
 import { STRINGS, pickLang } from "./i18n.js";
 
 const root = document.documentElement;
-// .motion は head の中で付ける（最初の描画の前に、出てくる前の状態にするため）
 const motion = root.classList.contains("motion");
 
 function store(key, value) {
@@ -31,7 +30,6 @@ function applyLang(lang) {
   btn.setAttribute("aria-label", lang === "ja" ? "English" : "日本語");
 }
 
-// デザイン案：A・B・C の切り替え。画像はページのテーマに合わせる
 const tabs = [...document.querySelectorAll(".tab")];
 const shot = document.getElementById("shot");
 const shotImg = document.getElementById("shot-img");
@@ -69,7 +67,6 @@ function updateShot() {
     apply();
     return;
   }
-  // 薄くしてから差し替える。次の画像は読み終えてから出す
   shot.classList.add("swap");
   const next = new Image();
   next.sizes = shotImg.sizes;
@@ -131,7 +128,6 @@ const onScroll = () => bar.classList.toggle("scrolled", scrollY > 8);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-// 流れ：画面の中ほどにある工程の番号を左に出す（スクロールへの反応）
 const count = document.getElementById("count");
 const steps = [...document.querySelectorAll("#steps li")];
 if ("IntersectionObserver" in window) {
@@ -154,7 +150,6 @@ if ("IntersectionObserver" in window) {
   steps[0].classList.add("active");
 }
 
-// スクロールで現れる：見出し・要約・工程・成果物・入れ方
 document.querySelectorAll(".matrix i").forEach((c, k) => c.style.setProperty("--k", k));
 if (motion) {
   const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .designs-note, .shot, .picks, .way, .usage");
@@ -177,7 +172,6 @@ if (motion) {
   });
 }
 
-// 会話の記録：順に流れる
 const lines = [...document.getElementById("log").children];
 if (!motion) {
   lines.forEach((li) => li.classList.add("on"));

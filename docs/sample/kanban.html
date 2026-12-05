@@ -215,7 +215,6 @@ const ic = {
   sr: '<svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>',
   fl: '<svg class="i" viewBox="0 0 16 16"><path d="M2.5 3.5h11l-4 5v4l-3 1.5V8.5z"/></svg>',
 };
-// [番号, 題, ラベル, 色, 期限, 進み, コメント, 添付, 担当]
 const cols = [
   ["やること", 4, null, [
     ["141", "料金ページの文言を決める", ["文言", 1], 1, "4/10", null, 3, 0, ["yu"]],
@@ -312,7 +311,6 @@ addEventListener("load", async () => {
     const tray = document.getElementById("tray");
     tray.style.left = w.x + 260 + "px";
     tray.style.top = w.y + w.h + 6 + "px";
-    // 手書きの矢印：確認待ちから完了へ
     const c3 = rel(document.querySelectorAll(".board .col")[2].getBoundingClientRect());
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--k2").trim();
     document.getElementById("stage").insertAdjacentHTML("beforeend",
