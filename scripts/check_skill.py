@@ -54,6 +54,11 @@ def reference_links():
             beside = ref.parent / name if path.startswith("references/") else None
             if not here.exists() and not (beside and beside.exists()):
                 missing.append(f"{ref.relative_to(ROOT).as_posix()} -> {path}")
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    for ref in sorted((ROOT / "references").glob("*.md")):
+        for section in set(re.findall(r"SKILL\.md の「([^」]+)」", ref.read_text(encoding="utf-8"))):
+            if section not in skill:
+                missing.append(f"{ref.name} -> SKILL.md の「{section}」")
     if missing:
         fail(f"reference files point to missing paths: {missing}")
 
@@ -105,6 +110,9 @@ def check_m365(version):
         fail("M365 references: " + "; ".join(errors))
     for ref in sorted(shared):
         shared_text = (tmp / f"{ref}.md").read_text(encoding="utf-8")
+        for section in set(re.findall(r"SKILL\.md の「([^」]+)」", shared_text)):
+            if section not in body:
+                fail(f"references/{ref}.md (M365) points to SKILL.md の「{section}」, which m365/SKILL.md does not have")
         for linked in set(re.findall(r"`references/([a-z0-9\-]+)\.md`", shared_text)):
             bundled = linked in shared or (ROOT / "m365" / "references" / f"{linked}.md").exists()
             if not bundled and f"{linked}.md" not in body:
