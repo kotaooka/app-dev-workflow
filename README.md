@@ -85,10 +85,10 @@ Claude Code では、互いに依存しない作業（デザイン案 3 つ、�
 |---|---|
 | obra/superpowers | 実装計画、テストを先に書く、経緯を知らないレビュー役、作業前に既存のテストを通す |
 | anthropics frontend-design | 題材から決めるデザイン、ありがちな見た目の一覧、画面の文言 |
-| mattpocock/skills | テストの質（期待値は別の出典）、再現手段を先に作るデバッグ、手作業の案内スクリプト、縦の作業分け |
+| mattpocock/skills | テストの質（期待値は別の出典）、再現手段を先に作るデバッグ、手作業の案内スクリプト、縦の作業分け、用語集と判断の記録、作りの見直し（入口の小さな部品・消してみる）、取り消しにくい git の操作を止めるフック |
 | taste-skill | 画面の自動検査、表示の速さの基準 |
-| ui-ux-pro-max | アプリ画面の仕上げチェックリスト、Jetpack Compose の決まり |
-| impeccable | 崩れにくさの確認、Material 3 |
+| ui-ux-pro-max | アプリ画面の仕上げチェックリスト、Jetpack Compose の決まり、使い勝手の点検（入力欄・戻る・取り消しにくい操作・グラフ） |
+| impeccable | 崩れにくさの確認、Material 3、既存の画面を磨く手順と直す順番、画面の目的（操作する・読む・見せる）ごとの飾りの置き場所 |
 | LottieFiles motion-design | 動きの時間と曲線の決まり |
 | cloudflare security-audit | リリース前のセキュリティの確認 |
 | 実際の使用 | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
@@ -186,10 +186,10 @@ references/web.md        Web ツール（レスポンシブ、ダーク／ライ
 references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb、R8 での縮小と軽さの測り方）
 references/desktop-cli.md デスクトップアプリ・コマンドライン（入出力の決まり、ウィンドウ、データの置き場、配布）
 references/release.md    署名鍵の登録、CI とリリースの workflow（公開はマージ・非公開はタグ）、CI を軽くする工夫、版番号
-references/plan.md       実装計画の書き方とひな形
-references/design.md     画面のデザイン（題材から決める、ありがちな見た目、書体、文言）
+references/plan.md       実装計画の書き方とひな形、作りの見直し（リファクタリング）
+references/design.md     画面のデザイン（題材から決める、ありがちな見た目、書体、文言、既存の画面を磨く、使い勝手の点検）
 references/wizard.md     ユーザーの手作業を案内するスクリプトの作り方
-assets/                  ひな形（CLAUDE.md、Issue テンプレート、.claude/settings.json）
+assets/                  ひな形（CLAUDE.md、Issue テンプレート、.claude/settings.json と git の操作を止めるフック）
 assets/check-web.mjs     Web ツールの自動検査（Playwright）
 assets/check-leaks.py    秘密情報・個人情報の漏れの検査
 assets/workflows/        セキュリティの検査の workflow（gitleaks・OSV-Scanner）
