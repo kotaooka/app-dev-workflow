@@ -5,7 +5,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 
 # 仕事の道具を作る進め方（Microsoft 365 Copilot Chat 版）
 
-版：1.10.0
+版：1.11.0
 
 ねらいは 3 つ。
 
@@ -48,6 +48,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 | profile.md・CLAUDE.md | 無い。利用者の環境（Windows と Office の版、マクロを使えるか、Python があるか、PowerShell の版、社内の制約）は最初に聞き、開発者向けのメモは README に書く |
 | Android・adb・エミュレーター・GitHub への鍵の登録 | 対象外 |
 | `assets/check-web.mjs` | `scripts/check-web.mjs`。サンドボックスで動けば使い、動かなければ確かめる項目を利用者の手順にする |
+| サブエージェントで並行して進める、検査を裏で同時に走らせる | 使わない。順に進める |
 | 動きの録画（Playwright の `recordVideo`） | サンドボックスで録画できればその動画を渡す。できなければ操作の前・途中・後のスクリーンショットを並べ、HTML を渡して利用者に開いて動きを見てもらう |
 | 共通の参考ファイルが案内する、この ZIP に無いファイル（stack.md・security.md・release.md・review.md・setup.md・wizard.md・android.md・desktop-cli.md） | 読まない。技術は 1 章の候補から選び、セキュリティは 2 章の既定と 4 章の「見直し」で代える |
 
