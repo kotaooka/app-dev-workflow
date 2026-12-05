@@ -10,9 +10,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/references" "$work/scripts"
 cp "$root/m365/SKILL.md" "$work/"
 cp "$root"/m365/references/*.md "$work/references/"
-for f in spec design plan testing debug web; do
-  cp "$root/references/$f.md" "$work/references/"
-done
+python3 "$root/scripts/m365_refs.py" "$root" "$work/references"
 cp "$root/assets/check-web.mjs" "$work/scripts/"
 cp "$root/LICENSE" "$work/LICENSE.txt"
 
