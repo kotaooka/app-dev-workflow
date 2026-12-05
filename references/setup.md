@@ -14,8 +14,8 @@ SKILL.md の 2 章・5 章の詳細。
 | ファイル | 中身 | ひな形 |
 |---|---|---|
 | `CLAUDE.md` | 作業ルール・コミットの規則・この PC と実機の環境・リリースの情報 | `assets/CLAUDE.md.template` |
-| `.claude/settings.json` | 下のフックの登録と、コミットと PR に Claude の帰属表示を付けない設定（profile の帰属表示が「付ける」なら `attribution` の部分を消して入れる） | `assets/claude-settings.json` |
-| `.claude/hooks/block-dangerous-git.sh` | 取り消しにくい git の操作（強制 push、main への直接の push、`reset --hard`、`clean -f`、`branch -D`、`checkout .`・`restore .`、`gh repo delete`）を、Claude が実行する前に止めるフック | `assets/block-dangerous-git.sh` |
+| `.claude/settings.json` | 下のフックの登録。profile の帰属表示が「付けない」ときだけ、`"attribution": {"commit": "", "pr": "", "sessionUrl": false}` も足す（profile がまだ分からないうちは足さない） | `assets/claude-settings.json` |
+| `.claude/hooks/block-dangerous-git.sh` | 取り消せない操作を Claude が実行する前に止めるフック。止めるのは、強制 push、main への push（main にいるときの引数なしの push を含む）、`reset --hard`、`clean -f`、作業中の変更をまとめて捨てる `checkout .`・`restore .`・`checkout -f`、`stash clear`、`gh repo delete`。よく使う書き方を見る簡単な検査で、すべての書き方は止められない | `assets/block-dangerous-git.sh` |
 | `.gitattributes` | `*.sh text eol=lf`（Windows でもフックの改行を LF に保つ。CRLF になると sh で動かない） | — |
 | `scripts/check-leaks.py` | 秘密情報・個人情報の漏れの検査 | `assets/check-leaks.py` |
 | `.github/workflows/security.yml` | 漏れ（check-leaks・gitleaks）と依存の脆弱性（OSV-Scanner）の検査 | `assets/workflows/security.yml` |
@@ -69,7 +69,7 @@ CLAUDE.md は次のセッションの Claude が最初に読む。環境につ�
 ## Git の決まり
 
 - 既定ブランチで直接作業しない。作業用ブランチから PR を作る
-- 取り消しにくい操作（強制 push・`reset --hard` など）はフックが止める。止められたら、別の書き方で回り道をせず、何をなぜしたいかをユーザーに伝えて判断してもらう
+- 取り消せない操作（強制 push・`reset --hard`・作業中の変更をまとめて捨てるなど）は Claude が行わない。要るときは、何をなぜしたいかをユーザーに伝えて判断してもらう。フックに止められたときも、別の書き方で回り道をしない
 - PR のマージは Claude が行ってよい。ただし CI とテストがすべて通り、SPEC.md の完了の条件を確かめ、リリース前の確認でユーザーの OK をもらった後に限る
 - コミットは意味のある単位で分け、1 行目に何を・なぜを書く
 - 秘密情報（.env・鍵・keystore・トークン）をコミットしない。`.gitignore` に入れる
