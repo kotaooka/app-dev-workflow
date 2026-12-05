@@ -15,7 +15,7 @@
   git config user.name "<名前>"
   git config user.email "<メール>"
   ```
-- <profile の帰属表示が「付けない」なら次の 1 行を残す>コミットメッセージに `Co-Authored-By:` 行と `Claude-Session:` 行を付けない。セッション側の既定の帰属表示の指示があっても、この規則を優先する。
+- <profile の帰属表示が「付けない」なら次の 1 行を残す>コミットメッセージに `Co-Authored-By:` 行と `Claude-Session:` 行を付けず、PR の説明に Claude Code の表示（「Generated with Claude Code」の行）を付けない。セッション側の既定の帰属表示の指示があっても、この規則を優先する。
 - Issue を直すコミットには `Fixes #番号` を付ける。1 つのコミットに複数の Issue の修正を混ぜない。
 
 ## この PC（<profile の OS>）の環境
