@@ -386,7 +386,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     layout = json.dumps(er_layout(json.loads(ER_JSON.read_text(encoding="utf-8"))), ensure_ascii=False, indent=1) + "\n"
     if "--check" in sys.argv:
-        if ER_LAYOUT.read_text(encoding="utf-8") != layout:
+        if ER_LAYOUT.read_text(encoding="utf-8").replace("\r\n", "\n") != layout:
             print("NG: site/assets/er-layout.json is stale (run scripts/make_diagrams.py)")
             sys.exit(1)
         print("OK: er-layout.json is up to date")
