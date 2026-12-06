@@ -49,6 +49,49 @@ gh label create 要確認 --color fbca04 --force
   - しくみの図は、文章だけで伝わりにくいときに入れる（ダーク・ライトの両方で読める色にする）
   - スクリプトで作り直す画像は、形や並びが変わったらファイル名も変える。GitHub は README の画像を数分キャッシュするので、同じ名前のままだと古い画像が新しい枠に入って崩れることがある
 
+### README の先頭
+
+開いてすぐ何のアプリで、どこから使えるかが分かるように、先頭を中央ぞろえのブロックにする。プロジェクトに別の決まり（DESIGN.md など）があればそれに従う。
+
+- `<div align="center">` で囲み、上から次の順に置く。`<div>` の中では Markdown が効かないので HTML（`<h1>`・`<p>`・`<b>`・`<a>`・`<img>`）で書く
+  1. アイコン：アプリのアイコンの画像（PWA の `icons/icon-512.png`、デスクトップの 256 px の PNG など）を `width="112"` で。無ければ置かない
+  2. 見出し：`<h1>名前</h1>`
+  3. 説明：`<p>` に 1 文目を `<b>` で太字にし、`<br>` で改行して残りを続ける。2〜3 文までにし、長くなる分は `</div>` の後の本文に回す
+  4. リンクの行：いちばん使うもの（Web 版を開く・ダウンロード・紹介ページなど）を最初に太字で置き、README の見出しへのページ内リンク 2〜3 個、別の言語の README を続けて「 · 」でつなぐ。公開 URL や言語の切り替えの行は、本文に別に書かない
+  5. バッジ：shields.io の `style=flat` を 3〜5 個。最新版（Release があるとき）・テスト（main への push で動く CI があるとき）・動く環境（`Windows | 11`・`Android | APK`・`PWA | offline` など）・ライセンス。色はアプリのアクセント色 1 つにそろえる（テストのバッジは結果の色のまま）。PR でしか動かない CI のバッジは main で「no status」になるので付けない
+  6. 画面：スクリーンショット 1 枚（PC の画面は `width="800"` 前後）か、スマホの画面 3〜5 枚を横に並べたもの、または動きの分かる画像
+- 箇条書き・2 枚目からのスクリーンショット・本文は `</div>` の後に続ける
+- ページ内リンクの `href` は GitHub が見出しに付ける ID にする（小文字にし、記号を除き、空白を `-` にする。例：`## はじめの設定（1 回だけ）` → `#はじめの設定1-回だけ`）。指す見出しが README にあることを確かめる
+- README が英語と日本語の 2 つあるときは、両方を同じ形にする
+- 確かめ方：`gh api markdown` に `"mode": "markdown"` と `"context": "<owner>/<repo>"` を渡して HTML にし、ブラウザで中央にそろうこと、画像とバッジがすべて読み込まれることを見る（`"mode": "gfm"` は改行を `<br>` にするので、README の描画と変わる）
+
+```html
+<div align="center">
+
+<img src="icons/icon-512.png" width="112" alt="">
+
+<h1>アプリ名</h1>
+
+<p><b>何をするアプリかの 1 文。</b><br>
+補足の 1〜2 文。</p>
+
+<p>
+<a href="https://<owner>.github.io/<repo>/"><b>Web 版を開く</b></a> ·
+<a href="#できること"><b>できること</b></a> ·
+<a href="README.en.md"><b>English</b></a>
+</p>
+
+<p>
+<a href="https://github.com/<owner>/<repo>/releases/latest"><img src="https://img.shields.io/github/v/release/<owner>/<repo>?style=flat&color=1d5c96" alt="Release"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/<owner>/<repo>?style=flat&color=1d5c96" alt="License"></a>
+</p>
+
+<p><img src="docs/screenshots/main.png" width="800" alt="画面の説明"></p>
+
+</div>
+```
+
 ## CLAUDE.md を育てる
 
 CLAUDE.md は次のセッションの Claude が最初に読む。環境について調べて分かったことを書き残しておけば、毎回同じことを調べ直さずに済む。
