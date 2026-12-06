@@ -2,7 +2,7 @@
 name: app-dev-workflow
 description: アプリ・ツール・スクリプトを新しく作る、機能を足す、不具合を直す、リリースするときの共通の進め方（ユーザーへのインタビューで仕様を練る → 仕様書の合意 → 実装 → テスト・検証 → 自動リリース・保守）。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず、ユーザーが「〜を作りたい」「〜するアプリが欲しい」「〜する機能を追加して」「このバグを直して」「リリースして」「実機に入れたい」と言ったら必ず使う。誤字や文言の修正のような小さな変更でも使い、その場合は軽い手順で進める。プロジェクト専用のスキルがあれば併用し、食い違う点はそちらを優先する。
 metadata:
-  version: "1.14.0"
+  version: "1.15.0"
   repository: https://github.com/kotaooka/app-dev-workflow
 ---
 
@@ -23,7 +23,7 @@ metadata:
 | インタビュー・機能と動線の案・デザイン案と書体・仕様書 | `references/spec.md` |
 | 技術スタックの選び方 | `references/stack.md` |
 | 画面の見た目・表現の強さ・配色・書体・動き・文言（Web・Android 共通） | `references/design.md` |
-| リポジトリの準備・CLAUDE.md・作業前のテスト・Git の決まり | `references/setup.md` |
+| リポジトリの準備・README の形・CLAUDE.md・作業前のテスト・Git の決まり | `references/setup.md` |
 | 実装計画 | `references/plan.md` |
 | テストを先に書く・検証の項目・Windows の文字コード | `references/testing.md` |
 | コードレビュー・リリース前の確認 | `references/review.md` |

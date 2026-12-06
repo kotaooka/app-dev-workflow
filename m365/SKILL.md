@@ -5,7 +5,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 
 # 仕事の道具を作る進め方（Microsoft 365 Copilot Chat 版）
 
-版：1.14.0
+版：1.15.0
 
 ねらいは 3 つ。
 
@@ -107,6 +107,7 @@ description: Microsoft 365 Copilot Chat で、仕事で使う道具（Excel の�
 
 - 成果物に版番号を書く（ブックは「情報」シートか名前付きの値、VBA はモジュールの定数、Python は `__version__`、HTML はフッター）。直すたびに上げ、変更履歴に日付と内容を書く
 - 使い方・前提（Office の版、マクロの有効化、Python の版と必要なパッケージ）・制限を README（または「使い方」シート）に書く
+- README は素の Markdown で書く。Claude Code 版の、中央ぞろえの先頭と shields.io のバッジは使わない（GitHub の外では HTML の中央ぞろえが効かず、バッジは開くたびに外部の画像を読み込むため）。先頭は見出し・何をする道具かの 1〜2 文・版番号の順にする
 - 置き場所や配り方（共有フォルダ・SharePoint・Teams）は利用者が決める。上書きする前に、前の版を残すことを勧める
 - SharePoint に置いた HTML は開けずダウンロードになることが多い。HTML の Web ツールは、各自が PC に保存して開く形で配る
 

@@ -219,7 +219,7 @@ ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
 ```
 SKILL.md                 全体の流れと判断、既定の決めごと（詳細は references/ を必要なときに読む）
 references/spec.md       インタビュー・機能と動線の案・デザイン案と書体・仕様書
-references/setup.md      リポジトリの準備・CLAUDE.md・作業前のテスト・Git の決まり
+references/setup.md      リポジトリの準備・README の形・CLAUDE.md・作業前のテスト・Git の決まり
 references/testing.md    テストを先に書く・検証の項目・揺れないテスト・Windows の文字コード・要確認の Issue
 references/review.md     コードレビュー・リリース前の確認・セキュリティの確認
 references/debug.md      不具合修正の手順
