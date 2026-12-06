@@ -26,6 +26,8 @@ jobs:
         run: pip install pyyaml fonttools brotli
       - name: Check skill
         run: python scripts/check_skill.py
+      - name: Checker tests (check-leaks, git guard)
+        run: python -m unittest discover -s tests -v
       - name: Site tests
         run: |
           node --test site/tests/i18n.test.mjs
