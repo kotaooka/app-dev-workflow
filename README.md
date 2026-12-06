@@ -1,10 +1,28 @@
 # app-dev-workflow
 
-**「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。** Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
+  <img src="docs/images/hero-light.svg" alt="app-dev-workflow — 作りたい、と言うだけ。聞き取りから仕様、デザイン、テスト、レビュー、リリースまで、Claude がアプリ作りを最後まで進め、確かめた結果を残す Agent Skill" width="100%">
+</picture>
 
-紹介ページ：**https://kotaooka.github.io/app-dev-workflow/**
+**「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。** あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけで、ほかは Claude が進める。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
+
+[紹介ページ](https://kotaooka.github.io/app-dev-workflow/) ・ [入手する](#どこからでもすぐに) ・ [最新の Release](https://github.com/kotaooka/app-dev-workflow/releases/latest)
 
 > **In English:** An Agent Skill for Claude that takes an app from "I want to build X" to a tested, automatically released product: an interview, an approved spec, design options shown as real screenshots, test-first implementation, checks for leaked secrets and vulnerable dependencies, and CI releases. It covers web, Android (including Fire TV), desktop and CLI apps. The skill and everything it writes are in Japanese. Install in Claude Code with `/plugin marketplace add kotaooka/app-dev-workflow` and `/plugin install app-dev-workflow@app-dev-workflow`.
+
+## 聞き取りからリリースまで。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img src="docs/images/flow-light.svg" alt="工程の流れ：インタビューから自動リリースまで 10 工程と、利用者の承認・OK の 2 つの関門" width="100%">
+</picture>
+
+不具合の修正は、Issue の起票 → その不具合で必ず失敗する確かめ方を先に作る → 原因 → 失敗するテスト → 修正 → レビュー → 確認、の順で進める。
+
+Claude Code では、互いに依存しない作業（デザイン案 3 つ、計画書で「並行可」とした実装の作業、検証、調べもの）をサブエージェントや裏で動くコマンドで同時に進める。判断と確かめは親の会話が持つ。claude.ai と M365 版では順に進める。
+
+## 言葉ではなく、証拠を残す。
 
 AI にアプリを頼むと、よく次のことが起きる。このスキルは、それぞれを手順と自動の検査で防ぐ。
 
@@ -19,21 +37,6 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 | 小さな修正にも大げさな手続き | 誤字や設定値の修正、1 画面だけの小さな新規ツール、一度だけ使うスクリプトは、それぞれ軽い手順に切り替える（確かめる手順は省かない） |
 | 業務のデータを公開リポジトリに入れてしまう | 業務のデータを扱うものは、既定でリポジトリを非公開にし、外部に送らない |
 
-## 全体の流れ
-
-利用者がすることは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけ。ほかは Claude が進める。
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
-  <img src="docs/images/flow-light.svg" alt="工程の流れ：インタビューから自動リリースまで 10 工程と、利用者の承認・OK の 2 つの関門" width="100%">
-</picture>
-
-不具合の修正は、Issue の起票 → その不具合で必ず失敗する確かめ方を先に作る → 原因 → 失敗するテスト → 修正 → レビュー → 確認、の順で進める。
-
-Claude Code では、互いに依存しない作業（デザイン案 3 つ、計画書で「並行可」とした実装の作業、検証、調べもの）をサブエージェントや裏で動くコマンドで同時に進める。判断と確かめは親の会話が持つ。claude.ai と M365 版では順に進める。
-
-## 品質の関門
-
 先に進む前に、それぞれの関門で止める。
 
 <picture>
@@ -41,7 +44,7 @@ Claude Code では、互いに依存しない作業（デザイン案 3 つ、�
   <img src="docs/images/gates-light.svg" alt="品質の関門：仕様の承認、テスト先行、画面の検査、漏れの検査、脆弱性、レビュー、署名の照合" width="100%">
 </picture>
 
-## デザイン案の見本：Cadence（共同編集のかんばん）
+## 案は、絵で選ぶ。
 
 デザインの段で Claude が出す案の見本。題材は、チームで同時に編集できるかんばんの Web アプリ「Cadence」。**説明のために描いた見本で、実際に作ったアプリではない。**
 
@@ -76,9 +79,16 @@ Claude Code では、互いに依存しない作業（デザイン案 3 つ、�
 
 見本の元の HTML は `docs/sample/`、画像は `node scripts/render_sample.mjs`（Playwright が要る）で作る。紹介ページに載せる WebP は、そのあと `python scripts/site_samples.py`（Pillow が要る）で作る。
 
-## 中身の作り
+## 中身は、つながっている。
 
-`SKILL.md`（約 220 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。図は `scripts/make_diagrams.py` で作り、色と組みは紹介ページ（`site/`）にそろえる（書体は埋め込まず、閲覧する端末の書体で描く：Segoe UI・Yu Gothic UI・Hiragino Sans・Noto Sans JP の順）。
+スキルが扱うもの（仕様書・計画書・PR・Issue など）と、その関係。[紹介ページ](https://kotaooka.github.io/app-dev-workflow/#map)では、箱を選ぶとつながりと、それを受け持つファイルが出る。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/er-dark.svg">
+  <img src="docs/images/er-light.svg" alt="中身のつながり：作業・動線の案・デザイン案・アイコン案・仕様書・完了の条件・計画書・作業の単位・テスト・コミット・Issue・PR・検査結果・Release・用語集・判断の記録がリポジトリの中でつながり、利用者の設定が作業に既定の値を渡す。案を選ぶ・仕様書を承認する・PR に OK を出すのがあなたの出番" width="100%">
+</picture>
+
+`SKILL.md`（約 220 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。README の図は `scripts/make_diagrams.py` で作り、色・組み・書体（M PLUS 1 と Geist Mono を、使う文字だけに絞って埋め込む）を紹介ページ（`site/`）にそろえる。上の関係図は `site/assets/er.json` から作り、紹介ページの動く関係図も同じデータを読む。
 
 
 取り入れた考え方：
@@ -95,7 +105,7 @@ Claude Code では、互いに依存しない作業（デザイン案 3 つ、�
 | cloudflare security-audit | リリース前のセキュリティの確認 |
 | 実際の使用 | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
 
-## インストール
+## どこからでも、すぐに。
 
 ### claude.ai（Claude Code のクラウドのセッションを含む）
 
@@ -131,21 +141,7 @@ macOS・Linux：
 unzip -o ~/Downloads/app-dev-workflow-v1.0.0.skill -d ~/.claude/skills
 ```
 
-### このスキルを直す人（手元の PC）
-
-展開して入れると、リポジトリを直しても手元のスキルは古いままになり、どちらが新しいか分からなくなる。直す人は、スキルのフォルダをリポジトリへのリンクにする。`profile.md` はリポジトリの直下に置く（`.gitignore` 済み）。
-
-```powershell
-New-Item -ItemType Junction -Path "$HOME\.claude\skills\app-dev-workflow" -Target "<リポジトリの場所>"
-```
-
-```bash
-ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
-```
-
-リンクにすると、リポジトリで切り替えているブランチの内容がそのまま使われる。作業用ブランチの変更を試せる代わりに、試しの途中の内容も使われる。claude.ai の分はリンクできないので、Release のたびに入れ替える。
-
-## Microsoft 365 Copilot Chat 版
+### Microsoft 365 Copilot Chat
 
 職場の Microsoft 365 Copilot Chat で、Excel（数式・Power Query・VBA）、Python、HTML の Web ツールを作るための版（`m365/`）。Copilot は PC のファイルに直接触れないので、Copilot が出す PowerShell のコードを貼り付けて実行し、結果を貼り返してファイルを読み書きする。Git・GitHub・自動リリースは使わず、版番号と変更履歴とバックアップで管理する。個人の設定（profile）は入っていない。
 
@@ -161,7 +157,7 @@ ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
 
 使えるのは Microsoft Copilot（Premium）の利用者だけ（Copilot Chat（Basic）では使えない）。手順と条件は Microsoft Learn の「Build skills for Microsoft 365 Copilot Chat」による（2026-12-01 時点）。
 
-## 自分用の設定（profile.md）
+### 自分用の設定（profile.md）
 
 コミットの作者、帰属表示、手元の PC のシェル、手持ちの端末、併用するスキルは、利用者ごとに違う。`profile.example.md` を `profile.md` という名前で複製して書き換え、スキルのフォルダに置く。プラグインとして入れた場合は、更新で消えないよう `~/.claude/app-dev-workflow-profile.md` という名前で置く。無くても動くが、Claude が作業のたびに必要な項目を聞く。
 
@@ -174,18 +170,34 @@ bash scripts/build_skill.sh dist/app-dev-workflow.skill --with-profile
 
 `profile.md` は `.gitignore` に入っていて、このリポジトリには入らない。
 
-## 呼び出し方
+### 呼び出し方
 
 - 自動：「〜を作りたい」「〜する機能を追加して」「このバグを直して」「リリースして」などと頼むと読み込まれる
 - 名前で：`/app-dev-workflow Fire TV で使うタイマーアプリを作りたい`
 
-## 前提
+### 前提
 
 - 返答・文書は日本語
 - GitHub と `gh` CLI を使う。リリースは GitHub Actions
 - Android の確認には Android SDK のエミュレーターと adb を使う
 
-## ファイル構成
+## 開発者向け
+
+### このスキルを直す人（手元の PC）
+
+展開して入れると、リポジトリを直しても手元のスキルは古いままになり、どちらが新しいか分からなくなる。直す人は、スキルのフォルダをリポジトリへのリンクにする。`profile.md` はリポジトリの直下に置く（`.gitignore` 済み）。
+
+```powershell
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\app-dev-workflow" -Target "<リポジトリの場所>"
+```
+
+```bash
+ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
+```
+
+リンクにすると、リポジトリで切り替えているブランチの内容がそのまま使われる。作業用ブランチの変更を試せる代わりに、試しの途中の内容も使われる。claude.ai の分はリンクできないので、Release のたびに入れ替える。
+
+### ファイル構成
 
 ```
 SKILL.md                 全体の流れと判断、既定の決めごと（詳細は references/ を必要なときに読む）
@@ -215,10 +227,12 @@ docs/                    README の図と、デザイン案の見本（docs/samp
 site/                    紹介ページ（GitHub Pages）
 ```
 
-## リリース
+### リリース
 
 `SKILL.md` の `metadata.version` を上げた PR を main にマージすると（`.claude-plugin/plugin.json` の `version` と `m365/SKILL.md` の版も同じ番号に上げる。食い違うと検査で落ちる）、GitHub Actions が検査して、タグ `v<版番号>` と、`.skill`・M365 版の ZIP 付きの Release を作る。版番号を上げない PR ではリリースされない。
 
 ## ライセンス
 
 [MIT](LICENSE)
+
+README の図（`docs/images/`）と紹介ページには、書体 M PLUS 1・Geist・Geist Mono を使う文字だけに絞って埋め込んでいる。どれも SIL Open Font License 1.1（`site/fonts/OFL-*.txt`）。

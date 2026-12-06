@@ -1,0 +1,799 @@
+{
+ "version": 1,
+ "cats": {
+  "decide": {
+   "ja": "決める",
+   "en": "Decide"
+  },
+  "make": {
+   "ja": "作る",
+   "en": "Make"
+  },
+  "ship": {
+   "ja": "出す",
+   "en": "Ship"
+  },
+  "base": {
+   "ja": "土台",
+   "en": "Base"
+  }
+ },
+ "you": {
+  "choose": {
+   "ja": "あなたが選ぶ",
+   "en": "You choose"
+  },
+  "approve": {
+   "ja": "あなたが承認する",
+   "en": "You approve"
+  },
+  "ok": {
+   "ja": "あなたが OK を出す",
+   "en": "You give the OK"
+  }
+ },
+ "repo": {
+  "name": {
+   "ja": "リポジトリ",
+   "en": "Repository"
+  },
+  "desc": {
+   "ja": "ユーザーが README 付きで作り、作業用ブランチで進める。最初のコミットで CLAUDE.md・フック・検査・Issue のテンプレートを入れる。枠の中のものはすべてここに残る。",
+   "en": "You create it with a README; work happens on a branch. The first commit adds CLAUDE.md, the hook, checks and issue templates. Everything inside the frame lives here."
+  },
+  "files": [
+   {
+    "path": "references/setup.md",
+    "note": {
+     "ja": "「リポジトリとブランチ」「最初に入れるファイル」",
+     "en": "Repo, branches, first files"
+    }
+   },
+   {
+    "path": "assets/CLAUDE.md.template",
+    "note": {
+     "ja": "CLAUDE.md のひな形",
+     "en": "CLAUDE.md template"
+    }
+   },
+   {
+    "path": "references/security.md",
+    "note": {
+     "ja": "GitHub の設定",
+     "en": "GitHub settings"
+    }
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "PROFILE",
+   "cat": "base",
+   "col": 2,
+   "row": 0,
+   "you": null,
+   "name": {
+    "ja": "利用者の設定",
+    "en": "User profile"
+   },
+   "desc": {
+    "ja": "コミットの作者・帰属表示・シェル・手持ちの端末など、人ごとに違う値。作業の最初に読み、無ければ要る分だけ聞く。",
+    "en": "Values that differ per person: commit author, attribution, shell, devices. Read first; if missing, Claude asks only what it needs."
+   },
+   "files": [
+    {
+     "path": "profile.example.md",
+     "note": {
+      "ja": "書き方の見本。profile.md として手元に置く（リポジトリに入れない）",
+      "en": "Example; copy it to profile.md and keep it local (never committed)"
+     }
+    },
+    {
+     "path": "SKILL.md",
+     "note": {
+      "ja": "0 章「利用者の設定」",
+      "en": "Ch. 0, user profile"
+     }
+    }
+   ]
+  },
+  {
+   "id": "WORK",
+   "cat": "base",
+   "col": 0,
+   "row": 1,
+   "you": null,
+   "name": {
+    "ja": "作業",
+    "en": "Task"
+   },
+   "desc": {
+    "ja": "最初に種類を見分ける（新規作成・機能追加・不具合修正・小さな変更・作りの見直しなど）。既存のリポジトリでは、始める前にテスト・開いている Issue・進行中の計画書を見る。",
+    "en": "First identify the kind of work (new app, feature, bug fix, small change, refactor…). In an existing repo, run the tests and check open issues and unfinished plans before starting."
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "note": {
+      "ja": "0 章「作業の種類を見分ける」",
+      "en": "Ch. 0, kinds of work"
+     }
+    },
+    {
+     "path": "references/setup.md",
+     "note": {
+      "ja": "「作業前に既存のテストを通す」「作業前に開いている Issue を見る」",
+      "en": "Run tests first; check open issues"
+     }
+    },
+    {
+     "path": "references/debug.md",
+     "note": {
+      "ja": "不具合修正の進め方",
+      "en": "Bug-fix procedure"
+     }
+    }
+   ]
+  },
+  {
+   "id": "FLOW",
+   "cat": "decide",
+   "col": 1,
+   "row": 1,
+   "you": "choose",
+   "name": {
+    "ja": "動線の案",
+    "en": "Flow options"
+   },
+   "desc": {
+    "ja": "画面の並びと、主な仕事までの手数が違う案を 2〜3 つ、遷移図つきで見せて選んでもらう。",
+    "en": "Two or three options that differ in screen order and steps to the main job, shown with a screen map."
+   },
+   "files": [
+    {
+     "path": "references/spec.md",
+     "note": {
+      "ja": "「機能と動線の案を出して選んでもらう」",
+      "en": "Feature and flow options"
+     }
+    }
+   ]
+  },
+  {
+   "id": "DESIGN",
+   "cat": "decide",
+   "col": 1,
+   "row": 2,
+   "you": "choose",
+   "name": {
+    "ja": "デザイン案",
+    "en": "Design options"
+   },
+   "desc": {
+    "ja": "題材から配色・書体・配置を選んだ 3 案を、実際の画面の大きさの撮影と録画で見せる。",
+    "en": "Three directions drawn from the subject, shown as real-size screenshots and recordings."
+   },
+   "files": [
+    {
+     "path": "references/design.md",
+     "note": {
+      "ja": "題材・ありがちな見た目・書体・表現の強さ",
+      "en": "Subject, generic looks, type, intensity"
+     }
+    },
+    {
+     "path": "references/spec.md",
+     "note": {
+      "ja": "「デザイン案を 3 つ出して選んでもらう」",
+      "en": "Three design options"
+     }
+    },
+    {
+     "path": "assets/check-web.mjs",
+     "note": {
+      "ja": "撮影と画面の自動検査",
+      "en": "Screenshots and automated checks"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ICON",
+   "cat": "decide",
+   "col": 1,
+   "row": 3,
+   "you": "choose",
+   "name": {
+    "ja": "アイコン案",
+    "en": "Icon options"
+   },
+   "desc": {
+    "ja": "デザイン案と一緒に 3 案。ホーム画面の実寸で、明るい壁紙と暗い壁紙に並べて見分けられるかを確かめる。",
+    "en": "Three options alongside the designs, checked at home-screen size on light and dark wallpapers."
+   },
+   "files": [
+    {
+     "path": "references/design.md",
+     "note": {
+      "ja": "「アイコン」",
+      "en": "Icons"
+     }
+    }
+   ]
+  },
+  {
+   "id": "SPEC",
+   "cat": "decide",
+   "col": 2,
+   "row": 1,
+   "you": "approve",
+   "name": {
+    "ja": "仕様書",
+    "en": "Spec"
+   },
+   "desc": {
+    "ja": "目的・やらないこと・画面・データ・技術・完了の条件・置いた仮定。承認をもらうまで作らない。",
+    "en": "Purpose, non-goals, screens, data, stack, done criteria and assumptions. Nothing is built before approval."
+   },
+   "files": [
+    {
+     "path": "references/spec.md",
+     "note": {
+      "ja": "インタビューと「仕様書にまとめて合意する」",
+      "en": "Interview and agreeing on the spec"
+     }
+    },
+    {
+     "path": "references/stack.md",
+     "note": {
+      "ja": "技術の候補の絞り方",
+      "en": "Choosing the stack"
+     }
+    },
+    {
+     "path": "SKILL.md",
+     "note": {
+      "ja": "1 章「仕様を決める」",
+      "en": "Ch. 1, deciding the spec"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CRITERION",
+   "cat": "decide",
+   "col": 2,
+   "row": 2,
+   "you": null,
+   "name": {
+    "ja": "完了の条件",
+    "en": "Done criteria"
+   },
+   "desc": {
+    "ja": "外から確かめられる形で書く。どの条件も計画のどれかの作業で確かめ、リリース前に合否を見せる。",
+    "en": "Written so they can be checked from outside. Each is verified by a planned task; results are shown before release."
+   },
+   "files": [
+    {
+     "path": "references/spec.md",
+     "note": {
+      "ja": "「完了の条件と確かめ方」",
+      "en": "Done criteria and how to check"
+     }
+    },
+    {
+     "path": "references/review.md",
+     "note": {
+      "ja": "「リリース前の確認を受ける」",
+      "en": "Pre-release review"
+     }
+    }
+   ]
+  },
+  {
+   "id": "PLAN",
+   "cat": "make",
+   "col": 3,
+   "row": 1,
+   "you": null,
+   "name": {
+    "ja": "計画書",
+    "en": "Plan"
+   },
+   "desc": {
+    "ja": "ファイル構成・作業の一覧・確かめるコマンドまで書く。見出しの下に状態（進行中・完了・中止）を書く。",
+    "en": "Files, tasks and the commands that check them. A status line (in progress, done, stopped) sits under the title."
+   },
+   "files": [
+    {
+     "path": "references/plan.md",
+     "note": {
+      "ja": "書き方とひな形・状態の行",
+      "en": "Format, template, status line"
+     }
+    },
+    {
+     "path": "SKILL.md",
+     "note": {
+      "ja": "2 章",
+      "en": "Ch. 2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TASK",
+   "cat": "make",
+   "col": 3,
+   "row": 2,
+   "you": null,
+   "name": {
+    "ja": "作業の単位",
+    "en": "Plan task"
+   },
+   "desc": {
+    "ja": "縦に切った最小の単位。互いに独立なものは「並行可」にして、サブエージェントに任せられる。",
+    "en": "The smallest vertical slice. Independent ones are marked parallel and can go to subagents."
+   },
+   "files": [
+    {
+     "path": "references/plan.md",
+     "note": {
+      "ja": "「作業の切り方」「作りの見直し」",
+      "en": "Slicing tasks; refactoring"
+     }
+    },
+    {
+     "path": "SKILL.md",
+     "note": {
+      "ja": "3 章「並行して進める」",
+      "en": "Ch. 3, working in parallel"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TEST",
+   "cat": "make",
+   "col": 3,
+   "row": 3,
+   "you": null,
+   "name": {
+    "ja": "テスト",
+    "en": "Test"
+   },
+   "desc": {
+    "ja": "作業ごとに失敗するテストを先に書く。期待値はコードと別の出典から。緩めて通さない。",
+    "en": "A failing test first for every task, with expected values from a source other than the code. Never loosened to pass."
+   },
+   "files": [
+    {
+     "path": "references/testing.md",
+     "note": {
+      "ja": "「テストを先に書く」",
+      "en": "Test first"
+     }
+    }
+   ]
+  },
+  {
+   "id": "COMMIT",
+   "cat": "make",
+   "col": 3,
+   "row": 4,
+   "you": null,
+   "name": {
+    "ja": "コミット",
+    "en": "Commit"
+   },
+   "desc": {
+    "ja": "作業 1 つにコミット 1 つ。強制の push や reset --hard など、取り消しにくい git の操作の主なものはフックが止める。",
+    "en": "One commit per task. A hook stops the common irreversible git operations, such as force pushes and reset --hard."
+   },
+   "files": [
+    {
+     "path": "references/setup.md",
+     "note": {
+      "ja": "「Git の決まり」",
+      "en": "Git rules"
+     }
+    },
+    {
+     "path": "assets/block-dangerous-git.sh",
+     "note": {
+      "ja": "危ない git の操作を止めるフック",
+      "en": "Hook that blocks risky git"
+     }
+    },
+    {
+     "path": "assets/claude-settings.json",
+     "note": {
+      "ja": "フックの登録",
+      "en": "Hook registration"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ISSUE",
+   "cat": "ship",
+   "col": 4,
+   "row": 1,
+   "you": null,
+   "name": {
+    "ja": "Issue",
+    "en": "Issue"
+   },
+   "desc": {
+    "ja": "範囲外で気づいたこと・不具合・未確認の項目を起票する。作業を始めるとき、今回と重なるものだけを伝える。",
+    "en": "Out-of-scope findings, bugs and unverified items. When work starts, only the overlapping ones are raised."
+   },
+   "files": [
+    {
+     "path": "assets/ISSUE_TEMPLATE/",
+     "note": {
+      "ja": "不具合・改善のテンプレート",
+      "en": "Bug and improvement templates"
+     }
+    },
+    {
+     "path": "references/setup.md",
+     "note": {
+      "ja": "ラベルと「作業前に開いている Issue を見る」",
+      "en": "Labels; checking open issues"
+     }
+    },
+    {
+     "path": "references/testing.md",
+     "note": {
+      "ja": "「要確認」の Issue",
+      "en": "Needs-check issues"
+     }
+    }
+   ]
+  },
+  {
+   "id": "PR",
+   "cat": "ship",
+   "col": 4,
+   "row": 2,
+   "you": "ok",
+   "name": {
+    "ja": "PR",
+    "en": "Pull request"
+   },
+   "desc": {
+    "ja": "経緯を知らないレビュー役に見せ、採用しなかった指摘も理由つきで残す。OK をもらってからマージする。",
+    "en": "Reviewed by someone without the backstory; rejected findings are kept with reasons. Merged only after your OK."
+   },
+   "files": [
+    {
+     "path": "references/review.md",
+     "note": {
+      "ja": "レビュー・リリース前の確認",
+      "en": "Review and pre-release check"
+     }
+    },
+    {
+     "path": "SKILL.md",
+     "note": {
+      "ja": "4 章",
+      "en": "Ch. 4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CHECK",
+   "cat": "ship",
+   "col": 4,
+   "row": 3,
+   "you": null,
+   "name": {
+    "ja": "検査結果",
+    "en": "Check results"
+   },
+   "desc": {
+    "ja": "全テスト・秘密情報の漏れ・依存の脆弱性・画面の自動検査。独立なものは同時に走らせる。",
+    "en": "All tests, leaked secrets, vulnerable dependencies and screen checks, run in parallel where independent."
+   },
+   "files": [
+    {
+     "path": "references/testing.md",
+     "note": {
+      "ja": "「検証の項目」",
+      "en": "What to verify"
+     }
+    },
+    {
+     "path": "assets/check-leaks.py",
+     "note": {
+      "ja": "漏れの検査",
+      "en": "Leak check"
+     }
+    },
+    {
+     "path": "assets/workflows/security.yml",
+     "note": {
+      "ja": "CI の漏れ・脆弱性の検査",
+      "en": "CI leak and vulnerability checks"
+     }
+    },
+    {
+     "path": "references/security.md",
+     "note": {
+      "ja": "セキュリティの確認",
+      "en": "Security review"
+     }
+    }
+   ]
+  },
+  {
+   "id": "RELEASE",
+   "cat": "ship",
+   "col": 4,
+   "row": 4,
+   "you": null,
+   "name": {
+    "ja": "Release",
+    "en": "Release"
+   },
+   "desc": {
+    "ja": "版番号を上げた PR をマージすると CI が作る（非公開のリポジトリは、マージの後にタグを push して作る）。成果物が付いたことを確かめてから報告する。",
+    "en": "Merging a version bump makes CI build it (private repos release on a tag push after the merge). Reported only after the assets are confirmed."
+   },
+   "files": [
+    {
+     "path": "references/release.md",
+     "note": {
+      "ja": "鍵の登録・workflow・手順",
+      "en": "Keys, workflow, steps"
+     }
+    },
+    {
+     "path": "references/android.md",
+     "note": {
+      "ja": "APK と実機",
+      "en": "APK and devices"
+     }
+    },
+    {
+     "path": "references/web.md",
+     "note": {
+      "ja": "Web の版と公開",
+      "en": "Web versions and publishing"
+     }
+    },
+    {
+     "path": "references/desktop-cli.md",
+     "note": {
+      "ja": "デスクトップ・CLI の配布",
+      "en": "Desktop and CLI distribution"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TERM",
+   "cat": "base",
+   "col": 0,
+   "row": 2,
+   "you": null,
+   "name": {
+    "ja": "用語集",
+    "en": "Glossary"
+   },
+   "desc": {
+    "ja": "題材の言葉の意味を 1〜2 行ずつ。コードの名前もこの言葉にそろえる。",
+    "en": "One or two lines per domain word. Code names follow it."
+   },
+   "files": [
+    {
+     "path": "references/setup.md",
+     "note": {
+      "ja": "「決めたことを残す」",
+      "en": "Recording decisions"
+     }
+    }
+   ]
+  },
+  {
+   "id": "DECISION",
+   "cat": "base",
+   "col": 0,
+   "row": 5,
+   "you": null,
+   "name": {
+    "ja": "判断の記録",
+    "en": "Decision record"
+   },
+   "desc": {
+    "ja": "後から変えにくく、理由が要り、本当に別の案があった判断だけを 1 段落で残す。",
+    "en": "Only decisions that are costly to reverse, need a reason, and had a real alternative — one paragraph each."
+   },
+   "files": [
+    {
+     "path": "references/setup.md",
+     "note": {
+      "ja": "「決めたことを残す」",
+      "en": "Recording decisions"
+     }
+    },
+    {
+     "path": "references/plan.md",
+     "note": {
+      "ja": "「作りの見直し」",
+      "en": "Refactoring"
+     }
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "PROFILE",
+   "to": "WORK",
+   "label": {
+    "ja": "既定の値を渡す",
+    "en": "supplies defaults"
+   }
+  },
+  {
+   "from": "WORK",
+   "to": "FLOW",
+   "label": {
+    "ja": "見比べる",
+    "en": "compares"
+   }
+  },
+  {
+   "from": "FLOW",
+   "to": "DESIGN",
+   "label": {
+    "ja": "その上で",
+    "en": "then"
+   }
+  },
+  {
+   "from": "DESIGN",
+   "to": "ICON",
+   "label": {
+    "ja": "一緒に",
+    "en": "together"
+   }
+  },
+  {
+   "from": "FLOW",
+   "to": "SPEC",
+   "label": {
+    "ja": "案を書く",
+    "en": "written in"
+   }
+  },
+  {
+   "from": "DESIGN",
+   "to": "SPEC",
+   "label": {
+    "ja": "",
+    "en": ""
+   },
+   "route": "straight"
+  },
+  {
+   "from": "SPEC",
+   "to": "CRITERION",
+   "label": {
+    "ja": "持つ",
+    "en": "has"
+   }
+  },
+  {
+   "from": "SPEC",
+   "to": "PLAN",
+   "label": {
+    "ja": "元にする",
+    "en": "is based on"
+   }
+  },
+  {
+   "from": "PLAN",
+   "to": "TASK",
+   "label": {
+    "ja": "分ける",
+    "en": "splits into"
+   }
+  },
+  {
+   "from": "CRITERION",
+   "to": "TASK",
+   "label": {
+    "ja": "確かめる",
+    "en": "checked by"
+   }
+  },
+  {
+   "from": "TASK",
+   "to": "TEST",
+   "label": {
+    "ja": "先に書く",
+    "en": "test first"
+   }
+  },
+  {
+   "from": "TEST",
+   "to": "COMMIT",
+   "label": {
+    "ja": "通ったら",
+    "en": "when green"
+   }
+  },
+  {
+   "from": "PR",
+   "to": "COMMIT",
+   "label": {
+    "ja": "含む",
+    "en": "contains"
+   },
+   "route": "straight"
+  },
+  {
+   "from": "PR",
+   "to": "CHECK",
+   "label": {
+    "ja": "通す",
+    "en": "must pass"
+   }
+  },
+  {
+   "from": "CHECK",
+   "to": "RELEASE",
+   "label": {
+    "ja": "マージで作る",
+    "en": "merge builds it"
+   }
+  },
+  {
+   "from": "PR",
+   "to": "ISSUE",
+   "label": {
+    "ja": "Fixes で閉じる",
+    "en": "closes with Fixes"
+   }
+  },
+  {
+   "from": "WORK",
+   "to": "PLAN",
+   "label": {
+    "ja": "進行中を確かめる",
+    "en": "resumes in-progress"
+   },
+   "bend": 1
+  },
+  {
+   "from": "WORK",
+   "to": "ISSUE",
+   "label": {
+    "ja": "始める前に見る",
+    "en": "checks before starting"
+   },
+   "bend": 2
+  },
+  {
+   "from": "WORK",
+   "to": "TERM",
+   "label": {
+    "ja": "始める前に読む",
+    "en": "reads first"
+   }
+  },
+  {
+   "from": "TASK",
+   "to": "DECISION",
+   "label": {
+    "ja": "理由を残す",
+    "en": "records why"
+   },
+   "route": "straight"
+  }
+ ]
+}

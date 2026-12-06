@@ -2,15 +2,29 @@
 
 - 地は墨（ダーク）と生成り（ライト）、罫は細い 1 本、角は小さく、影・光・グラデーションは使わない
 - ライムは「利用者の出番」だけに使う（紹介ページと同じ意味）
-- 書体は埋め込まず、閲覧する端末の書体で描く
+- 書体は紹介ページと同じ M PLUS 1 と Geist Mono を、図で使う文字だけに絞って埋め込む（fontTools と brotli が要る）
+- ER 図は site/assets/er.json から作り、紹介ページで使う配置（site/assets/er-layout.json）も書き出す
 """
 
+import base64
+import io
+import json
+import re
+import sys
+from html import unescape
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from site_fonts import source  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "images"
-WEIGHT = {400: 400, 500: 400, 600: 600, 700: 700, 800: 700, 900: 700}
+WEIGHT = {400: 400, 500: 500, 600: 600, 700: 700, 800: 700, 900: 700}
 
 THEMES = {
     "dark": {
@@ -41,8 +55,43 @@ THEMES = {
     },
 }
 
-SANS = "'Segoe UI','Yu Gothic UI','Hiragino Sans','Noto Sans JP',system-ui,sans-serif"
-MONO = "Consolas,'SF Mono',Menlo,ui-monospace,monospace"
+SANS = "adw-sans,'Yu Gothic UI','Hiragino Sans','Noto Sans JP',system-ui,sans-serif"
+MONO = "adw-mono,Consolas,'SF Mono',Menlo,ui-monospace,monospace"
+FONTS = {
+    "adw-sans": ("mplus1/MPLUS1%5Bwght%5D.ttf", {"wght": (400, 700)}),
+    "adw-mono": ("geistmono/GeistMono%5Bwght%5D.ttf", None),
+}
+_font_cache = {}
+
+
+def fontface(body):
+    chars = set()
+    for m in re.findall(r">([^<>]+)<", body):
+        chars |= set(unescape(m))
+    chars = "".join(sorted(c for c in chars if not c.isspace())) + " "
+    css = []
+    for family, (rel, axes) in FONTS.items():
+        key = (family, chars)
+        if key not in _font_cache:
+            font = TTFont(source(rel), recalcTimestamp=False)
+            if axes:
+                font = instancer.instantiateVariableFont(font, axes)
+            opts = subset.Options()
+            opts.flavor = "woff2"
+            opts.layout_features = ["kern", "palt"]
+            sub = subset.Subsetter(opts)
+            sub.populate(text=chars)
+            sub.subset(font)
+            buf = io.BytesIO()
+            font.flavor = "woff2"
+            font.save(buf)
+            _font_cache[key] = base64.b64encode(buf.getvalue()).decode()
+        lo, hi = axes["wght"] if axes else (100, 900)
+        css.append(
+            f"@font-face{{font-family:{family};font-weight:{lo} {hi};"
+            f"src:url(data:font/woff2;base64,{_font_cache[key]}) format('woff2')}}"
+        )
+    return "<defs><style>" + "".join(css) + "</style></defs>"
 
 
 def text(x, y, s, size, fill, weight=400, anchor="start", family=SANS, extra=""):
@@ -52,7 +101,7 @@ def text(x, y, s, size, fill, weight=400, anchor="start", family=SANS, extra="")
 def svg(w, h, t, body):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">'
-        f'<rect width="{w}" height="{h}" rx="10" fill="{t["bg"]}"/>{body}</svg>'
+        f'{fontface(body)}<rect width="{w}" height="{h}" rx="10" fill="{t["bg"]}"/>{body}</svg>'
     )
 
 
@@ -205,9 +254,145 @@ def m365(t):
     return svg(w, h, t, "".join(b))
 
 
+def hero(t):
+    w, h = 960, 360
+    b = [
+        f'<rect x="40" y="38" width="10" height="10" fill="{t["accent"]}"/>',
+        text(62, 48, "app-dev-workflow", 14, t["ink"], 500, family=MONO),
+        text(w - 40, 48, "Claude のための Agent Skill", 14, t["sub"], 500, "end"),
+        text(36, 160, "作りたい、と", 76, t["ink"], 700, extra='letter-spacing="-1.5"'),
+        text(36, 252, "言うだけ。", 76, t["ink"], 700, extra='letter-spacing="-1.5"'),
+        rule(40, 290, w - 80, t),
+        text(40, 322, "聞き取りから仕様、デザイン、テスト、レビュー、リリースまで。", 15, t["sub"], 500),
+        text(40, 344, "Claude がアプリ作りを最後まで進め、確かめた結果を残します。", 15, t["sub"], 500),
+    ]
+    return svg(w, h, t, "".join(b))
+
+
+ER_JSON = ROOT / "site" / "assets" / "er.json"
+ER_LAYOUT = ROOT / "site" / "assets" / "er-layout.json"
+ER = {"w": 1120, "x0": 105, "dx": 224, "rows": [150, 340, 440, 540, 640, 740], "bw": 150, "bh": 56,
+      "frame": [24, 196, 1072, 596], "h": 820}
+
+
+def er_boxes(data):
+    out = {}
+    for nd in data["nodes"]:
+        cx = ER["x0"] + nd["col"] * ER["dx"]
+        cy = ER["rows"][nd["row"]]
+        out[nd["id"]] = {"x": cx - ER["bw"] / 2, "y": cy - ER["bh"] / 2, "w": ER["bw"], "h": ER["bh"], "cx": cx, "cy": cy,
+                         "col": nd["col"], "row": nd["row"]}
+    return out
+
+
+def cubic(p0, p1, p2, p3, s=0.5):
+    u = 1 - s
+    return tuple(u ** 3 * a + 3 * u * u * s * b + 3 * u * s * s * c + s ** 3 * d for a, b, c, d in zip(p0, p1, p2, p3))
+
+
+def clip(box, toward):
+    dx, dy = toward[0] - box["cx"], toward[1] - box["cy"]
+    sx = (box["w"] / 2) / abs(dx) if dx else float("inf")
+    sy = (box["h"] / 2) / abs(dy) if dy else float("inf")
+    s = min(sx, sy)
+    return box["cx"] + dx * s, box["cy"] + dy * s
+
+
+def er_edge(a, b, e):
+    bend = e.get("bend", 0)
+    r = lambda v: round(v, 1)
+    if e.get("route") == "straight":
+        p0, p3 = clip(a, (b["cx"], b["cy"])), clip(b, (a["cx"], a["cy"]))
+        return f"M{r(p0[0])},{r(p0[1])} L{r(p3[0])},{r(p3[1])}", ((p0[0] + p3[0]) / 2, (p0[1] + p3[1]) / 2)
+    if a["col"] == b["col"]:
+        if not bend:
+            top, bot = (a, b) if a["cy"] < b["cy"] else (b, a)
+            p0, p3 = (top["cx"], top["y"] + top["h"]), (bot["cx"], bot["y"])
+            return f"M{r(p0[0])},{r(p0[1])} L{r(p3[0])},{r(p3[1])}", ((p0[0] + p3[0]) / 2, (p0[1] + p3[1]) / 2)
+        side = 1 if a["col"] >= 2 else -1
+        off = side * (34 + 26 * bend)
+        p0 = (a["cx"] + side * a["w"] / 2, a["cy"])
+        p3 = (b["cx"] + side * b["w"] / 2, b["cy"])
+        p1, p2 = (p0[0] + off, p0[1]), (p3[0] + off, p3[1])
+    elif a["row"] == b["row"]:
+        if not bend:
+            left, right = (a, b) if a["cx"] < b["cx"] else (b, a)
+            p0, p3 = (left["cx"] + left["w"] / 2, left["cy"]), (right["cx"] - right["w"] / 2, right["cy"])
+            return f"M{r(p0[0])},{r(p0[1])} L{r(p3[0])},{r(p3[1])}", ((p0[0] + p3[0]) / 2, (p0[1] + p3[1]) / 2)
+        lift = 52 + 36 * bend
+        p0 = (a["cx"] + 24 * (bend - 1), a["y"])
+        p3 = (b["cx"], b["y"])
+        p1, p2 = (p0[0], p0[1] - lift), (p3[0], p3[1] - lift)
+    else:
+        dirx = 1 if b["cx"] > a["cx"] else -1
+        diry = 1 if b["cy"] > a["cy"] else -1
+        p0 = (a["cx"] + dirx * a["w"] / 2, a["cy"])
+        p3 = (b["cx"], b["cy"] - diry * b["h"] / 2)
+        k = 0.6 * min(abs(p3[0] - p0[0]), abs(p3[1] - p0[1])) + 20
+        p1, p2 = (p0[0] + dirx * k, p0[1]), (p3[0], p3[1] - diry * k)
+    mid = cubic(p0, p1, p2, p3)
+    d = f"M{r(p0[0])},{r(p0[1])} C{r(p1[0])},{r(p1[1])} {r(p2[0])},{r(p2[1])} {r(p3[0])},{r(p3[1])}"
+    return d, mid
+
+
+def er_layout(data):
+    boxes = er_boxes(data)
+    edges = []
+    for e in data["edges"]:
+        d, (mx, my) = er_edge(boxes[e["from"]], boxes[e["to"]], e)
+        edges.append({"from": e["from"], "to": e["to"], "d": d, "lx": round(mx, 1), "ly": round(my, 1)})
+    fx, fy, fw, fh = ER["frame"]
+    return {"w": ER["w"], "h": ER["h"], "top": 104, "frame": {"x": fx, "y": fy, "w": fw, "h": fh},
+            "nodes": {k: {kk: v[kk] for kk in ("x", "y", "w", "h")} for k, v in boxes.items()}, "edges": edges}
+
+
+def text_w(s, size):
+    return sum(size if ord(c) > 0x2000 else size * 0.56 for c in s)
+
+
+def er(t):
+    data = json.loads(ER_JSON.read_text(encoding="utf-8"))
+    lay = er_layout(data)
+    w, h = lay["w"], lay["h"]
+    b = [head(t, "中身のつながり", "スキルが扱うものと、その関係。箱の上の小さな字は役割、ライムの札はあなたの出番", w)]
+    f = lay["frame"]
+    b.append(f'<rect x="{f["x"]}" y="{f["y"]}" width="{f["w"]}" height="{f["h"]}" rx="10" fill="none" stroke="{t["rule"]}"/>')
+    b.append(text(f["x"] + f["w"] - 20, f["y"] + f["h"] - 18, data["repo"]["name"]["ja"], 13, t["num"], 500, "end"))
+    for e in lay["edges"]:
+        b.append(f'<path d="{e["d"]}" fill="none" stroke="{t["num"]}" stroke-width="1.2"/>')
+    labels = {(e["from"], e["to"]): e["label"]["ja"] for e in data["edges"]}
+    for e in lay["edges"]:
+        s = labels[(e["from"], e["to"])]
+        if not s:
+            continue
+        lw = text_w(s, 13) + 10
+        b.append(f'<rect x="{e["lx"] - lw / 2}" y="{e["ly"] - 11}" width="{lw}" height="22" rx="11" fill="{t["bg"]}"/>')
+        b.append(text(e["lx"], e["ly"] + 4.5, s, 13, t["sub"], 400, "middle"))
+    for nd in data["nodes"]:
+        bx = lay["nodes"][nd["id"]]
+        b.append(f'<rect x="{bx["x"]}" y="{bx["y"]}" width="{bx["w"]}" height="{bx["h"]}" rx="6" fill="{t["card"]}" stroke="{t["rule"]}"/>')
+        b.append(text(bx["x"] + 14, bx["y"] + 20, data["cats"][nd["cat"]]["ja"], 11, t["num"], 500))
+        b.append(text(bx["x"] + 14, bx["y"] + 43, nd["name"]["ja"], 16, t["ink"], 700))
+        if nd["you"]:
+            s = data["you"][nd["you"]]["ja"].replace("あなたが", "")
+            pw = text_w(s, 11) + 14
+            px = bx["x"] + bx["w"] - pw - 8
+            b.append(f'<rect x="{px}" y="{bx["y"] + 8}" width="{pw}" height="18" rx="9" fill="{t["accent"]}"/>')
+            b.append(text(px + pw / 2, bx["y"] + 21, s, 11, t["accent_ink"], 700, "middle"))
+    return svg(w, h, t, "".join(b))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("flow", flow), ("gates", gates), ("m365", m365)):
+    layout = json.dumps(er_layout(json.loads(ER_JSON.read_text(encoding="utf-8"))), ensure_ascii=False, indent=1) + "\n"
+    if "--check" in sys.argv:
+        if ER_LAYOUT.read_text(encoding="utf-8").replace("\r\n", "\n") != layout:
+            print("NG: site/assets/er-layout.json is stale (run scripts/make_diagrams.py)")
+            sys.exit(1)
+        print("OK: er-layout.json is up to date")
+        return
+    ER_LAYOUT.write_text(layout, encoding="utf-8", newline="\n")
+    for name, fn in (("hero", hero), ("er", er), ("flow", flow), ("gates", gates), ("m365", m365)):
         for theme, t in THEMES.items():
             (OUT / f"{name}-{theme}.svg").write_text(fn(t), encoding="utf-8")
     print(f"wrote {OUT}")

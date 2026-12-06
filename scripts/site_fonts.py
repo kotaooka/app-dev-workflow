@@ -1,4 +1,5 @@
 import io
+import json
 import re
 import sys
 import urllib.request
@@ -17,7 +18,7 @@ SOURCES = {
     "geist.woff2": ("geist/Geist%5Bwght%5D.ttf", None),
     "geist-mono.woff2": ("geistmono/GeistMono%5Bwght%5D.ttf", None),
 }
-LATIN = "".join(chr(c) for c in range(0x20, 0x7F)) + "’“”–—…·→"
+LATIN = "".join(chr(c) for c in range(0x20, 0x7F)) + "’“”–—…·→←"
 
 
 def strings(lang):
@@ -26,9 +27,26 @@ def strings(lang):
     return [re.sub(r"<[^>]+>", "", m) for m in re.findall(r':\s*"((?:[^"\\]|\\.)*)"', block)]
 
 
+def er_strings(lang):
+    out = []
+
+    def walk(v):
+        if isinstance(v, dict):
+            if lang in v and isinstance(v[lang], str):
+                out.append(v[lang])
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+
+    walk(json.loads((ROOT / "site" / "assets" / "er.json").read_text(encoding="utf-8")))
+    return out
+
+
 def wanted(name):
     if name.startswith("mplus"):
-        return set("".join(strings("ja"))) | set(LATIN) | set("0123456789/")
+        return set("".join(strings("ja") + er_strings("ja"))) | set(LATIN) | set("0123456789/（）")
     return set(LATIN)
 
 

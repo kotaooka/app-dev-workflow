@@ -45,6 +45,7 @@ try {
     <a href="#flow" data-i18n="nav.flow">流れ</a>
     <a href="#outputs" data-i18n="nav.outputs">成果物</a>
     <a href="#designs" data-i18n="nav.designs">デザイン案</a>
+    <a href="#map" data-i18n="nav.map">中身</a>
     <a href="#install" data-i18n="nav.install">入手</a>
   </nav>
   <div class="tools">
@@ -236,6 +237,20 @@ try {
         </dl>
       </div>
       </div>
+    </div>
+  </section>
+
+  <section class="map" id="map">
+    <div class="designs-head">
+      <h2 class="sec-title" data-i18n="map.title">中身は、つながっている。</h2>
+      <p class="designs-note" data-i18n="map.note">スキルが扱うものと、その関係です。箱を選ぶと、つながりと、それを受け持つファイルが出ます。</p>
+    </div>
+    <div class="map-board">
+      <div class="map-scroll">
+        <svg id="er" class="er" viewBox="0 104 1120 716" role="group" aria-label="スキルが扱うものの関係図" data-i18n-label="map.label"></svg>
+      </div>
+      <p class="sr" id="er-status" aria-live="polite"></p>
+      <aside class="map-panel" id="er-panel"></aside>
     </div>
   </section>
 

@@ -1,4 +1,5 @@
 import { STRINGS, pickLang } from "./i18n.js";
+import { initER } from "./er.js";
 
 const root = document.documentElement;
 const motion = root.classList.contains("motion");
@@ -93,11 +94,14 @@ if (root.dataset.theme === "light") updateShot();
 let lang = pickLang(store("adw-lang"), navigator.languages);
 applyLang(lang);
 delete root.dataset.pending;
+let renderER = () => {};
+initER(STRINGS, () => lang).then((r) => (renderER = r));
 
 document.getElementById("lang").addEventListener("click", () => {
   lang = lang === "ja" ? "en" : "ja";
   store("adw-lang", lang);
   applyLang(lang);
+  renderER();
 });
 
 document.getElementById("theme").addEventListener("click", () => {
@@ -152,7 +156,7 @@ if ("IntersectionObserver" in window) {
 
 document.querySelectorAll(".matrix i").forEach((c, k) => c.style.setProperty("--k", k));
 if (motion) {
-  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .designs-note, .shot, .picks, .way, .usage");
+  const targets = document.querySelectorAll(".say, .sec-title, .steps li, .plate, .designs-note, .shot, .picks, .map-board, .way, .usage");
   document.querySelectorAll(".plates, .ways").forEach((g) =>
     [...g.children].forEach((c, i) => c.style.setProperty("--d", `${(i % (g.classList.contains("ways") ? 3 : 2)) * 90}ms`))
   );

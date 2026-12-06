@@ -30,6 +30,7 @@ jobs:
         run: |
           node --test site/tests/i18n.test.mjs
           python scripts/site_fonts.py --check
+          python scripts/make_diagrams.py --check
       - name: Build site
         run: bash scripts/build_site.sh dist/site
       - name: Secrets and personal data
