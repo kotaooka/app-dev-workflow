@@ -34,6 +34,7 @@ jobs:
         run: |
           node --test site/tests/i18n.test.mjs
           python scripts/site_fonts.py --check
+          python scripts/make_diagrams.py --check
       - name: Build
         run: bash scripts/build_site.sh _site
       - uses: actions/configure-pages@v6
