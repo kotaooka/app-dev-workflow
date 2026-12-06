@@ -18,6 +18,7 @@ function html(tag, cls, text) {
 export async function initER(strings, getLang) {
   const svg = document.getElementById("er");
   const panel = document.getElementById("er-panel");
+  const status = document.getElementById("er-status");
   if (!svg || !panel) return () => {};
   let data, lay;
   try {
@@ -63,7 +64,8 @@ export async function initER(strings, getLang) {
     for (const n of data.nodes) {
       const b = lay.nodes[n.id];
       const g = el("g", { class: "er-node", "data-k": n.id, tabindex: "0", role: "button" });
-      g.setAttribute("aria-label", n.name[lang] + (n.you ? `（${data.you[n.you][lang]}）` : ""));
+      const you = n.you ? data.you[n.you][lang] : "";
+      g.setAttribute("aria-label", n.name[lang] + (you ? (lang === "ja" ? `（${you}）` : ` (${you})`) : ""));
       g.append(
         el("rect", { class: "box", x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 }),
         el("text", { class: "cat", x: b.x + 14, y: b.y + 20 }, data.cats[n.cat][lang]),
@@ -73,13 +75,7 @@ export async function initER(strings, getLang) {
       nodeG.append(g);
     }
     svg.append(nodeG, labelG, frame);
-    labelG.querySelectorAll(".er-label").forEach((lg) => {
-      const t = lg.querySelector("text");
-      const w = t.getComputedTextLength() + 12;
-      const r = lg.querySelector("rect");
-      r.setAttribute("x", Number(t.getAttribute("x")) - w / 2);
-      r.setAttribute("width", w);
-    });
+    fitLabels();
     svg.querySelectorAll("[data-k]").forEach((g) => {
       g.addEventListener("click", () => select(g.dataset.k));
       g.addEventListener("keydown", (e) => {
@@ -90,6 +86,16 @@ export async function initER(strings, getLang) {
       });
     });
     select(selected, true);
+  }
+
+  function fitLabels() {
+    svg.querySelectorAll(".er-label").forEach((lg) => {
+      const t = lg.querySelector("text");
+      const w = t.getComputedTextLength() + 12;
+      const r = lg.querySelector("rect");
+      r.setAttribute("x", Number(t.getAttribute("x")) - w / 2);
+      r.setAttribute("width", w);
+    });
   }
 
   function select(k, keep) {
@@ -119,6 +125,7 @@ export async function initER(strings, getLang) {
     const lang = getLang();
     const s = strings[lang];
     panel.replaceChildren();
+    if (status) status.textContent = k ? (k === "REPO" ? data.repo : nodes[k]).name[lang] : "";
     if (!k) {
       const intro = html("div", "er-intro");
       intro.append(html("p", "er-hint", s["map.hint"]));
@@ -147,7 +154,9 @@ export async function initER(strings, getLang) {
         b.type = "button";
         b.addEventListener("click", () => {
           select(other);
-          svg.querySelector(`[data-k="${other}"]`)?.focus({ preventScroll: true });
+          const target = svg.querySelector(`[data-k="${other}"]`);
+          target?.focus({ preventScroll: true });
+          target?.scrollIntoView({ block: "nearest", inline: "center" });
         });
         li.append(b);
         if (e.label[lang]) li.append(html("span", "", e.from === k ? `→ ${e.label[lang]}` : `← ${e.label[lang]}`));
@@ -172,5 +181,6 @@ export async function initER(strings, getLang) {
   }
 
   render();
+  if (document.fonts) document.fonts.ready.then(fitLabels);
   return render;
 }

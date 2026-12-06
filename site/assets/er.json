@@ -82,17 +82,10 @@
    },
    "files": [
     {
-     "path": "profile.md",
-     "note": {
-      "ja": "手元だけに置く（リポジトリに入れない）",
-      "en": "Kept locally, never committed"
-     }
-    },
-    {
      "path": "profile.example.md",
      "note": {
-      "ja": "書き方の見本",
-      "en": "Example"
+      "ja": "書き方の見本。profile.md として手元に置く（リポジトリに入れない）",
+      "en": "Example; copy it to profile.md and keep it local (never committed)"
      }
     },
     {
@@ -394,8 +387,8 @@
     "en": "Commit"
    },
    "desc": {
-    "ja": "作業 1 つにコミット 1 つ。取り消せない git の操作はフックが止める。",
-    "en": "One commit per task. A hook stops irreversible git operations."
+    "ja": "作業 1 つにコミット 1 つ。強制の push や reset --hard など、取り消しにくい git の操作の主なものはフックが止める。",
+    "en": "One commit per task. A hook stops the common irreversible git operations, such as force pushes and reset --hard."
    },
    "files": [
     {
@@ -546,8 +539,8 @@
     "en": "Release"
    },
    "desc": {
-    "ja": "版番号を上げた PR をマージすると CI が作る。成果物が付いたことを確かめてから報告する。",
-    "en": "Merging a version bump makes CI build it. Reported only after the assets are confirmed."
+    "ja": "版番号を上げた PR をマージすると CI が作る（非公開のリポジトリは、マージの後にタグを push して作る）。成果物が付いたことを確かめてから報告する。",
+    "en": "Merging a version bump makes CI build it (private repos release on a tag push after the merge). Reported only after the assets are confirmed."
    },
    "files": [
     {

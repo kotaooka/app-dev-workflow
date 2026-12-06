@@ -73,7 +73,7 @@ def fontface(body):
     for family, (rel, axes) in FONTS.items():
         key = (family, chars)
         if key not in _font_cache:
-            font = TTFont(source(rel))
+            font = TTFont(source(rel), recalcTimestamp=False)
             if axes:
                 font = instancer.instantiateVariableFont(font, axes)
             opts = subset.Options()

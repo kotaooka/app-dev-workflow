@@ -18,7 +18,7 @@ SOURCES = {
     "geist.woff2": ("geist/Geist%5Bwght%5D.ttf", None),
     "geist-mono.woff2": ("geistmono/GeistMono%5Bwght%5D.ttf", None),
 }
-LATIN = "".join(chr(c) for c in range(0x20, 0x7F)) + "’“”–—…·→"
+LATIN = "".join(chr(c) for c in range(0x20, 0x7F)) + "’“”–—…·→←"
 
 
 def strings(lang):
@@ -46,7 +46,7 @@ def er_strings(lang):
 
 def wanted(name):
     if name.startswith("mplus"):
-        return set("".join(strings("ja") + er_strings("ja"))) | set(LATIN) | set("0123456789/（）→←")
+        return set("".join(strings("ja") + er_strings("ja"))) | set(LATIN) | set("0123456789/（）")
     return set(LATIN)
 
 

@@ -1,9 +1,11 @@
+# app-dev-workflow
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
   <img src="docs/images/hero-light.svg" alt="app-dev-workflow — 作りたい、と言うだけ。聞き取りから仕様、デザイン、テスト、レビュー、リリースまで、Claude がアプリ作りを最後まで進め、確かめた結果を残す Agent Skill" width="100%">
 </picture>
 
-**あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけ。** Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
+**「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。** あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけで、ほかは Claude が進める。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
 
 [紹介ページ](https://kotaooka.github.io/app-dev-workflow/) ・ [入手する](#どこからでもすぐに) ・ [最新の Release](https://github.com/kotaooka/app-dev-workflow/releases/latest)
 
@@ -232,3 +234,5 @@ site/                    紹介ページ（GitHub Pages）
 ## ライセンス
 
 [MIT](LICENSE)
+
+README の図（`docs/images/`）と紹介ページには、書体 M PLUS 1・Geist・Geist Mono を使う文字だけに絞って埋め込んでいる。どれも SIL Open Font License 1.1（`site/fonts/OFL-*.txt`）。

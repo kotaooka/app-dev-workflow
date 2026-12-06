@@ -6,6 +6,8 @@ on:
     paths:
       - "site/**"
       - "scripts/build_site.sh"
+      - "scripts/make_diagrams.py"
+      - "scripts/site_fonts.py"
       - "SKILL.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
