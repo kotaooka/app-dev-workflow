@@ -1,6 +1,6 @@
 {
   "name": "app-dev-workflow",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを品質の確認つきで進めるスキル",
   "skills": ["./"],
   "author": {
