@@ -1,13 +1,31 @@
-# app-dev-workflow
+<div align="center">
 
+<h1>app-dev-workflow</h1>
+
+<p><b>「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。</b></p>
+
+<p>
+<a href="https://kotaooka.github.io/app-dev-workflow/"><b>紹介ページ</b></a> ·
+<a href="#どこからでもすぐに"><b>入手する</b></a> ·
+<a href="https://github.com/kotaooka/app-dev-workflow/releases/latest"><b>最新の Release</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/app-dev-workflow/releases/latest"><img src="https://img.shields.io/github/v/release/kotaooka/app-dev-workflow?style=flat&color=D97757" alt="Release"></a>
+<img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757?style=flat" alt="Claude Code plugin">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/app-dev-workflow?style=flat&color=D97757" alt="License"></a>
+</p>
+
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
   <img src="docs/images/hero-light.svg" alt="app-dev-workflow — 作りたい、と言うだけ。聞き取りから仕様、デザイン、テスト、レビュー、リリースまで、Claude がアプリ作りを最後まで進め、確かめた結果を残す Agent Skill" width="100%">
 </picture>
+</p>
 
-**「〜を作りたい」と言うだけで、Claude が聞き取りからリリースまでを、品質の確認つきで進めるための Agent Skill（Claude のスキル）。** あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけで、ほかは Claude が進める。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
+</div>
 
-[紹介ページ](https://kotaooka.github.io/app-dev-workflow/) ・ [入手する](#どこからでもすぐに) ・ [最新の Release](https://github.com/kotaooka/app-dev-workflow/releases/latest)
+あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけで、ほかは Claude が進める。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
 
 > **In English:** An Agent Skill for Claude that takes an app from "I want to build X" to a tested, automatically released product: an interview, an approved spec, design options shown as real screenshots, test-first implementation, checks for leaked secrets and vulnerable dependencies, and CI releases. It covers web, Android (including Fire TV), desktop and CLI apps. The skill and everything it writes are in Japanese. Install in Claude Code with `/plugin marketplace add kotaooka/app-dev-workflow` and `/plugin install app-dev-workflow@app-dev-workflow`.
 
@@ -89,7 +107,6 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 </picture>
 
 `SKILL.md`（約 220 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。README の図は `scripts/make_diagrams.py` で作り、色・組み・書体（M PLUS 1 と Geist Mono を、使う文字だけに絞って埋め込む）を紹介ページ（`site/`）にそろえる。上の関係図は `site/assets/er.json` から作り、紹介ページの動く関係図も同じデータを読む。
-
 
 取り入れた考え方：
 
