@@ -185,7 +185,7 @@ cp profile.example.md profile.md
 bash scripts/build_skill.sh dist/app-dev-workflow.skill --with-profile
 ```
 
-`profile.md` は `.gitignore` に入っていて、このリポジトリには入らない。
+`profile.md` は `.gitignore` に入っていて、このリポジトリには入らない。`zip` コマンドが無い環境（Windows の Git Bash など）では、代わりに Python で `.skill` を作る。
 
 ### 呼び出し方
 

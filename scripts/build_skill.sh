@@ -2,6 +2,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+source "$root/scripts/build_lib.sh"
 out="${1:-$root/dist/app-dev-workflow.skill}"
 with_profile="${2:-}"
 
@@ -25,5 +26,5 @@ fi
 mkdir -p "$(dirname "$out")"
 rm -f "$out"
 out="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
-(cd "$work" && zip -qr "$out" app-dev-workflow)
+make_zip "$work" "$out" app-dev-workflow
 echo "$out"
