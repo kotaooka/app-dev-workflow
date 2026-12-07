@@ -233,6 +233,7 @@ references/release.md    署名鍵の登録、CI とリリースの workflow（�
 references/plan.md       実装計画の書き方とひな形、作りの見直し（リファクタリング）
 references/design.md     画面のデザイン（題材から決める、ありがちな見た目、書体、文言、既存の画面を磨く、使い勝手の点検）
 references/wizard.md     ユーザーの手作業を案内するスクリプトの作り方
+references/parallel.md   サブエージェントに作業を任せるときの決まり
 assets/                  ひな形（CLAUDE.md、Issue テンプレート、.claude/settings.json と git の操作を止めるフック）
 assets/check-web.mjs     Web ツールの自動検査（Playwright）
 assets/check-leaks.py    秘密情報・個人情報の漏れの検査

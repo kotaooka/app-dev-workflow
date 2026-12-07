@@ -1,10 +1,11 @@
 # リポジトリの準備と Git の決まり
 
-SKILL.md の 2 章・5 章の詳細。
+SKILL.md の 2 章・5 章の詳細。既存のリポジトリで作業を始めるときの手順は SKILL.md の 2 章が正で、この中の「作業前に〜」の節は理由と例。
 
 ## リポジトリとブランチ
 
 - リポジトリは Claude が作る（プロジェクトに別の決まりがあればそれに従う）。リポジトリの名前と公開・非公開は、仕様書の合意のときに一緒に確かめる（公開にすると誰でも見られるため、合意の無いまま作らない）。作る前に `gh auth status` でログインを確かめ、ログインしていなければ `gh auth login` をユーザーに頼む（Claude は認証の情報を受け取らない）。同じ名前のリポジトリが既にあれば作らずにユーザーに伝える。作るときは README を付け（`gh repo create <名前> --public --add-readme` など。非公開なら `--private`、説明は `--description`）、main に最初のコミットがある状態にする。空のリポジトリに作業用ブランチを先に push すると、それが既定のブランチになり、main への PR と自動リリースが動かない。作った後は `gh repo clone <owner>/<名前>` で手元に取り、作業用ブランチを切って作業する。`gh` が使えない環境では、作成のコマンドをダブルクリックで動く案内スクリプトにして渡す（`references/wizard.md`）。インタビューやデザインの段で作業ディレクトリに置いた `SPEC.md`・`design/` は、そこへ移して作業用ブランチの最初のコミットに入れる（別に `git init` した履歴は、つながらないので push できない）
+- 作ったら topics を 3〜6 個付ける（`gh repo edit <owner>/<名前> --add-topic android,kotlin,timer`）。種類（`android`・`pwa`・`windows`・`cli`）、主な技術（`kotlin`・`typescript`・`python`）、題材の順に選び、小文字の英数字とハイフンで書く。業務のデータを扱うリポジトリでは、勤め先・取引先・社内のシステムの名前を入れない
 - 新規作成では、最初に自動リリースの仕組み（`references/release.md`）を入れておく。後から入れると署名やバージョンの扱いを作り直すことになる
 
 ## 最初に入れるファイル
@@ -15,7 +16,7 @@ SKILL.md の 2 章・5 章の詳細。
 |---|---|---|
 | `CLAUDE.md` | このリポジトリ固有のこと（確かめ方・README の決まり・コミットの作者・この PC と実機の環境・リリースの情報）。作業の規則はこのスキルが正なので写さず、「app-dev-workflow に従う」と書く | `assets/CLAUDE.md.template` |
 | `.claude/settings.json` | 下のフックの登録。profile の帰属表示が「付けない」ときだけ、`"attribution": {"commit": "", "pr": "", "sessionUrl": false}` も足す（profile がまだ分からないうちは足さない） | `assets/claude-settings.json` |
-| `.claude/hooks/block-dangerous-git.sh` | 取り消せない操作を Claude が実行する前に止めるフック。止めるのは、強制 push、main への push（main にいるときの引数なしの push を含む）、`reset --hard`、`clean -f`、作業中の変更をまとめて捨てる `checkout .`・`restore .`・`checkout -f`、`stash clear`、`gh repo delete`。よく使う書き方を見る簡単な検査で、すべての書き方は止められない | `assets/block-dangerous-git.sh` |
+| `.claude/hooks/block-dangerous-git.sh` | 取り消せない操作を Claude が実行する前に止めるフック。止めるのは、強制 push、main への push（main にいるときの引数なしの push を含む）、`reset --hard`、`clean -f`、作業中の変更をまとめて捨てる `checkout .`・`restore .`・`checkout -f`・`switch -f`（`--discard-changes`）、`stash clear`、`gh repo delete`。よく使う書き方を見る簡単な検査で、すべての書き方は止められない | `assets/block-dangerous-git.sh` |
 | `.gitattributes` | `*.sh text eol=lf`（Windows でもフックの改行を LF に保つ。CRLF になると sh で動かない） | — |
 | `scripts/check-leaks.py` | 秘密情報・個人情報の漏れの検査 | `assets/check-leaks.py` |
 | `.github/workflows/security.yml` | 漏れ（check-leaks・gitleaks）と依存の脆弱性（OSV-Scanner）の検査 | `assets/workflows/security.yml` |
@@ -117,6 +118,13 @@ CLAUDE.md は次のセッションの Claude が最初に読む。環境につ�
 - 一緒に直すのは、ユーザーが頼んだものだけ。頼まれたら計画書と PR の説明に含め、コミットに `Fixes #番号` を付ける
 - 「要確認」の Issue は、確かめられるものを確かめて閉じる（`references/testing.md`）
 - `docs/plans/` に「状態：進行中」の計画書があれば、今回の作業がその続きかどうかをユーザーに確かめる（`references/plan.md`）
+
+## 作業前に topics を見る
+
+既存のリポジトリで作業を始めるときは、topics が付いているかを `gh repo view --json repositoryTopics` で一度見る。小さな変更では見ない。
+
+- 1 つも無ければ、作業に入る前に、README と中身から選んだ候補（選び方は「リポジトリとブランチ」と同じ）を示して、付けるかをユーザーに聞く（例：「topics がありません。`android`・`kotlin`・`timer` を付けますか？」）。付けるのはユーザーが OK したときだけ
+- 断られたら、そのリポジトリの `CLAUDE.md` に「topics は付けない」と書き、次からは聞かない
 
 ## Git の決まり
 

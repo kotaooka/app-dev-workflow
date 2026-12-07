@@ -5,8 +5,6 @@ cmds=$(tr -d '\r\n' | awk '{
   s = substr($0, RSTART, RLENGTH)
   sub(/^"command"[ \t]*:[ \t]*"/, "", s); sub(/"$/, "", s)
   gsub(/\\n/, "\n", s); gsub(/\\t/, " ", s); gsub(/\\"/, "\"", s); gsub(/\\\\/, "\\", s)
-  # 1 文字ずつ読み、コマンドでない部分を消す：引用符の中（行をまたぐ本文も）、コメント、
-  # ヒアドキュメントの中身（コミットメッセージや PR の本文）。引用符・コメントの中や算術式 $(( )) の << は数えない
   n = split(s, L, "\n"); out = ""; q = ""; nd = 0; hd = 0; arith = 0
   for (i = 1; i <= n; i++) {
     line = L[i]
@@ -137,6 +135,12 @@ while IFS= read -r seg; do
         case $a in
           .|./|:/|:/.|'*') block "作業中の変更をまとめて捨てる操作（git $sub $a）" ;;
           -f|--force) [ "$sub" = checkout ] && block "作業中の変更を捨てる切り替え（git checkout $a）" ;;
+        esac
+      done ;;
+    switch)
+      for a in "$@"; do
+        case $a in
+          -f|--force|--discard-changes) block "作業中の変更を捨てる切り替え（git switch $a）" ;;
         esac
       done ;;
     stash)

@@ -162,7 +162,6 @@ function pageChecks() {
 
   out.headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visible).map((h) => Number(h.tagName[1]));
 
-  // rgb() 以外（oklch()・color-mix() の結果の color(srgb ...) など）は、1 点の canvas に塗って読み取る
   const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const parse = (c) => {
     const m = c.match(/^rgba?\(([^)]+)\)$/);
