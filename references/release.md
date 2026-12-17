@@ -89,7 +89,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ## 3. workflow
 
-2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、版を固定して使う。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
+2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、`uses: actions/checkout@<40 桁のコミットの SHA> # v5.1.0` のように、コミットの SHA で固定して版をコメントに書く。タグ（`@v5`）は指す先を後から書き換えられるため、他人のアクションを経た攻撃の入口になる。`git ls-remote` に同じタグの `^{}` の行があれば、その行の SHA（タグが指すコミット）を使う。下の例は読みやすさのためタグで書いているので、写すときに SHA に置き換える。新しい版への更新は Dependabot（`references/security.md` の 2 章）が PR で知らせる。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
 
 ### CI を軽くする
 
@@ -137,6 +137,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test
         run: ./gradlew test --stacktrace
+      - name: Lint
+        run: ./gradlew lintDebug --stacktrace
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
       - name: Check R8

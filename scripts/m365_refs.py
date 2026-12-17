@@ -70,6 +70,11 @@ EDITS = {
             "結果がたまに変わるテストは、確かめた結果を信用できなくし、本当の失敗を見逃す原因になる。",
         ),
         ("直すまでは、そのことを PR に書く", "直すまでは、そのことを報告に書く"),
+        ("期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、PR に書く", "期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、報告に書く"),
+        (
+            '- **Lint** を通す。新規作成では最初のコミットで linter と、PR ごとに走らせる CI のジョブを入れる。規則は各 linter の推奨のまま始める。重複した定義・未使用の変数・未定義の名前など、AI が書いたコードに混じりやすい誤りが既定の規則で見つかる。指摘が残っている間は「できた」としない。規則を外すときは、外す規則と理由を PR に書く\n\n  | 技術 | linter | コマンド |\n  |---|---|---|\n  | Python | ruff | `ruff check .`（`uvx ruff check .`） |\n  | JavaScript・TypeScript | ESLint（`@eslint/js` の recommended。TypeScript は typescript-eslint も） | `npx eslint .` |\n  | Android（Kotlin・Java） | Android Lint | `./gradlew lintDebug` |\n  | PowerShell | PSScriptAnalyzer | `Invoke-ScriptAnalyzer -Path . -Recurse` |\n  | シェルスクリプト | ShellCheck | `shellcheck` に対象の `.sh` を渡す |\n\n',
+            "- **Lint** を通す。Python のコードは、使える環境なら `ruff check .` を通す。重複した定義・未使用の変数・未定義の名前など、AI が書いたコードに混じりやすい誤りが既定の規則で見つかる。指摘が残っている間は「できた」としない。規則を外すときは、外す規則と理由を報告に書く\n",
+        ),
         ("マージするかはリリース前の確認でユーザーに決めてもらう", "渡すかは渡す前の確認で利用者に決めてもらう"),
         (
             "- 表示されるバージョン番号がリリースする番号と一致し、リポジトリへのリンクが開けることを確かめる",
