@@ -21,7 +21,7 @@ class ClaudeSettings(unittest.TestCase):
         self.assertEqual(self.permissions.get("disableBypassPermissionsMode"), "disable")
 
     def test_secret_files_are_not_readable(self):
-        for name in (".env", ".env.local", "release.jks", "upload.keystore"):
+        for name in (".env", ".env.local", ".env.production.local", ".env.production", ".env.development", "release.jks", "upload.keystore"):
             with self.subTest(name=name):
                 self.assertTrue(
                     any(rule.startswith("Read(") and self._matches(rule, name) for rule in self.deny),
@@ -33,8 +33,13 @@ class ClaudeSettings(unittest.TestCase):
             with self.subTest(folder=folder):
                 self.assertIn(f"Read({folder}/**)", self.deny)
 
-    def test_debug_keystore_is_readable(self):
-        self.assertNotIn("Read(**/debug.keystore)", self.deny)
+    def test_env_examples_stay_readable(self):
+        for name in (".env.example", ".env.sample", ".env.template"):
+            with self.subTest(name=name):
+                self.assertFalse(
+                    any(rule.startswith("Read(") and self._matches(rule, name) for rule in self.deny),
+                    f"コミットしてよい {name} まで deny に当たる",
+                )
 
     def test_git_hook_is_kept(self):
         commands = [h["command"] for e in self.data["hooks"]["PreToolUse"] for h in e["hooks"]]
