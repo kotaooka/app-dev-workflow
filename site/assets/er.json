@@ -494,8 +494,8 @@
     "en": "Check results"
    },
    "desc": {
-    "ja": "全テスト・秘密情報の漏れ・依存の脆弱性・画面の自動検査。独立なものは同時に走らせる。",
-    "en": "All tests, leaked secrets, vulnerable dependencies and screen checks, run in parallel where independent."
+    "ja": "全テスト・Lint・秘密情報の漏れ・依存の脆弱性・画面の自動検査。独立なものは同時に走らせる。",
+    "en": "All tests, lint, leaked secrets, vulnerable dependencies and screen checks, run in parallel where independent."
    },
    "files": [
     {
