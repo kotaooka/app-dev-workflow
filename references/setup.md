@@ -15,7 +15,7 @@ SKILL.md の 2 章・5 章の詳細。既存のリポジトリで作業を始め
 | ファイル | 中身 | ひな形 |
 |---|---|---|
 | `CLAUDE.md` | このリポジトリ固有のこと（確かめ方・README の決まり・コミットの作者・この PC と実機の環境・リリースの情報）。作業の規則はこのスキルが正なので写さず、「app-dev-workflow に従う」と書く | `assets/CLAUDE.md.template` |
-| `.claude/settings.json` | 下のフックの登録と、秘密情報のファイル（`.env`・`.env.local`・`.env.production` など・署名鍵・`~/.ssh` など）を Claude に読ませない `permissions.deny` のルール、確認をすべて省くモードを使えなくする `disableBypassPermissionsMode`。deny は Claude のファイルの道具（読む・書く・検索）に効き、Bash の `cat` などにもできる範囲で効くが、スクリプトが自分で開くファイルは止められない（それを止めるサンドボックスは macOS・Linux・WSL2 だけで、Windows の手元では使えない）。コミットしてよい例のファイル（`.env.example` など）は当たらない。ほかの名前で秘密を置くなら、その名前の行を足す。`*.keystore` には Android の共通のデバッグ鍵 `debug.keystore` も当たるが、ビルドで読むのは Gradle なので困らない。そのプロジェクトで Claude が読む必要のあるファイルが deny に当たるなら、その行だけを消す。profile の帰属表示が「付けない」ときだけ、`"attribution": {"commit": "", "pr": "", "sessionUrl": false}` も足す（profile がまだ分からないうちは足さない） | `assets/claude-settings.json` |
+| `.claude/settings.json` | 下のフックの登録と、秘密情報のファイルを Claude に読ませない `permissions.deny` のルール（下の「秘密情報を読ませない設定」）、確認をすべて省くモードを使えなくする `disableBypassPermissionsMode`。profile の帰属表示が「付けない」ときだけ、`"attribution": {"commit": "", "pr": "", "sessionUrl": false}` も足す（profile がまだ分からないうちは足さない） | `assets/claude-settings.json` |
 | `.claude/hooks/block-dangerous-git.sh` | 取り消せない操作を Claude が実行する前に止めるフック。止めるのは、強制 push、main への push（main にいるときの引数なしの push を含む）、`reset --hard`、`clean -f`、作業中の変更をまとめて捨てる `checkout .`・`restore .`・`checkout -f`・`switch -f`（`--discard-changes`）、`stash clear`、`gh repo delete`。よく使う書き方を見る簡単な検査で、すべての書き方は止められない | `assets/block-dangerous-git.sh` |
 | `.gitattributes` | `*.sh text eol=lf`（Windows でもフックの改行を LF に保つ。CRLF になると sh で動かない） | — |
 | `scripts/check-leaks.py` | 秘密情報・個人情報の漏れの検査 | `assets/check-leaks.py` |
@@ -23,6 +23,7 @@ SKILL.md の 2 章・5 章の詳細。既存のリポジトリで作業を始め
 | `.github/dependabot.yml` | 依存と Actions の更新の PR | `references/security.md` の例 |
 | `.gitignore` | `.env`・署名鍵・`local.properties`・`CLAUDE.local.md` を入れる | — |
 | `.github/ISSUE_TEMPLATE/` | 不具合（現象・期待する動き・再現手順・根拠・環境）と改善（困っていること・提案・完了の条件・根拠）のテンプレート | `assets/ISSUE_TEMPLATE/` |
+| linter（設定のファイルが要るものはそれも） | `references/testing.md` の Lint の表から、使う技術に合うものを入れる。公開リポジトリでは PR の CI（`ci.yml`）に Lint の段も入れる。非公開リポジトリでは CI に入れず、PR の前に手元で走らせる。既存のリポジトリに足すときは、元からある指摘の扱いを `references/testing.md` の Lint に従って決める | `references/testing.md` |
 
 あわせて、Issue のラベルを作っておく（既にあれば何もしない）。既存のリポジトリでも、ラベルを付けて起票する前に `gh label list` で確かめ、無ければ作る。
 
@@ -31,6 +32,22 @@ gh label create 不具合 --color d73a4a --force
 gh label create 改善 --color a2eeef --force
 gh label create 要確認 --color fbca04 --force
 ```
+
+### 秘密情報を読ませない設定
+
+`assets/claude-settings.json` の `permissions.deny` は、次のファイルを Claude に読ませない（同じ場所への書き込みも止まる）。
+
+- `check-leaks.py` が秘密とみなすファイル：`.env`・`*.env`・`.env.*`、署名鍵（`*.jks`・`*.keystore`・`*.p12`・`*.pfx`・`id_rsa`・`id_ed25519`）、認証情報のファイル（`credentials.json`・`*service-account*.json`・`keystore.properties`）。あわせて `*.pem`。名前だけの行は、作業フォルダの下のどの深さにも当たり、作業フォルダの外には当たらない
+- 例のファイル（`.env.example`・`.env.sample`・`.env.template`）は `Read(!.env.example)` のような `!` の行で外してある。`!` の行は、同じファイルの中で、それより前にある行からだけ外すので、外す行より後に置く
+- 署名鍵の置き場所 `~/keys`（`references/release.md` と案内スクリプトの既定。リポジトリの外なので、名前の行では守れない）
+- ホームの認証情報：`~/.ssh`・`~/.aws`・`~/.azure`・`~/.kube`・`~/.docker/config.json`・`gcloud`・GnuPG・`gh`・`~/.git-credentials`・`~/.netrc`・`~/.npmrc`・`~/.pypirc`・`~/.gradle/gradle.properties`。`gcloud`・GnuPG・`gh` は Windows では `~/AppData/Roaming/` の下にあるので、両方の行を入れてある
+
+効く範囲と限り：
+
+- Claude のファイルの道具（読む・書く・検索）に効き、Bash の `cat` などにもできる範囲で効く。スクリプトが自分で開くファイルは止められず、PowerShell のコマンドに効くかはドキュメントに無い。それらまで止めるサンドボックスは macOS・Linux・WSL2 だけで、Windows の手元では使えない
+- `*.keystore` には Android の共通のデバッグ鍵 `debug.keystore` も当たるが、ビルドで読むのは Gradle なので困らない
+- ほかの名前・場所に秘密を置くなら、その行を足す。そのプロジェクトで Claude が読む必要のあるファイルが当たるなら、その行だけを消す
+- 入れた後、Claude が Write で `~/keys/deny-check.txt` を作ろうとして、deny で拒否されることを確かめる（Windows での `~` の扱いはドキュメントに無いため）。作れてしまったら消して、Claude Code を開き直してもう一度試す。許可を求める表示が出たときも deny が効いていないので、断ってもらう。それでも止まらなければ、ユーザーに伝えて報告の「残っている問題」に書く
 
 ## 決めたことを残す
 
@@ -99,7 +116,7 @@ CLAUDE.md は次のセッションの Claude が最初に読む。環境につ�
 
 - 作業中に分かった環境の事実（JDK・SDK の場所、AVD 名、実機の接続方法と IP、シェル（PowerShell・Git Bash など）の癖、ビルドの落とし穴と回避策）は、分かった時点で CLAUDE.md に書き足し、同じ PR でコミットする
 - 署名証明書の SHA-256、Secrets の名前など、リリースに要る情報も書く（値そのものが秘密のものは書かない）
-- 公開リポジトリでは、実機の IP アドレス・シリアル番号、PC のユーザー名を含むパスなど個人の情報を CLAUDE.md に書かず、`.gitignore` に入れた `CLAUDE.local.md` に書く（Claude Code はどちらも読む）。新しいリポジトリでは GitHub の秘密情報のスキャンと Dependabot を有効にしてもらう（`references/security.md` の 3 章）
+- 公開リポジトリでは、実機の IP アドレス・シリアル番号、PC のユーザー名を含むパスなど個人の情報を CLAUDE.md に書かず、`.gitignore` に入れた `CLAUDE.local.md` に書く（Claude Code はどちらも読む）。新しいリポジトリでは GitHub の秘密情報のスキャンと Dependabot（公開リポジトリでは CodeQL も）を有効にしてもらう（`references/security.md` の 3 章）
 - 古くなった記述は消す。推測は書かず、確かめた事実だけを書く
 - 署名鍵・API キーなどの秘密情報は Claude が受け取らない。ユーザーが自分の PC で登録できるよう、案内スクリプトを作って渡す（`references/wizard.md`、登録する中身は `references/release.md`）
 
@@ -108,6 +125,7 @@ CLAUDE.md は次のセッションの Claude が最初に読む。環境につ�
 既存のリポジトリで作業を始めるときは、何も変えないうちにテスト（とビルド）を一度走らせ、結果を控える。元から落ちているテストと、自分の変更で壊したテストを区別できるようにするため。
 
 - 元から落ちているものがあれば、作業に入る前にユーザーに伝え、Issue（不具合）に起票する。直すのは頼まれた場合だけ
+- linter があれば Lint も走らせ、指摘の件数を控える。元からある指摘は、伝えて 1 つの Issue（改善）にまとめて起票し、直すのは頼まれた場合だけ（`references/testing.md` の Lint）
 - 結果は計画書の冒頭か PR の説明に書く（例：「作業前：テスト 52 件中 52 件合格」）
 
 ## 作業前に開いている Issue を見る

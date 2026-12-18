@@ -91,6 +91,8 @@ gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts
 gh api -X PUT repos/<owner>/<repo>/automated-security-fixes
 ```
 
+4 つ目は公開リポジトリだけで行う（非公開リポジトリでは下の理由で入れない）。
+
 ```powershell
 '{"state":"configured"}' | gh api -X PATCH repos/<owner>/<repo>/code-scanning/default-setup --input -
 ```
@@ -98,7 +100,7 @@ gh api -X PUT repos/<owner>/<repo>/automated-security-fixes
 1 つ目は秘密情報のスキャンと push の保護（秘密情報を含む push を止める）、2 つ目は Dependabot の脆弱性の通知、3 つ目は修正の PR の自動作成、4 つ目は CodeQL（コードを動かさずに、脆弱性になりやすい書き方を探す検査）の default setup。
 
 - CodeQL の default setup は workflow のファイルが要らず、対象の言語（Kotlin・Java・JavaScript・TypeScript・Python・GitHub Actions の workflow など）を GitHub が選ぶ。結果は Security タブと PR に出る
-- 公開リポジトリは無料。非公開リポジトリは GitHub Code Security の購入が要るので行わず、PR の前の Lint とコードレビューで代える。GitHub Actions が有効であることが前提
+- 公開リポジトリは無料。非公開リポジトリは GitHub Code Security の購入が要り、無いまま実行すると拒否される（403）ので行わず、PR の前の Lint とコードレビューで代える。GitHub Actions が有効であることが前提
 - PR に CodeQL の指摘が出たら、直してからマージする。直さないなら、理由とリスクを PR に書き、リリース前の確認でユーザーに判断してもらう
 
 ## 4. アプリの作りの確認

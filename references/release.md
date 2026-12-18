@@ -18,7 +18,7 @@
 |---|---|---|
 | Actions の料金 | 標準のランナーは無料 | プランの枠から引かれる（Free は月 12 ドル分、Pro は 18 ドル分。Linux 0.006 ドル/分、Windows 0.010 ドル/分。ジョブごとに 1 分単位で切り上げ。2026-12 時点の GitHub Docs） |
 | リリースのきっかけ | 版番号を上げた PR を main にマージする（案 A） | 版番号のタグ `v<版番号>` を push する（案 B） |
-| PR の CI | テスト、debug 版のビルド、R8 の確認 | Linux の 1 ジョブでテストだけ |
+| PR の CI | テスト、Lint、debug 版のビルド、R8 の確認 | Linux の 1 ジョブでテストだけ（Lint は PR の前に手元で） |
 | ビルド・Windows のジョブ | マージのとき | タグの push のときだけ |
 
 - **案 A（公開）**：main への push で workflow が版番号を読み、その Release がまだ無ければテスト・ビルドしてタグと Release を作る。既にあれば何もしない。つまり「版番号を上げた PR をマージする」ことがリリースになる。Claude はタグを自分で作らない（クラウドのセッションではタグの push と作成が権限で拒否されるため、どの環境でも止まらない方式にしている）
@@ -104,7 +104,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ### PR ごとのテスト（`.github/workflows/ci.yml`）
 
-公開リポジトリの例。非公開リポジトリでは `Build debug APK`・`Check R8`・`upload-artifact` の段を消し、テストだけにする（R8 はタグの push のビルドで確かめる）。
+公開リポジトリの例。非公開リポジトリでは `Lint`・`Build debug APK`・`Check R8`・`upload-artifact` の段を消し、テストだけにする（Lint は PR の前に手元で走らせ、R8 はタグの push のビルドで確かめる）。
 
 ```yaml
 name: ci
