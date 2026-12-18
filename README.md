@@ -163,7 +163,7 @@ unzip -o ~/Downloads/app-dev-workflow-v1.0.0.skill -d ~/.claude/skills
 
 ### Microsoft 365 Copilot Chat
 
-職場の Microsoft 365 Copilot Chat で、Excel（数式・Power Query・VBA）、Python、HTML の Web ツールを作るための版（`m365/`）。Copilot は PC のファイルに直接触れないので、Copilot が出す PowerShell のコードを貼り付けて実行し、結果を貼り返してファイルを読み書きする。Git・GitHub・自動リリースは使わず、版番号と変更履歴とバックアップで管理する。個人の設定（profile）は入っていない。
+職場の Microsoft 365 Copilot Chat で、Excel（数式・Power Query・VBA）、Python、HTML の Web ツールを作るための版（`m365/`）。Copilot は PC のファイルに直接触れないので、Copilot が出す PowerShell のコードを貼り付けて実行し、結果を貼り返してファイルを読み書きする（チャットに添付したファイルは Copilot がそのまま読む）。Git・GitHub・自動リリースは使わず、版番号と変更履歴とバックアップで管理する。個人の設定（profile）は入っていない。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/m365-dark.svg">
@@ -173,9 +173,9 @@ unzip -o ~/Downloads/app-dev-workflow-v1.0.0.skill -d ~/.claude/skills
 最初に、作業するフォルダで PowerShell を開き、環境（PowerShell の版、制約付き言語モード、Excel の自動操作、Python の有無）を確かめるコードを実行してもらい、職場の制限に合わせて方法を選ぶ。
 
 1. [Releases](https://github.com/kotaooka/app-dev-workflow/releases/latest) から `app-dev-workflow-m365-vX.Y.Z.zip` をダウンロードする
-2. Copilot Chat で **Agents** → **More agents** → **Add** の横の▼ → **Upload skill** を選び、ZIP をアップロードする
+2. Microsoft 365 Copilot で **Plugins** → **Add** → **Upload** を選び、ZIP をアップロードする
 
-使えるのは Microsoft Copilot（Premium）の利用者だけ（Copilot Chat（Basic）では使えない）。手順と条件は Microsoft Learn の「Build skills for Microsoft 365 Copilot Chat」による（2026-12-01 時点）。
+使えるのは Microsoft Copilot（Premium）の利用者だけ（Copilot Chat（Basic）では使えない）。手順と条件は Microsoft Learn の「Build skills for Microsoft 365 Copilot Chat」による（2026-12-18 時点）。
 
 ### 自分用の設定（profile.md）
 
