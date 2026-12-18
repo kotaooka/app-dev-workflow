@@ -40,9 +40,11 @@ def glob_regex(pattern):
 
 
 def rule_matches(pattern, target):
+    if pattern.startswith("//"):
+        return target.startswith("/") and re.fullmatch(glob_regex(pattern[2:]), target[1:]) is not None
     if pattern.startswith("~/"):
         return target.startswith("~/") and re.fullmatch(glob_regex(pattern[2:]), target[2:]) is not None
-    if pattern.startswith("/") or target.startswith("~/"):
+    if pattern.startswith("/") or target.startswith(("~/", "/")):
         return False
     pattern = pattern.removeprefix("./")
     if "/" in pattern:
@@ -62,7 +64,7 @@ def denied(rules, target):
             if rule_matches(pattern[1:], target):
                 by_relative = False
         elif rule_matches(pattern, target):
-            if pattern.startswith("~/"):
+            if pattern.startswith(("~/", "//")):
                 by_home = True
             else:
                 by_relative = True
@@ -74,11 +76,17 @@ class Matcher(unittest.TestCase):
         self.assertTrue(denied(["Read(*.jks)"], "release.jks"))
         self.assertTrue(denied(["Read(*.jks)"], "app/keys/release.jks"))
         self.assertFalse(denied(["Read(*.jks)"], "~/keys/release.jks"))
+        self.assertFalse(denied(["Read(*.jks)"], "/c/Users/<name>/keys/release.jks"))
 
     def test_home_rule_matches_only_under_home(self):
         self.assertTrue(denied(["Read(~/keys/**)"], "~/keys/app-release.jks"))
         self.assertFalse(denied(["Read(~/keys/**)"], "keys/app-release.jks"))
         self.assertFalse(denied(["Read(~/.gradle/gradle.properties)"], "gradle.properties"))
+
+    def test_absolute_rule_matches_normalized_windows_paths(self):
+        self.assertTrue(denied(["Read(//*/Users/*/keys/**)"], "/c/Users/<name>/keys/app-release.jks"))
+        self.assertFalse(denied(["Read(//*/Users/*/keys/**)"], "keys/app-release.jks"))
+        self.assertFalse(denied(["Read(//*/Users/*/keys/**)"], "/home/user/keys/app-release.jks"))
 
     def test_negation_carves_out_only_after_the_rule(self):
         self.assertFalse(denied(["Read(.env.*)", "Read(!.env.example)"], ".env.example"))
@@ -158,6 +166,27 @@ class ClaudeSettings(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertDenied(target)
 
+    def test_windows_home_credentials_are_denied_without_relying_on_tilde(self):
+        for target in (
+            "/c/Users/<name>/keys/app-release.jks",
+            "/c/Users/<name>/.ssh/id_ed25519",
+            "/c/Users/<name>/.aws/credentials",
+            "/c/Users/<name>/.azure/msal_token_cache.json",
+            "/c/Users/<name>/.kube/config",
+            "/c/Users/<name>/.docker/config.json",
+            "/c/Users/<name>/AppData/Roaming/gcloud/application_default_credentials.json",
+            "/c/Users/<name>/AppData/Roaming/gnupg/private-keys-v1.d/key.key",
+            "/c/Users/<name>/AppData/Roaming/GitHub CLI/hosts.yml",
+            "/c/Users/<name>/.git-credentials",
+            "/c/Users/<name>/.netrc",
+            "/c/Users/<name>/.npmrc",
+            "/c/Users/<name>/.pypirc",
+            "/c/Users/<name>/.gradle/gradle.properties",
+            "/d/Users/<other>/keys/app-release.jks",
+        ):
+            with self.subTest(target=target):
+                self.assertDenied(target)
+
     def test_project_files_stay_readable(self):
         for target in (".env.example", "app/.env.sample", ".env.template", "README.md", "gradle.properties", "local.properties", "app/build.gradle.kts", "package.json", ".npmrc"):
             with self.subTest(target=target):
@@ -169,7 +198,7 @@ class ClaudeSettings(unittest.TestCase):
             if not pattern.startswith("!"):
                 continue
             with self.subTest(pattern=pattern):
-                earlier = [p for p in patterns[:i] if not p.startswith("!") and not p.startswith("~/")]
+                earlier = [p for p in patterns[:i] if not p.startswith(("!", "~/", "//"))]
                 self.assertTrue(any(rule_matches(p, pattern[1:]) for p in earlier), "! の行は、それが外すルールより後に置く")
 
     def test_git_hook_is_kept(self):

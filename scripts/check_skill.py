@@ -17,7 +17,7 @@ def fail(message):
 
 def frontmatter():
     text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
     if not match:
         fail("SKILL.md has no frontmatter")
     data = yaml.safe_load(match.group(1))
@@ -66,7 +66,7 @@ def reference_links():
 
 def profile_not_tracked():
     tracked = subprocess.run(
-        ["git", "ls-files", "profile.md"], cwd=ROOT, capture_output=True, text=True
+        ["git", "ls-files", "profile.md"], cwd=ROOT, capture_output=True, text=True, check=False
     ).stdout.strip()
     if tracked:
         fail("profile.md is committed; it holds personal settings and must stay untracked")
@@ -82,7 +82,7 @@ def check_m365(version):
     text = path.read_text(encoding="utf-8")
     if text.startswith("\ufeff"):
         fail("m365/SKILL.md must be UTF-8 without BOM")
-    match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
     if not match:
         fail("m365/SKILL.md has no frontmatter")
     data = yaml.safe_load(match.group(1))

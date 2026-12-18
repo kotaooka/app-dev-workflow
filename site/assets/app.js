@@ -8,7 +8,7 @@ function store(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
     localStorage.setItem(key, value);
-  } catch (e) {
+  } catch {
     return null;
   }
   return null;
@@ -118,7 +118,7 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
       await navigator.clipboard.writeText(src.textContent);
       btn.textContent = STRINGS[lang]["in.copied"];
       setTimeout(() => (btn.textContent = STRINGS[lang]["in.copy"]), 1800);
-    } catch (e) {
+    } catch {
       const range = document.createRange();
       range.selectNodeContents(src);
       getSelection().removeAllRanges();

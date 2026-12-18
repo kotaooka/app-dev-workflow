@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 pick_python() {
   local p
   for p in python3 python py; do

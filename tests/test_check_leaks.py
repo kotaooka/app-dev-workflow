@@ -103,7 +103,7 @@ class Repository(unittest.TestCase):
             subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-A"], cwd=root, check=True)
             r = subprocess.run(
                 [sys.executable, str(ROOT / "assets" / "check-leaks.py"), str(root), *args],
-                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             return r.returncode, r.stdout
 

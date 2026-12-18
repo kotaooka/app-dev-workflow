@@ -1,4 +1,3 @@
-import io
 import json
 import re
 import sys
@@ -23,7 +22,7 @@ LATIN = "".join(chr(c) for c in range(0x20, 0x7F)) + "’“”–—…·→←
 
 def strings(lang):
     text = (ROOT / "site" / "assets" / "i18n.js").read_text(encoding="utf-8")
-    block = re.search(rf"\n  {lang}: \{{(.*?)\n  \}},", text, re.S).group(1)
+    block = re.search(rf"\n  {lang}: \{{(.*?)\n  \}},", text, re.DOTALL).group(1)
     return [re.sub(r"<[^>]+>", "", m) for m in re.findall(r':\s*"((?:[^"\\]|\\.)*)"', block)]
 
 

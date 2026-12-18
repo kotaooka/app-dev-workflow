@@ -38,9 +38,10 @@ gh label create 要確認 --color fbca04 --force
 `assets/claude-settings.json` の `permissions.deny` は、次のファイルを Claude に読ませない（同じ場所への書き込みも止まる）。
 
 - `check-leaks.py` が秘密とみなすファイル：`.env`・`*.env`・`.env.*`、署名鍵（`*.jks`・`*.keystore`・`*.p12`・`*.pfx`・`id_rsa`・`id_ed25519`）、認証情報のファイル（`credentials.json`・`*service-account*.json`・`keystore.properties`）。あわせて `*.pem`。名前だけの行は、作業フォルダの下のどの深さにも当たり、作業フォルダの外には当たらない
-- 例のファイル（`.env.example`・`.env.sample`・`.env.template`）は `Read(!.env.example)` のような `!` の行で外してある。`!` の行は、同じファイルの中で、それより前にある行からだけ外すので、外す行より後に置く
+- 例のファイル（`.env.example`・`.env.sample`・`.env.template`）は `Read(!.env.example)` のような `!` の行で外してある。`!` の行は、同じファイルの中で、それより前にある行からだけ外すので、外す行より後に置く。Claude Code 2.1.80 以降で効くことを確かめた（それより古い版は確かめていない）。`.env.example` を読めないときは Claude Code を更新する
 - 署名鍵の置き場所 `~/keys`（`references/release.md` と案内スクリプトの既定。リポジトリの外なので、名前の行では守れない）
 - ホームの認証情報：`~/.ssh`・`~/.aws`・`~/.azure`・`~/.kube`・`~/.docker/config.json`・`gcloud`・GnuPG・`gh`・`~/.git-credentials`・`~/.netrc`・`~/.npmrc`・`~/.pypirc`・`~/.gradle/gradle.properties`。`gcloud`・GnuPG・`gh` は Windows では `~/AppData/Roaming/` の下にあるので、両方の行を入れてある
+- Windows のホーム（`C:\Users\<名前>`）の同じ場所：Windows での `~` の扱いはドキュメントに無いので、`~/` に頼らない `//*/Users/*/keys/**` のような行も入れてある。Windows のパスは `C:\Users\<名前>` を `/c/Users/<名前>` の形にそろえてから照らし合わされ、`//` は絶対パスの印。ホームを `C:\Users` の外に置いているなら、その場所の行を足す
 
 効く範囲と限り：
 

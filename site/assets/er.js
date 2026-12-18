@@ -25,7 +25,7 @@ export async function initER(strings, getLang) {
     [data, lay] = await Promise.all(
       ["assets/er.json", "assets/er-layout.json"].map((u) => fetch(u).then((r) => r.json()))
     );
-  } catch (e) {
+  } catch {
     return () => {};
   }
   const nodes = Object.fromEntries(data.nodes.map((n) => [n.id, n]));

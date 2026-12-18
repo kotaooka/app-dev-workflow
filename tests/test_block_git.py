@@ -30,7 +30,7 @@ class Hook(unittest.TestCase):
 
     def run_hook(self, command, cwd):
         payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}, ensure_ascii=False)
-        r = subprocess.run([SH, str(HOOK)], input=payload.encode("utf-8"), cwd=cwd, capture_output=True)
+        r = subprocess.run([SH, str(HOOK)], input=payload.encode("utf-8"), cwd=cwd, capture_output=True, check=False)
         return r.returncode
 
     def assertBlocked(self, command, cwd=None):

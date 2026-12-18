@@ -23,7 +23,20 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Python packages
-        run: pip install pyyaml fonttools brotli
+        run: pip install pyyaml fonttools brotli ruff==0.17.8 shellcheck-py==0.12.0.1
+      - name: Lint
+        run: |
+          ruff check .
+          shellcheck assets/*.sh scripts/*.sh
+          npm install --no-save --no-package-lock eslint@10.17.0 @eslint/js@10.0.1 globals@17.15.0
+          npx eslint .
+      - name: Lint (PowerShell)
+        shell: pwsh
+        run: |
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path assets -Recurse
+          $results | Format-Table -AutoSize
+          if ($results) { exit 1 }
       - name: Check skill
         run: python scripts/check_skill.py
       - name: Checker tests (check-leaks, git guard)

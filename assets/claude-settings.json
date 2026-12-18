@@ -35,7 +35,21 @@
       "Read(~/.netrc)",
       "Read(~/.npmrc)",
       "Read(~/.pypirc)",
-      "Read(~/.gradle/gradle.properties)"
+      "Read(~/.gradle/gradle.properties)",
+      "Read(//*/Users/*/keys/**)",
+      "Read(//*/Users/*/.ssh/**)",
+      "Read(//*/Users/*/.aws/**)",
+      "Read(//*/Users/*/.azure/**)",
+      "Read(//*/Users/*/.kube/**)",
+      "Read(//*/Users/*/.docker/config.json)",
+      "Read(//*/Users/*/AppData/Roaming/gcloud/**)",
+      "Read(//*/Users/*/AppData/Roaming/gnupg/**)",
+      "Read(//*/Users/*/AppData/Roaming/GitHub CLI/**)",
+      "Read(//*/Users/*/.git-credentials)",
+      "Read(//*/Users/*/.netrc)",
+      "Read(//*/Users/*/.npmrc)",
+      "Read(//*/Users/*/.pypirc)",
+      "Read(//*/Users/*/.gradle/gradle.properties)"
     ]
   },
   "hooks": {

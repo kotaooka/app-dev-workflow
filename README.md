@@ -241,7 +241,8 @@ assets/workflows/        セキュリティの検査の workflow（gitleaks・OS
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
 m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に M365 向けに書き換えて同梱。`scripts/m365_refs.py`）
 scripts/                 スキルの検査、.skill・M365 用 ZIP の作成（CI 用）、図・見本・紹介ページの作成
-tests/                   漏れの検査と git の操作を止めるフックのテスト（スキルには入れない）
+tests/                   漏れの検査、git の操作を止めるフック、ひな形の設定（deny・Actions の SHA 固定）のテスト（スキルには入れない）
+eslint.config.mjs        このリポジトリの JavaScript の Lint の設定（CI で ruff・ShellCheck・PSScriptAnalyzer と一緒に走らせる）
 docs/                    README の図と、デザイン案の見本（docs/sample/）
 site/                    紹介ページ（GitHub Pages）
 ```

@@ -47,7 +47,7 @@ SKILL.md の 3 章・4 章の詳細。
   | 技術 | linter | コマンド | 入れ方 |
   |---|---|---|---|
   | Python | ruff | `ruff check .` | `uvx ruff check .` なら入れずに動く |
-  | JavaScript・TypeScript（Tauri の画面を含む） | ESLint（`@eslint/js` の recommended。TypeScript は typescript-eslint も） | `npx eslint .` | `npm i -D eslint @eslint/js globals` と `eslint.config.mjs`。ブラウザで動くコードは `languageOptions.globals` に `globals.browser` を入れる（入れないと `document` などが未定義と出る） |
+  | JavaScript・TypeScript（Tauri の画面を含む） | ESLint（`@eslint/js` の recommended。TypeScript は typescript-eslint も） | `npx eslint .` | `npm i -D eslint @eslint/js globals` と `eslint.config.mjs`。ブラウザで動くコードは `languageOptions.globals` に `globals.browser` を入れ、Node で動くスクリプト（ビルドや検査の `.mjs` など）は `files` でそのファイルを指して `globals.node` を入れる（入れないと `document`・`process` などが未定義と出る） |
   | Android（Kotlin・Java） | Android Lint | `./gradlew lintDebug` | Android Gradle Plugin に入っている |
   | Kotlin（Android 以外：Compose Desktop・KMP） | detekt | `./gradlew detekt` | Gradle のプラグイン。プラグインの ID と版は detekt.dev で確かめる（1.x と 2.x で ID が違う） |
   | Flutter（Dart） | flutter_lints | `flutter analyze` | `flutter create` で作ると入っている |

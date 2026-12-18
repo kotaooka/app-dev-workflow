@@ -11,29 +11,32 @@
 | `<名前>.ps1` | 案内の本体（UTF-8 BOM つき、改行 CRLF） |
 | `<名前>.cmd` | ダブルクリックで `.ps1` を動かす起動用。`.ps1` と同じ名前で同じフォルダに置く |
 
-ひな形は `assets/wizard/`。`android-signing.ps1`（署名鍵の作成と GitHub への登録）がそのまま使える例で、`android-signing.cmd` が起動用。別の手順を作るときは、`android-signing.ps1` を複製して `$script:Title`・`$script:Total`・`Invoke-Stages` の中だけを書き換える。上の共通の関数は変えない。起動用の `.cmd` は中身を変えず、名前だけ合わせる。
+ひな形は `assets/wizard/`。`android-signing.ps1`（署名鍵の作成と GitHub への登録）がそのまま使える例で、`android-signing.cmd` が起動用。別の手順を作るときは、`android-signing.ps1` を複製して `$script:Title`・`$script:Total`・`Invoke-Wizard` の中だけを書き換える。上の共通の関数は変えない。起動用の `.cmd` は中身を変えず、名前だけ合わせる。
 
 共通の関数：
 
 | 関数 | 使い方 |
 |---|---|
-| `Stage "名前"` | 段の始まり。画面を消し、`[3 / 6] 名前` と残りを表示する |
-| `Say` / `Step` | 説明 / これから行うこと |
-| `Done "内容"` | 段の完了。最後のまとめに載る |
-| `Fail "理由"` | 中止して理由を表示する |
+| `Show-Stage "名前"` | 段の始まり。画面を消し、`[3 / 6] 名前` と残りを表示する |
+| `Show-Text` / `Show-Step` | 説明 / これから行うこと |
+| `Show-Done "内容"` | 段の完了。最後のまとめに載る |
+| `Show-Failure "理由"` | 中止して理由を表示する |
 | `Open-Url` | ブラウザで開く（開いてから値を聞く） |
 | `Ask "質問" "既定"` | 普通の入力 |
-| `Ask-Secret "質問"` | 画面に出さない入力（2 回入力して一致を確かめる） |
+| `Read-Secret "質問"` | 画面に出さない入力（2 回入力して一致を確かめる） |
 | `Confirm-Step "質問"` | 取り消せない操作の前の確認（y/N） |
 | `Run "表示" { 処理 }` | 外部コマンドの実行。失敗したら中止。`-DryRun` では実行せず表示だけ |
+
+画面に出すだけの関数は `Show-` で始め、`Write-Host` はその中でだけ使う。PSScriptAnalyzer の規則（`Write-Host` を避ける）は `Show` の関数を対象にしないため。`動詞-名詞` の形の関数は、PowerShell の承認された動詞（`Get-Verb` で一覧）で始める。
 
 ## 作り方
 
 1. **手順を洗い出す**：ユーザーがする操作と、途中で得る値を並べる。値ごとに、どこで得るか・どこに書くか（GitHub の Secrets／Variables、ファイル、どこにも書かない）・秘密かどうかを決める。workflow の `secrets.*`・`vars.*` はすべて案内で作る値になる
 2. **段ごとの道筋を具体的にする**：開く URL、押す場所、表示される値、入れる先。今の画面やコマンドを知らない部分は推測で書かず、ドキュメントで確かめるかユーザーに聞く
-3. **段を書く**：1 段に 1 つの仕事。秘密は `Ask-Secret`、取り消せない操作の前は `Confirm-Step`、外部コマンドは `Run`。すでに済んでいる段（ログイン済み、ファイルがある）は飛ばせるようにして、何度実行しても同じ結果になるようにする
+3. **段を書く**：1 段に 1 つの仕事。秘密は `Read-Secret`、取り消せない操作の前は `Confirm-Step`、外部コマンドは `Run`。すでに済んでいる段（ログイン済み、ファイルがある）は飛ばせるようにして、何度実行しても同じ結果になるようにする
 4. **確かめる**：
    - 構文：`pwsh -NoProfile -Command '$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile("<path>",[ref]$null,[ref]$e); $e.Count'` が 0
+   - Lint：`Invoke-ScriptAnalyzer -Path <path>` の指摘が 0 件（`references/testing.md` の Lint）
    - 流れ：`-DryRun` で最後まで通す（外部コマンドは実行されない）
    - 値：可能なら、偽の `gh` を PATH の先頭に置いて、引数に渡る値の長さや改行の混入を確かめる
    - workflow の `secrets.*`・`vars.*` の名前と、案内が登録する名前が一致しているか
