@@ -61,7 +61,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/gates-dark.svg">
-  <img src="docs/images/gates-light.svg" alt="品質の関門：仕様の承認、テスト先行、画面の検査、漏れの検査、脆弱性、レビュー、署名の照合" width="100%">
+  <img src="docs/images/gates-light.svg" alt="品質の関門：仕様の承認、テスト先行、Lint、画面の検査、漏れの検査、脆弱性、レビュー、署名の照合" width="100%">
 </picture>
 
 ## 案は、絵で選ぶ。
