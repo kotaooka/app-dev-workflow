@@ -41,11 +41,11 @@ gh label create 要確認 --color fbca04 --force
 - 例のファイル（`.env.example`・`.env.sample`・`.env.template`）は `Read(!.env.example)` のような `!` の行で外してある。`!` の行は、同じファイルの中で、それより前にある行からだけ外すので、外す行より後に置く。Claude Code 2.1.80 以降で効くことを確かめた（それより古い版は確かめていない）。`.env.example` を読めないときは Claude Code を更新する
 - 署名鍵の置き場所 `~/keys`（`references/release.md` と案内スクリプトの既定。リポジトリの外なので、名前の行では守れない）
 - ホームの認証情報：`~/.ssh`・`~/.aws`・`~/.azure`・`~/.kube`・`~/.docker/config.json`・`gcloud`・GnuPG・`gh`・`~/.git-credentials`・`~/.netrc`・`~/.npmrc`・`~/.pypirc`・`~/.gradle/gradle.properties`。`gcloud`・GnuPG・`gh` は Windows では `~/AppData/Roaming/` の下にあるので、両方の行を入れてある
-- Windows のホーム（`C:\Users\<名前>`）の同じ場所：Windows での `~` の扱いはドキュメントに無いので、`~/` に頼らない `//*/Users/*/keys/**` のような行も入れてある。Windows のパスは `C:\Users\<名前>` を `/c/Users/<名前>` の形にそろえてから照らし合わされ、`//` は絶対パスの印。ホームを `C:\Users` の外に置いているなら、その場所の行を足す
+- Windows のホーム（`C:\Users\<名前>`）の同じ場所：Windows での `~` の扱いはドキュメントに無いので、`~/` に頼らない `//*/Users/*/keys/**` のような行も入れてある。Windows のパスは `C:\Users\<名前>` を `/c/Users/<名前>` の形にそろえてから照らし合わされ、`//` は絶対パスの印。ホームを `C:\Users` の外に置いているなら、その場所の行を足す。Claude Code 2.1.330 の Windows 11 で、`~/keys` と `GitHub CLI` の設定のフォルダーへの書き込みが止まることを確かめた
 
 効く範囲と限り：
 
-- Claude のファイルの道具（読む・書く・検索）に効き、Bash の `cat` などにもできる範囲で効く。スクリプトが自分で開くファイルは止められず、PowerShell のコマンドに効くかはドキュメントに無い。それらまで止めるサンドボックスは macOS・Linux・WSL2 だけで、Windows の手元では使えない
+- Claude のファイルの道具（読む・書く・検索）に効き、Bash の `cat` などにもできる範囲で効く。PowerShell の `Get-Content` にも効く（Claude Code 2.1.330 で確かめた）。そのとき出る文言は「作業フォルダの外のファイルなので止めた」と読めるが、deny に当たって止まっている。スクリプトが自分で開くファイルは止められず、それまで止めるサンドボックスは macOS・Linux・WSL2 だけで、Windows の手元では使えない
 - `*.keystore` には Android の共通のデバッグ鍵 `debug.keystore` も当たるが、ビルドで読むのは Gradle なので困らない
 - ほかの名前・場所に秘密を置くなら、その行を足す。そのプロジェクトで Claude が読む必要のあるファイルが当たるなら、その行だけを消す
 - 入れた後、Claude が Write で `~/keys/deny-check.txt` を作ろうとして、deny で拒否されることを確かめる（Windows での `~` の扱いはドキュメントに無いため）。作れてしまったら消して、Claude Code を開き直してもう一度試す。許可を求める表示が出たときも deny が効いていないので、断ってもらう。それでも止まらなければ、ユーザーに伝えて報告の「残っている問題」に書く
