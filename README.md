@@ -27,7 +27,7 @@
 
 あなたがするのは、質問に答える・案を選ぶ・承認する・OK を出す、の 4 つだけで、ほかは Claude が進める。Web・Android（スマホ・Fire TV）・デスクトップ・CLI など種類を問わず使え、職場向けに Microsoft 365 Copilot Chat 版もある。
 
-> **In English:** An Agent Skill for Claude that takes an app from "I want to build X" to a tested, automatically released product: an interview, an approved spec, design options shown as real screenshots, test-first implementation, checks for leaked secrets and vulnerable dependencies, and CI releases. It covers web, Android (including Fire TV), desktop and CLI apps. The skill and everything it writes are in Japanese. Install in Claude Code with `/plugin marketplace add kotaooka/app-dev-workflow` and `/plugin install app-dev-workflow@app-dev-workflow`.
+> **In English:** An Agent Skill for Claude that takes an app from "I want to build X" to a tested, automatically released product: an interview, an approved spec, design options shown as real screenshots, test-first implementation, lint, checks for leaked secrets and vulnerable dependencies, settings that keep Claude from reading secret files, and CI releases. It covers web, Android (including Fire TV), desktop and CLI apps. The skill and everything it writes are in Japanese. Install in Claude Code with `/plugin marketplace add kotaooka/app-dev-workflow` and `/plugin install app-dev-workflow@app-dev-workflow`.
 
 ## 聞き取りからリリースまで。
 
@@ -49,8 +49,10 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 | 聞き返さずに作り始め、作り終えてから「そういう意味ではなかった」 | インタビューで目的・使う場面・正しさの基準を聞き、**仕様書の承認をもらうまで作らない** |
 | 灰色の背景に青 1 色、同じ角丸カード…どこかで見た見た目 | 先に**機能と動線の案**（画面の並び・操作の手数）を見比べて決め、その上で題材から考えた**デザイン案 3 つ**（リッチ・標準・シンプルの表現の強さで分けるか、選んだ強さの中で方向性を変える）と書体・アイコンの案を、実物の画面と動きの録画で見せて選んでもらう |
 | 「できました」と言うが動かしていない。期待値もコードと同じ計算 | **失敗するテストを先に書き**、期待値は規格の表・手計算など別の出典から。動かした結果つきで報告する |
-| テストが通らないと、期待値を緩めたりテストを消したりする | 不合格はそのまま報告。緩めて通すことを禁止 |
-| API キーや個人の情報を公開リポジトリに入れてしまう | **秘密情報・個人情報の漏れ**と**依存の脆弱性**を、手元と CI で自動検査 |
+| テストが通らないと、期待値を緩めたり、テストを消したり飛ばしたり、答えを埋め込んだりする | 不合格はそのまま報告。テストを書き換えて通すことを禁止し、直すなら理由を伝えて了承をもらう |
+| 未使用の変数・未定義の名前・重複した定義が、気づかれずに混じる | **linter**（ruff・ESLint・Android Lint など）を最初から入れ、自分が書いたコードの指摘は重さに関わらず残さない |
+| API キーや個人の情報を公開リポジトリに入れてしまう | **秘密情報・個人情報の漏れ**と**依存の脆弱性**を、手元と CI で自動検査。公開リポジトリでは CodeQL でコードも検査し、CI のアクションはコミットの SHA で固定する |
+| AI が `.env` や署名鍵を読んで、会話や出力に出してしまう | `.env`・署名鍵・ホームの認証情報（`~/.ssh` など）を **Claude に読ませない設定**と、確認をすべて省くモードを使えなくする設定を、最初のコミットで入れる |
 | 手作業でビルドして配り、版がばらばら | 版番号を上げた PR をマージすると、**署名つきの成果物を CI が自動でリリース**（署名鍵の取り違えも検査）。非公開リポジトリはタグの push でリリースし、Actions の枠を節約 |
 | 小さな修正にも大げさな手続き | 誤字や設定値の修正、1 画面だけの小さな新規ツール、一度だけ使うスクリプトは、それぞれ軽い手順に切り替える（確かめる手順は省かない） |
 | 業務のデータを公開リポジトリに入れてしまう | 業務のデータを扱うものは、既定でリポジトリを非公開にし、外部に送らない |
@@ -106,7 +108,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
   <img src="docs/images/er-light.svg" alt="中身のつながり：作業・動線の案・デザイン案・アイコン案・仕様書・完了の条件・計画書・作業の単位・テスト・コミット・Issue・PR・検査結果・Release・用語集・判断の記録がリポジトリの中でつながり、利用者の設定が作業に既定の値を渡す。案を選ぶ・仕様書を承認する・PR に OK を出すのがあなたの出番" width="100%">
 </picture>
 
-`SKILL.md`（約 220 行）には流れと判断だけを書き、詳しい手順は必要になった段で 14 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。README の図は `scripts/make_diagrams.py` で作り、色・組み・書体（M PLUS 1 と Geist Mono を、使う文字だけに絞って埋め込む）を紹介ページ（`site/`）にそろえる。上の関係図は `site/assets/er.json` から作り、紹介ページの動く関係図も同じデータを読む。
+`SKILL.md`（約 220 行）には流れと判断だけを書き、詳しい手順は必要になった段で 15 本の参考ファイルを読む（読み込むたびに文脈を食わないように）。検査のスクリプト、CI の workflow、ひな形、案内スクリプトは `assets/` にあり、そのまま各プロジェクトに複製して使う。README の図は `scripts/make_diagrams.py` で作り、色・組み・書体（M PLUS 1 と Geist Mono を、使う文字だけに絞って埋め込む）を紹介ページ（`site/`）にそろえる。上の関係図は `site/assets/er.json` から作り、紹介ページの動く関係図も同じデータを読む。
 
 取り入れた考え方：
 
@@ -120,6 +122,7 @@ AI にアプリを頼むと、よく次のことが起きる。このスキル�
 | impeccable | 崩れにくさの確認、Material 3、既存の画面を磨く手順と直す順番、画面の目的（操作する・読む・見せる）ごとの飾りの置き場所 |
 | LottieFiles motion-design | 動きの時間と曲線の決まり |
 | cloudflare security-audit | リリース前のセキュリティの確認 |
+| デジタル庁 AI 駆動開発実践ガイドブック | 秘密情報のファイルを AI に読ませない設定、Lint、テストを書き換えて通さない、CI のアクションを SHA で固定、仕様書の完了の条件に例外のときの動き |
 | 実際の使用 | 公開アプリの既定値を個人に寄せない、アイコン、実際の書体で描く、シリアル番号の検出 |
 
 ## どこからでも、すぐに。
@@ -219,12 +222,12 @@ ln -s "<リポジトリの場所>" ~/.claude/skills/app-dev-workflow
 ```
 SKILL.md                 全体の流れと判断、既定の決めごと（詳細は references/ を必要なときに読む）
 references/spec.md       インタビュー・機能と動線の案・デザイン案と書体・仕様書
-references/setup.md      リポジトリの準備・README の形・CLAUDE.md・作業前のテスト・Git の決まり
-references/testing.md    テストを先に書く・検証の項目・揺れないテスト・Windows の文字コード・要確認の Issue
+references/setup.md      リポジトリの準備・秘密情報を読ませない設定・README の形・CLAUDE.md・作業前のテスト・Git の決まり
+references/testing.md    テストを先に書く・検証の項目・Lint・揺れないテスト・Windows の文字コード・要確認の Issue
 references/review.md     コードレビュー・リリース前の確認・セキュリティの確認
 references/debug.md      不具合修正の手順
 references/stack.md      技術スタックの選び方
-references/security.md   秘密情報・個人情報の漏れ、依存の脆弱性、GitHub の設定
+references/security.md   秘密情報・個人情報の漏れ、依存の脆弱性、CodeQL、GitHub の設定
 profile.example.md       利用者の設定の記入例
 references/web.md        Web ツール（レスポンシブ、ダーク／ライト、UI/UX、確かめ方）
 references/android.md    Android（Fire TV 対応、データ移行、エミュレーター、実機、adb、R8 での縮小と軽さの測り方）
