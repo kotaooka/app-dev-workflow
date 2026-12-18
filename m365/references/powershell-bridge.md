@@ -53,8 +53,9 @@ foreach ($cmd in 'py', 'python') {
 - **消さない**：ファイルやフォルダを消すコード、外部からダウンロードして実行するコードは出さない
 - **パスはフォルダからの相対**：対象はプロジェクトのフォルダからの相対パスで書き、コードの先頭の変数にまとめる。.NET の呼び出し（`[System.IO.File]` など）は PowerShell の今のフォルダを基準にしないので、`Join-Path (Get-Location).Path '<相対パス>'` で絶対パスに直してから渡す。`-LiteralPath` を使う（`[` などを含む名前で誤動作しないように）
 - **書き換える前にフォルダを確かめる**：対象のファイルが今のフォルダに無ければ、何もせずに止める。出力にはフォルダやファイルの名前だけを出し、絶対パスは出さない
-- **エラーで止める**：`$ErrorActionPreference = 'Stop'` にし、`try` / `catch` でエラーの内容を表示する。途中まで書き換えたまま終わらないようにする
-- **出力を抑える**：長いファイルは行数を区切って表示するか、`Set-Clipboard` でクリップボードに入れて貼ってもらう
+- **エラーで止める**：`$ErrorActionPreference = 'Stop'` にし、`try` / `catch` でエラーの内容を表示する。制約付き言語モードのコードも同じ。これが無いと、バックアップの `Copy-Item` が失敗しても次の書き換えに進む。途中まで書き換えたまま終わらないようにする
+- **Excel はマクロを止めて開く**：COM でブックを開く前に `$excel.AutomationSecurity = 3`（マクロを止める）と `$excel.EnableEvents = $false` にする。自動操作で起動した Excel は、既定ですべてのマクロが有効で、ブックを開いたときに動くマクロが見えない画面で走る（メッセージを出すと、応答を待って止まったままになる）。読むときも書き換えるときも同じ
+- **出力を抑える**：長いファイルは行数を区切って表示するか、`Set-Clipboard` でクリップボードに入れて貼ってもらう。フォルダの一覧には `.venv` などの中身を出さない（数千個のファイルが入っている）
 - **文字コードを明示する**：UTF-8 か Shift_JIS（コードページ 932）かを決めて読み書きする。VBA のモジュール（`.bas`）と Excel で開く日本語の CSV は Shift_JIS、Python・HTML・Markdown は UTF-8（BOM なし）を既定にする
 
 ## ひな形
@@ -81,14 +82,23 @@ Shift_JIS のファイルは `$Encoding = [System.Text.Encoding]::GetEncoding(93
 
 ```powershell
 $Root = (Get-Location).Path
+$Skip = '.venv', 'venv', 'node_modules', '__pycache__', '.git'
+$MaxFiles = 300
 $ErrorActionPreference = 'Stop'
 try {
-    Get-ChildItem -LiteralPath $Root -Recurse -File |
-        ForEach-Object { '{0}  {1:N0} B  {2:yyyy-MM-dd HH:mm}' -f $_.FullName.Substring($Root.Length).TrimStart('\'), $_.Length, $_.LastWriteTime }
+    $list = @(Get-ChildItem -LiteralPath $Root -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($Root.Length) -replace '^[\\/]+', ''
+        if (-not (@($rel -split '[\\/]') | Where-Object { $Skip -contains $_ })) {
+            '{0}  {1:N0} B  {2:yyyy-MM-dd HH:mm}' -f $rel, $_.Length, $_.LastWriteTime
+        }
+    })
+    $list | Select-Object -First $MaxFiles
+    if ($list.Count -gt $MaxFiles) { "（ほかに $($list.Count - $MaxFiles) 個。フォルダを絞って見る）" }
+    "（中を出していないフォルダ: $($Skip -join ', ')）"
 } catch { "エラー: $($_.Exception.Message)" }
 ```
 
-パスはフォルダからの相対で出す（利用者名を含むパスをチャットに出さないため）。
+パスはフォルダからの相対で出す（利用者名を含むパスをチャットに出さないため）。仮想環境・依存のパッケージ・Git のフォルダは中を出さず、`$MaxFiles` 個で区切る。制約付き言語モードでも動く。
 
 ### Excel のブックの構成と数式を読む
 
@@ -97,25 +107,40 @@ Excel を画面に出さずに読み取り専用で開き、シート・使っ�
 ```powershell
 $Path = Join-Path (Get-Location).Path '集計.xlsx'
 $MaxFormulas = 200
+$MaxCells = 1000000
 $ErrorActionPreference = 'Stop'
+function Get-ColumnName([int]$n) { $s = ''; while ($n -gt 0) { $m = ($n - 1) % 26; $s = [string][char](65 + $m) + $s; $n = [int][math]::Floor(($n - 1) / 26) }; $s }
 $excel = $null; $wb = $null
 try {
     $excel = New-Object -ComObject Excel.Application
     $excel.Visible = $false
     $excel.DisplayAlerts = $false
+    $excel.AutomationSecurity = 3
+    $excel.EnableEvents = $false
     $wb = $excel.Workbooks.Open($Path, 0, $true)
     foreach ($ws in $wb.Worksheets) {
-        "=== シート: $($ws.Name)  範囲: $($ws.UsedRange.Address(0,0)) ==="
+        $used = $ws.UsedRange
+        "=== シート: $($ws.Name)  範囲: $($used.Address(0,0)) ==="
         foreach ($lo in $ws.ListObjects) { "テーブル: $($lo.Name)  $($lo.Range.Address(0,0))" }
+        if ($used.CountLarge -gt $MaxCells) { "(使っている範囲が $($used.CountLarge) セルと大きいので、数式は読んでいない)"; continue }
+        try { $data = $used.Formula2 } catch { $data = $null }
+        if ($null -eq $data) { $data = $used.Formula }
         $n = 0
-        foreach ($c in $ws.UsedRange.Cells) {
-            if ($c.HasFormula) {
-                $f = try { $c.Formula2 } catch { $c.Formula }
-                '{0}: {1}' -f $c.Address(0,0), $f
-                $n++
-                if ($n -ge $MaxFormulas) { '(数式が多いので省略)'; break }
+        if ($data -is [array]) {
+            $r0 = $data.GetLowerBound(0); $c0 = $data.GetLowerBound(1)
+            for ($i = 0; $i -lt $data.GetLength(0) -and $n -lt $MaxFormulas; $i++) {
+                for ($j = 0; $j -lt $data.GetLength(1) -and $n -lt $MaxFormulas; $j++) {
+                    $f = $data[($r0 + $i), ($c0 + $j)]
+                    if ($f -is [string] -and $f.StartsWith('=')) {
+                        '{0}{1}: {2}' -f (Get-ColumnName ($used.Column + $j)), ($used.Row + $i), $f
+                        $n++
+                    }
+                }
             }
+        } elseif ($data -is [string] -and $data.StartsWith('=')) {
+            '{0}: {1}' -f $used.Address(0,0), $data
         }
+        if ($n -ge $MaxFormulas) { '(数式が多いので省略)' }
     }
     foreach ($nm in $wb.Names) { "名前: $($nm.Name) = $($nm.RefersTo)" }
     foreach ($q in $wb.Queries) { "=== Power Query: $($q.Name) ==="; $q.Formula }
@@ -126,8 +151,9 @@ finally {
 }
 ```
 
-- `Formula2` は Microsoft 365 と Excel 2021 以降の書き方（動的配列）。それより前の版では `Formula` を使う
-- 同じセルの数式をコピーしたような大きな表では、出力が長くなる。`$MaxFormulas` で区切り、必要なら範囲を絞る
+- 数式はシートごとに 1 回でまとめて読む。セルを 1 つずつ COM で調べると、大きなシートで何分もかかる
+- `Formula2` は Microsoft 365 と Excel 2021 以降の書き方（動的配列）。`Formula2` の無い版では、上のコードは自動で `Formula` を読む
+- 同じセルの数式をコピーしたような大きな表では、出力が長くなる。`$MaxFormulas` で区切り、必要なら範囲を絞る。使っている範囲が `$MaxCells` を超えるシートは数式を読まないので、範囲を絞って読むコードを出す
 - 値の例が要るときは、列名と先頭の数行だけを出すコードを別に出す
 - VBA のコードは、VBE の「ファイルのエクスポート」で `.bas` に書き出してもらい、上の「テキストのファイルを読む」（Shift_JIS）で読む。VBA のプロジェクトを外から操作する設定（「VBA プロジェクト オブジェクト モデルへのアクセスを信頼する」）は、会社の方針で禁止されていることが多いので頼らない
 
@@ -152,7 +178,7 @@ try {
     $check = [System.IO.File]::ReadAllText($Path, $Encoding)
     "書き換えました: $(Split-Path -Leaf $Path)"
     "バックアップ: $(Split-Path -Leaf $backup)"
-    "行数: $(($check -split "`r`n").Count)  文字数: $($check.Length)"
+    "行数: $([System.IO.File]::ReadAllLines($Path, $Encoding).Count)  文字数: $($check.Length)"
 } catch { "エラー（書き換えていない可能性があります）: $($_.Exception.Message)" }
 ```
 
@@ -161,7 +187,7 @@ try {
 
 ### Excel のブックを書き換える
 
-数式やセルを書き換えるときは、COM でブックを開いて変更し、バックアップを取ってから保存する。ブックを利用者が開いていると失敗するので、先に閉じてもらう。マクロ入りのブック（`.xlsm`）は形式を変えずに保存する。
+数式やセルを書き換えるときは、COM でブックを開いて変更し、バックアップを取ってから保存する。開く前に、上の「Excel のブックの構成と数式を読む」と同じくマクロとイベントを止める（`AutomationSecurity = 3`、`EnableEvents = $false`）。ブックを利用者が開いていると失敗するので、先に閉じてもらう。マクロ入りのブック（`.xlsm`）は形式を変えずに保存する。
 
 - 大きな作り直しは、サンドボックスで新しい xlsx を作って渡し、利用者に差し替えてもらう方が安全なことが多い。どちらにするかは、変更の量と既存のブックの作り込み（書式・マクロ・外部の接続）で決め、利用者に示す
 - VBA のコードは `.bas`（Shift_JIS）として書き出すコードを出し、VBE の「ファイルのインポート」で取り込んでもらう。同じ名前のモジュールは先に削除してもらう
@@ -181,14 +207,19 @@ foreach ($line in $lines) { $i++; '{0,4}: {1}' -f $i, $line }
 
 ```powershell
 $Path = Join-Path (Get-Location).Path 'main.py'
-if (-not (Test-Path -LiteralPath $Path)) { throw "このフォルダに main.py がありません: $(Split-Path -Leaf (Get-Location).Path)" }
 $Content = @'
 （ここに新しい中身）
 '@
-$backup = '{0}.bak-{1}' -f $Path, (Get-Date -Format 'yyyyMMdd-HHmmss')
-Copy-Item -LiteralPath $Path -Destination $backup
-Set-Content -LiteralPath $Path -Value $Content -Encoding UTF8
-"書き換えました。バックアップ: $(Split-Path -Leaf $backup)"
+$ErrorActionPreference = 'Stop'
+try {
+    if (-not (Test-Path -LiteralPath $Path)) { throw "このフォルダに $(Split-Path -Leaf $Path) がありません（今のフォルダ: $(Split-Path -Leaf (Get-Location).Path)）" }
+    $backup = '{0}.bak-{1}' -f $Path, (Get-Date -Format 'yyyyMMdd-HHmmss')
+    Copy-Item -LiteralPath $Path -Destination $backup
+    if (-not (Test-Path -LiteralPath $backup)) { throw "バックアップを作れませんでした" }
+    Set-Content -LiteralPath $Path -Value $Content -Encoding UTF8
+    "書き換えました: $(Split-Path -Leaf $Path)"
+    "バックアップ: $(Split-Path -Leaf $backup)"
+} catch { "エラー（書き換えていない可能性があります）: $($_.Exception.Message)" }
 ```
 
 - Windows PowerShell 5.1 の `-Encoding UTF8` は BOM つきで書く（Python・HTML は BOM つきでも動く）。BOM を付けたくないファイルは、Copilot が作ってダウンロードで渡す

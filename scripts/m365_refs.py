@@ -10,6 +10,7 @@ EDITS = {
             "7. **配布**：自分だけか、他人にも配るか。リポジトリ名。業務のデータ（勤め先・取引先の名前、品番・図番、検査や不良の記録、社内のシステムの名前や URL など）を扱うか。扱う、または扱うかもしれないなら、リポジトリを非公開にし、外部への送信は既定で行わない。",
             "7. **配布**：自分だけか、他人にも配るか。",
         ),
+        ("ここまでの答えから Claude が候補を 2〜3 案に絞り", "ここまでの答えから候補を 2〜3 案に絞り"),
         (
             "（Web フォントを読み込むか、同梱するフォントを `@font-face` で当てる）",
             "（埋め込む書体を `@font-face` で当てる）",
@@ -45,6 +46,7 @@ EDITS = {
     ],
     "plan": [
         ("このリポジトリを初めて見る人", "この道具を初めて見る人"),
+        ("（次のセッションの Claude を含む）", "（次のチャットの Copilot を含む）"),
         (
             "`docs/plans/YYYY-MM-DD-<機能名>.md`。作業用ブランチでコミットし、PR に含める。",
             "作業フォルダの `docs/plans/YYYY-MM-DD-<機能名>.md`。ファイルとして渡し、利用者に置いてもらう。",
@@ -70,7 +72,12 @@ EDITS = {
             "結果がたまに変わるテストは、確かめた結果を信用できなくし、本当の失敗を見逃す原因になる。",
         ),
         ("直すまでは、そのことを PR に書く", "直すまでは、そのことを報告に書く"),
-        ('期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、PR に書く。ユーザーと合意した仕様の変更に合わせて期待値を直すのもよく、直したテストを PR に書く', '期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、報告に書く。ユーザーと合意した仕様の変更に合わせて期待値を直すのもよく、直したテストを 報告に書く'),
+        (
+            "- Android は、Claude がユーザーの PC 上で動いていて実機が adb でつながるなら、実機（profile の手持ちの端末）でも確かめる。エミュレーターでは分からない画面サイズ・リモコン・回線断の挙動を見るため。手順と注意は `references/android.md` の「実機で確かめる」\n",
+            "",
+        ),
+        ("改行は CRLF。`.gitattributes` で `*.bat text eol=crlf` にする", "改行は CRLF にする。渡す前に、改行が CRLF になっていることを確かめる"),
+        ('期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、PR に書く。ユーザーと合意した仕様の変更に合わせて期待値を直すのもよく、直したテストを PR に書く', '期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、報告に書く。ユーザーと合意した仕様の変更に合わせて期待値を直すのもよく、直したテストを報告に書く'),
         (
             '- **Lint** を通す。重複した定義・未使用の変数・未定義の名前など、AI が書いたコードに混じりやすい誤りを機械で見つけるため\n  - 入れ方：新規作成では最初のコミットで下の表の linter を入れる。公開リポジトリでは PR の CI に Lint の段も入れる。非公開リポジトリは PR の CI をテストだけにする決まりなので（`references/release.md` の 3 章）、CI には入れず PR の前に手元で走らせる。linter の無い既存のリポジトリでは、ほかの最初に入れるファイルと同じく、足すことを提案する（`references/setup.md` の「最初に入れるファイル」）。断られたら `CLAUDE.md` の確かめ方に「Lint は使わない」と書き、次から聞かず、Lint を飛ばす\n  - 規則は各 linter の推奨（既定）のまま始める。規則を外すときは、外す規則と理由を PR に書く\n  - 合否：自分が足した・変えたコードに出た指摘は、重さ（エラー・警告など）に関わらず残さない。コンパイルする言語（Kotlin・C#・Rust・Go など）では、コンパイラの警告も指摘に数える。誤検出などで残すときは、その箇所だけで規則を外し、理由を PR に書く\n  - 元からある指摘：作業前に Lint を走らせて件数を控える（SKILL.md の 2 章）。元からある指摘はユーザーに伝えて 1 つの Issue（改善）にまとめて起票し、直すのは頼まれた場合だけ。自分の分は、変えたファイルの指摘を作業前と比べて見分ける\n  - 既存のリポジトリに linter を足すとき：元からある指摘の件数をユーザーに伝え、直すか固定するかを選んでもらう。直すなら、その作業とは別の PR にする。固定は、Android Lint なら `android { lint { baseline = file("lint-baseline.xml") } }` を書いて `./gradlew lintDebug -Dlint.baselines.continue=true` を走らせると、その時点の指摘が `lint-baseline.xml` に入る。ESLint なら `npx eslint . --suppress-all`（v9.24 以降）で `eslint-suppressions.json` に入る。どちらもそのファイルをコミットする。固定の仕組みが無い linter で公開リポジトリの CI に Lint の段を入れるのは、元からある指摘を直し終えてからにする（直す前に入れると CI が落ち続ける）\n\n  | 技術 | linter | コマンド | 入れ方 |\n  |---|---|---|---|\n  | Python | ruff | `ruff check .` | `uvx ruff check .` なら入れずに動く |\n  | JavaScript・TypeScript（Tauri の画面を含む） | ESLint（`@eslint/js` の recommended。TypeScript は typescript-eslint も） | `npx eslint .` | `npm i -D eslint @eslint/js globals` と `eslint.config.mjs`。ブラウザで動くコードは `languageOptions.globals` に `globals.browser` を入れ、Node で動くスクリプト（ビルドや検査の `.mjs` など）は `files` でそのファイルを指して `globals.node` を入れる（入れないと `document`・`process` などが未定義と出る） |\n  | Android（Kotlin・Java） | Android Lint | `./gradlew lintDebug` | Android Gradle Plugin に入っている |\n  | Kotlin（Android 以外：Compose Desktop・KMP） | detekt | `./gradlew detekt` | Gradle のプラグイン。プラグインの ID と版は detekt.dev で確かめる（1.x と 2.x で ID が違う） |\n  | Flutter（Dart） | flutter_lints | `flutter analyze` | `flutter create` で作ると入っている |\n  | Rust（Tauri を含む） | Clippy | `cargo clippy` | rustup の既定の構成で入る |\n  | .NET（C#） | SDK の .NET アナライザー | `dotnet build`（警告を見る） | .NET 5 以降を対象にした SDK 形式のプロジェクトで、既定で有効 |\n  | Go | go vet | `go vet ./...` | Go に入っている |\n  | PowerShell | PSScriptAnalyzer | `Invoke-ScriptAnalyzer -Path . -Recurse` | `Install-Module -Name PSScriptAnalyzer` |\n  | シェルスクリプト | ShellCheck | `shellcheck` に対象の `.sh` を渡す | Windows は `winget install --id koalaman.shellcheck` |\n\n',
             '- **Lint** を通す。重複した定義・未使用の変数・未定義の名前など、AI が書いたコードに混じりやすい誤りを機械で見つけるため。Python のコードは、使える環境なら `ruff check .` を規則は既定のまま通す。自分が書いた・変えたコードに出た指摘は、重さ（エラー・警告など）に関わらず残さない。誤検出などで残すときは、その箇所だけで規則を外し、理由を報告に書く\n',
@@ -140,6 +147,8 @@ FORBIDDEN = [
     r"(?<![A-Za-z])CI(?![A-Za-z])",
     r"(?<![A-Za-z])Release(?![A-Za-z])",
     r"git ",
+    r"\.git[a-z]",
+    r"Claude",
 ]
 
 

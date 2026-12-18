@@ -89,7 +89,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ## 3. workflow
 
-2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、`uses: actions/checkout@<40 桁のコミットの SHA> # v5.1.0` のように、コミットの SHA で固定して版をコメントに書く。タグ（`@v5`）は指す先を後から書き換えられるため、他人のアクションを経た攻撃の入口になる。`git ls-remote` に同じタグの `^{}` の行があれば、その行の SHA（タグが指すコミット）を使う。下の例は読みやすさのためタグで書いているので、写すときに SHA に置き換える。新しい版への更新は Dependabot（`references/security.md` の 2 章）が PR で知らせる。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
+2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、`uses: actions/checkout@<40 桁のコミットの SHA> # v7.0.1` のように、コミットの SHA で固定して版をコメントに書く。タグ（`@v7`）は指す先を後から書き換えられるため、他人のアクションを経た攻撃の入口になる。`git ls-remote` に同じタグの `^{}` の行があれば、その行の SHA（タグが指すコミット）を使う。下の例は読みやすさのためタグで書いているので、写すときに SHA に置き換える。新しい版への更新は Dependabot（`references/security.md` の 2 章）が PR で知らせる。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
 
 ### CI を軽くする
 
@@ -100,7 +100,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 3. **push の前に手元で同じテストを通し、作業の区切りでまとめて push する**。push の回数がそのまま CI の回数になる。細かな修正のたびに push しない
 4. **ドキュメントだけの変更では走らせない**（`paths-ignore`）。ブランチ保護で必須のチェックにしている workflow に付けると、そのチェックが来ずにマージできなくなるので、その場合は付けない
 5. **ジョブを 1 つにまとめる**（ジョブごとに 1 分単位で切り上げて数えるため）。Windows でしかできない確認以外は Linux で行う
-6. **キャッシュと上限**：`gradle/actions/setup-gradle`（Gradle）や `actions/setup-node` の `cache`（npm）を使い、どのジョブにも `timeout-minutes` を付ける
+6. **キャッシュと上限**：`gradle/actions/setup-gradle`（Gradle）や `actions/setup-node` の `cache`（npm）を使い、どのジョブにも `timeout-minutes` を付ける。`setup-gradle` は v6 から、既定のキャッシュが Gradle 社の独自の部品（公開リポジトリは無料、非公開リポジトリは無料の試用中で、後に大きな組織向けに有料にする予定）になった。下の例では MIT の `cache-provider: basic` を指定している。basic は依存が変わると取り直しになるので、公開リポジトリで速さを優先するなら、この指定を外して既定に戻してよい
 
 ### PR ごとのテスト（`.github/workflows/ci.yml`）
 
@@ -129,12 +129,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - name: Test
         run: ./gradlew test --stacktrace
       - name: Lint
@@ -143,7 +145,7 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace
       - name: Check R8
         run: ./gradlew :app:minifyReleaseWithR8 --stacktrace
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: <app>-pr${{ github.event.number }}-debug
           path: app/build/outputs/apk/debug/*.apk
@@ -175,7 +177,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Decide version
@@ -206,13 +208,15 @@ jobs:
             echo "version=$version"
             echo "tag=$tag"
           } >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         if: steps.version.outputs.skip == 'false'
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         if: steps.version.outputs.skip == 'false'
+        with:
+          cache-provider: basic
       - name: Restore signing key
         if: steps.version.outputs.skip == 'false'
         env:
@@ -343,7 +347,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Decide version

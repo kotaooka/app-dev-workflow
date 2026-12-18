@@ -1,8 +1,11 @@
-"""assets/ のひな形が、秘密情報を Claude に読ませない設定と、SHA で固定したアクションになっていることを確かめる。"""
+"""assets/ のひな形が、秘密情報を Claude に読ませない設定と、SHA で固定したアクションになっていること、M365 版の PowerShell のひな形が利用者のファイルを守ることを確かめる。"""
 
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -217,6 +220,97 @@ class PinnedActions(unittest.TestCase):
                 with self.subTest(file=str(path.relative_to(ROOT)), line=n):
                     self.assertRegex(m.group(1), r"@[0-9a-f]{40}$", "タグではなくコミットの SHA で固定する")
                     self.assertRegex(m.group(2), r"#\s*v\d+\.\d+\.\d+", "固定した版をコメントに書く")
+
+
+BRIDGE = ROOT / "m365" / "references" / "powershell-bridge.md"
+WRITE_OPS = ("Copy-Item", "Set-Content", "WriteAllText", ".Save(", ".SaveAs(")
+
+
+def bridge_blocks(text=None):
+    return re.findall(r"```powershell\n(.*?)```", BRIDGE.read_text(encoding="utf-8") if text is None else text, re.DOTALL)
+
+
+def constrained_write_block():
+    text = BRIDGE.read_text(encoding="utf-8").split("## 制約付き言語モードのとき", 1)[1]
+    return next(b for b in bridge_blocks(text) if "Set-Content" in b)
+
+
+def run_pwsh(script, cwd, constrained=False):
+    pwsh = shutil.which("pwsh")
+    prefix = "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'\n" if constrained else ""
+    with tempfile.TemporaryDirectory() as scripts:
+        path = Path(scripts) / "run.ps1"
+        path.write_text(prefix + script, encoding="utf-8")
+        result = subprocess.run([pwsh, "-NoProfile", "-File", str(path)], check=False, cwd=cwd, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    return result.stdout + result.stderr
+
+
+class M365Bridge(unittest.TestCase):
+    def test_every_block_that_writes_stops_on_error_first(self):
+        for block in bridge_blocks():
+            positions = [block.find(op) for op in WRITE_OPS if op in block]
+            if not positions:
+                continue
+            with self.subTest(block=block.splitlines()[0]):
+                stop = block.find("$ErrorActionPreference = 'Stop'")
+                self.assertNotEqual(stop, -1, "書き換えるコードはエラーで止める")
+                self.assertLess(stop, min(positions), "書き換える前にエラーで止める設定にする")
+
+    def test_workbooks_are_opened_with_macros_and_events_disabled(self):
+        blocks = [b for b in bridge_blocks() if "Workbooks.Open" in b]
+        self.assertTrue(blocks)
+        for block in blocks:
+            opened = block.find("Workbooks.Open")
+            self.assertLess(block.find("$excel.AutomationSecurity = 3"), opened)
+            self.assertNotEqual(block.find("$excel.AutomationSecurity = 3"), -1)
+            self.assertNotEqual(block.find("$excel.EnableEvents = $false"), -1)
+            self.assertLess(block.find("$excel.EnableEvents = $false"), opened)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "pwsh が無い")
+    def test_constrained_write_leaves_the_file_when_the_backup_fails(self):
+        block = constrained_write_block()
+        name = "a" * 236 + ".py"
+        script = block.replace("'main.py'", f"'{name}'").replace("（ここに新しい中身）", "new")
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / name
+            target.write_text("original\n", encoding="utf-8")
+            out = run_pwsh(script, tmp, constrained=True)
+            self.assertEqual(target.read_text(encoding="utf-8"), "original\n", out)
+            self.assertIn("エラー", out)
+            self.assertNotIn("書き換えました", out)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "pwsh が無い")
+    def test_constrained_write_replaces_the_file_and_keeps_a_backup(self):
+        block = constrained_write_block()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "main.py").write_text("original\n", encoding="utf-8")
+            out = run_pwsh(block.replace("（ここに新しい中身）", "new"), tmp, constrained=True)
+            self.assertIn("書き換えました", out)
+            self.assertEqual((Path(tmp) / "main.py").read_text(encoding="utf-8-sig").strip(), "new")
+            backups = list(Path(tmp).glob("main.py.bak-*"))
+            self.assertEqual(len(backups), 1, out)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), "original\n")
+
+    @unittest.skipUnless(shutil.which("pwsh"), "pwsh が無い")
+    def test_folder_listing_skips_virtual_environments_and_caps_the_output(self):
+        block = next(b for b in bridge_blocks() if "$MaxFiles" in b)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in ("main.py", "src/core.py", "venvdocs/readme.md", "venv/Lib/site.py", "node_modules/x/index.js", "src/__pycache__/core.pyc"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("x", encoding="utf-8")
+            for constrained in (False, True):
+                with self.subTest(constrained=constrained):
+                    out = run_pwsh(block, tmp, constrained=constrained)
+                    for shown in ("main.py", "core.py", "venvdocs"):
+                        self.assertIn(shown, out)
+                    for hidden in ("site.py", "index.js", "core.pyc"):
+                        self.assertNotIn(hidden, out)
+            for i in range(305):
+                (root / "many" / f"f{i}.txt").parent.mkdir(exist_ok=True)
+                (root / "many" / f"f{i}.txt").write_text("x", encoding="utf-8")
+            out = run_pwsh(block, tmp)
+            self.assertIn("ほかに 8 個", out)
 
 
 if __name__ == "__main__":
