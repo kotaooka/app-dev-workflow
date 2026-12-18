@@ -237,11 +237,12 @@ def constrained_write_block():
 
 def run_pwsh(script, cwd, constrained=False):
     pwsh = shutil.which("pwsh")
-    prefix = "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'\n" if constrained else ""
+    prefix = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)\n"
+    prefix += "$ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'\n" if constrained else ""
     with tempfile.TemporaryDirectory() as scripts:
         path = Path(scripts) / "run.ps1"
         path.write_text(prefix + script, encoding="utf-8")
-        result = subprocess.run([pwsh, "-NoProfile", "-File", str(path)], check=False, cwd=cwd, capture_output=True, text=True, encoding="utf-8", timeout=120)
+        result = subprocess.run([pwsh, "-NoProfile", "-File", str(path)], check=False, cwd=cwd, capture_output=True, text=True, encoding="utf-8", timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return result.stdout + result.stderr
 
 
