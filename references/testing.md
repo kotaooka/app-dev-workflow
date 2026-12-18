@@ -16,6 +16,7 @@ SKILL.md の 3 章・4 章の詳細。
 
 - **外から使う窓口で振る舞いを確かめる**：公開している関数・画面の操作・API の結果で確かめ、内部の作り（非公開の関数、内部の部品の呼び出し回数）には依存させない。作りを変えても振る舞いが同じならテストは通り続ける
 - **期待値はコードと別の出典から取る**：コードと同じ計算で期待値を作ると、何があっても一致して何も確かめていない（`add(a, b)` を `a + b` と比べるなど）。規格の表・公表された例題・手計算・既知の正しい値を使い、出典をテスト名かテストの近くに書く
+- **テストを書き換えて通さない**：一度書いたテストの期待値と条件を、実装を通すために変えない。テストを飛ばす（skip）・消す・弱める（確かめる値を減らす、確かめる文を外す）のも同じ。実装には、テストの入力にだけ合う値を埋め込まない（テストの入力ごとの分岐、期待値をそのまま返す）。テストか期待値（またはその出典）が誤っていると考えたら、テストは変えずに、理由・出典・正しいと考える値をユーザーに伝え、了承をもらってから直す。期待値に触れない直し（名前の誤字、テストの準備の誤り）は直してよく、PR に書く。ユーザーと合意した仕様の変更に合わせて期待値を直すのもよく、直したテストを PR に書く
 - **1 テスト → 1 実装の順で進める**：テストを全部先に書いてから実装しない。先に書いたテストは想像した形を確かめるだけになり、実装で分かったことを反映できない
 - テスト名は「何ができるか」が読める文にする（例：「60 秒で開始して 1 秒進めると残り 59 秒」）
 - **何度実行しても同じ結果になる**：結果がたまに変わるテストは、CI やマージ後のリリースを止め、本当の失敗を見逃す原因になる。よくある原因と対策：
@@ -36,6 +37,26 @@ SKILL.md の 3 章・4 章の詳細。
 「できた」と書く前に、SPEC.md の確かめ方を実際に実行する。
 
 - 自動テストがあれば実行し、結果（件数・合否）を控える。無ければ、完了の条件を確かめる最小限のテストを作る
+- **Lint** を通す。重複した定義・未使用の変数・未定義の名前など、AI が書いたコードに混じりやすい誤りを機械で見つけるため
+  - 入れ方：新規作成では最初のコミットで下の表の linter を入れる。公開リポジトリでは PR の CI に Lint の段も入れる。非公開リポジトリは PR の CI をテストだけにする決まりなので（`references/release.md` の 3 章）、CI には入れず PR の前に手元で走らせる。linter の無い既存のリポジトリでは、ほかの最初に入れるファイルと同じく、足すことを提案する（`references/setup.md` の「最初に入れるファイル」）。断られたら `CLAUDE.md` の確かめ方に「Lint は使わない」と書き、次から聞かず、Lint を飛ばす
+  - 規則は各 linter の推奨（既定）のまま始める。規則を外すときは、外す規則と理由を PR に書く
+  - 合否：自分が足した・変えたコードに出た指摘は、重さ（エラー・警告など）に関わらず残さない。コンパイルする言語（Kotlin・C#・Rust・Go など）では、コンパイラの警告も指摘に数える。誤検出などで残すときは、その箇所だけで規則を外し、理由を PR に書く
+  - 元からある指摘：作業前に Lint を走らせて件数を控える（SKILL.md の 2 章）。元からある指摘はユーザーに伝えて 1 つの Issue（改善）にまとめて起票し、直すのは頼まれた場合だけ。自分の分は、変えたファイルの指摘を作業前と比べて見分ける
+  - 既存のリポジトリに linter を足すとき：元からある指摘の件数をユーザーに伝え、直すか固定するかを選んでもらう。直すなら、その作業とは別の PR にする。固定は、Android Lint なら `android { lint { baseline = file("lint-baseline.xml") } }` を書いて `./gradlew lintDebug -Dlint.baselines.continue=true` を走らせると、その時点の指摘が `lint-baseline.xml` に入る。ESLint なら `npx eslint . --suppress-all`（v9.24 以降）で `eslint-suppressions.json` に入る。どちらもそのファイルをコミットする。固定の仕組みが無い linter で公開リポジトリの CI に Lint の段を入れるのは、元からある指摘を直し終えてからにする（直す前に入れると CI が落ち続ける）
+
+  | 技術 | linter | コマンド | 入れ方 |
+  |---|---|---|---|
+  | Python | ruff | `ruff check .` | `uvx ruff check .` なら入れずに動く |
+  | JavaScript・TypeScript（Tauri の画面を含む） | ESLint（`@eslint/js` の recommended。TypeScript は typescript-eslint も） | `npx eslint .` | `npm i -D eslint @eslint/js globals` と `eslint.config.mjs`。ブラウザで動くコードは `languageOptions.globals` に `globals.browser` を入れ、Node で動くスクリプト（ビルドや検査の `.mjs` など）は `files` でそのファイルを指して `globals.node` を入れる（入れないと `document`・`process` などが未定義と出る） |
+  | Android（Kotlin・Java） | Android Lint | `./gradlew lintDebug` | Android Gradle Plugin に入っている |
+  | Kotlin（Android 以外：Compose Desktop・KMP） | detekt | `./gradlew detekt` | Gradle のプラグイン。プラグインの ID と版は detekt.dev で確かめる（1.x と 2.x で ID が違う） |
+  | Flutter（Dart） | flutter_lints | `flutter analyze` | `flutter create` で作ると入っている |
+  | Rust（Tauri を含む） | Clippy | `cargo clippy` | rustup の既定の構成で入る |
+  | .NET（C#） | SDK の .NET アナライザー | `dotnet build`（警告を見る） | .NET 5 以降を対象にした SDK 形式のプロジェクトで、既定で有効 |
+  | Go | go vet | `go vet ./...` | Go に入っている |
+  | PowerShell | PSScriptAnalyzer | `Invoke-ScriptAnalyzer -Path . -Recurse` | `Install-Module -Name PSScriptAnalyzer` |
+  | シェルスクリプト | ShellCheck | `shellcheck` に対象の `.sh` を渡す | Windows は `winget install --id koalaman.shellcheck` |
+
 - 互いに依存しない検査（全テスト、`check-leaks.py`、依存の脆弱性、`check-web.mjs`、各幅の撮影など）は、裏で同時に走らせて待ち時間を減らす（作業の種類を問わない。サブエージェントは要らない）。同じポート・同じファイル・同じエミュレーターを使うものどうしは同時に走らせない。全部の結果を見てから報告する（1 つの不合格も見落とさない）
 - 検査の道具が入っていない、または検査が走らずに終わった（`check-web.mjs` と `check-leaks.py` は終了コード 2）ときは、不合格と分けて扱う。入れられるなら入れて走らせ直し、無理なら「未確認（道具が無い）」と報告して、マージするかはリリース前の確認でユーザーに決めてもらう
 - 画面のあるアプリは実際に起動して操作し、スクリーンショットで確かめる。Web はコンテナの Chromium と Playwright、Android はローカルのエミュレーター（`references/android.md`）を使ってよい

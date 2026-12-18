@@ -234,14 +234,15 @@ references/plan.md       実装計画の書き方とひな形、作りの見直�
 references/design.md     画面のデザイン（題材から決める、ありがちな見た目、書体、文言、既存の画面を磨く、使い勝手の点検）
 references/wizard.md     ユーザーの手作業を案内するスクリプトの作り方
 references/parallel.md   サブエージェントに作業を任せるときの決まり
-assets/                  ひな形（CLAUDE.md、Issue テンプレート、.claude/settings.json と git の操作を止めるフック）
+assets/                  ひな形（CLAUDE.md、Issue テンプレート、秘密情報を読ませない .claude/settings.json と git の操作を止めるフック）
 assets/check-web.mjs     Web ツールの自動検査（Playwright）
 assets/check-leaks.py    秘密情報・個人情報の漏れの検査
 assets/workflows/        セキュリティの検査の workflow（gitleaks・OSV-Scanner）
 assets/wizard/           署名鍵の作成と GitHub への登録の案内スクリプト（PowerShell）
 m365/                    Microsoft 365 Copilot Chat 版の本文と専用の参考ファイル（共通の参考ファイルは作成時に M365 向けに書き換えて同梱。`scripts/m365_refs.py`）
 scripts/                 スキルの検査、.skill・M365 用 ZIP の作成（CI 用）、図・見本・紹介ページの作成
-tests/                   漏れの検査と git の操作を止めるフックのテスト（スキルには入れない）
+tests/                   漏れの検査、git の操作を止めるフック、ひな形の設定（deny・Actions の SHA 固定）のテスト（スキルには入れない）
+eslint.config.mjs        このリポジトリの JavaScript の Lint の設定（CI で ruff・ShellCheck・PSScriptAnalyzer と一緒に走らせる）
 docs/                    README の図と、デザイン案の見本（docs/sample/）
 site/                    紹介ページ（GitHub Pages）
 ```

@@ -18,7 +18,7 @@
 |---|---|---|
 | Actions の料金 | 標準のランナーは無料 | プランの枠から引かれる（Free は月 12 ドル分、Pro は 18 ドル分。Linux 0.006 ドル/分、Windows 0.010 ドル/分。ジョブごとに 1 分単位で切り上げ。2026-12 時点の GitHub Docs） |
 | リリースのきっかけ | 版番号を上げた PR を main にマージする（案 A） | 版番号のタグ `v<版番号>` を push する（案 B） |
-| PR の CI | テスト、debug 版のビルド、R8 の確認 | Linux の 1 ジョブでテストだけ |
+| PR の CI | テスト、Lint、debug 版のビルド、R8 の確認 | Linux の 1 ジョブでテストだけ（Lint は PR の前に手元で） |
 | ビルド・Windows のジョブ | マージのとき | タグの push のときだけ |
 
 - **案 A（公開）**：main への push で workflow が版番号を読み、その Release がまだ無ければテスト・ビルドしてタグと Release を作る。既にあれば何もしない。つまり「版番号を上げた PR をマージする」ことがリリースになる。Claude はタグを自分で作らない（クラウドのセッションではタグの push と作成が権限で拒否されるため、どの環境でも止まらない方式にしている）
@@ -89,7 +89,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ## 3. workflow
 
-2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、版を固定して使う。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
+2 つ置く。下の例に書いたアクションの版はすぐ古くなる。使う時点で各アクションの最新の版を確かめ（`git ls-remote --tags https://github.com/<owner>/<action>.git` など）、`uses: actions/checkout@<40 桁のコミットの SHA> # v5.1.0` のように、コミットの SHA で固定して版をコメントに書く。タグ（`@v5`）は指す先を後から書き換えられるため、他人のアクションを経た攻撃の入口になる。`git ls-remote` に同じタグの `^{}` の行があれば、その行の SHA（タグが指すコミット）を使う。下の例は読みやすさのためタグで書いているので、写すときに SHA に置き換える。新しい版への更新は Dependabot（`references/security.md` の 2 章）が PR で知らせる。Java のバージョンはプロジェクトの Android Gradle Plugin の要件に合わせる。
 
 ### CI を軽くする
 
@@ -104,7 +104,7 @@ gh variable set SIGNING_CERT_SHA256 --body "<SHA256 の値>"
 
 ### PR ごとのテスト（`.github/workflows/ci.yml`）
 
-公開リポジトリの例。非公開リポジトリでは `Build debug APK`・`Check R8`・`upload-artifact` の段を消し、テストだけにする（R8 はタグの push のビルドで確かめる）。
+公開リポジトリの例。非公開リポジトリでは `Lint`・`Build debug APK`・`Check R8`・`upload-artifact` の段を消し、テストだけにする（Lint は PR の前に手元で走らせ、R8 はタグの push のビルドで確かめる）。
 
 ```yaml
 name: ci
@@ -137,6 +137,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test
         run: ./gradlew test --stacktrace
+      - name: Lint
+        run: ./gradlew lintDebug --stacktrace
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
       - name: Check R8

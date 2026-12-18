@@ -48,7 +48,7 @@ python3 scripts/check-leaks.py . --history
 
 ### CI（`assets/workflows/security.yml`）
 
-プロジェクトの `.github/workflows/` に複製する。中のアクションの版は使う時点の最新を確かめて書き換え、固定する。
+プロジェクトの `.github/workflows/` に複製する。中のアクションはコミットの SHA で固定してあり、版はコメントに書いてある。使う時点で新しい版があれば、`references/release.md` の 3 章の方法で SHA を調べて書き換える。
 
 - PR と main への push と週 1 回：`check-leaks.py --history`、gitleaks（履歴の秘密情報）
 - PR：OSV-Scanner が、その PR で増えた脆弱性を調べる。週 1 回と main への push：全体を調べ、結果を GitHub の Security タブに出す
@@ -91,13 +91,23 @@ gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts
 gh api -X PUT repos/<owner>/<repo>/automated-security-fixes
 ```
 
-1 つ目は秘密情報のスキャンと push の保護（秘密情報を含む push を止める）、2 つ目は Dependabot の脆弱性の通知、3 つ目は修正の PR の自動作成。
+4 つ目は公開リポジトリだけで行う（非公開リポジトリでは下の理由で入れない）。
+
+```powershell
+'{"state":"configured"}' | gh api -X PATCH repos/<owner>/<repo>/code-scanning/default-setup --input -
+```
+
+1 つ目は秘密情報のスキャンと push の保護（秘密情報を含む push を止める）、2 つ目は Dependabot の脆弱性の通知、3 つ目は修正の PR の自動作成、4 つ目は CodeQL（コードを動かさずに、脆弱性になりやすい書き方を探す検査）の default setup。
+
+- CodeQL の default setup は workflow のファイルが要らず、対象の言語（Kotlin・Java・JavaScript・TypeScript・Python・GitHub Actions の workflow など）を GitHub が選ぶ。結果は Security タブと PR に出る
+- 公開リポジトリは無料。非公開リポジトリは GitHub Code Security の購入が要り、無いまま実行すると拒否される（403）ので行わず、PR の前の Lint とコードレビューで代える。GitHub Actions が有効であることが前提
+- PR に CodeQL の指摘が出たら、直してからマージする。直さないなら、理由とリスクを PR に書き、リリース前の確認でユーザーに判断してもらう
 
 ## 4. アプリの作りの確認
 
 - Android は、外部から呼べる部品（`exported="true"` の Activity・Service・Receiver・Provider）と権限が必要なものだけ
 - 外部から入る値（ディープリンク・共有で受け取った内容・読み込んだファイル・通信の応答）を検証してから使う。HTML・SVG・XML に埋め込む文字は、`& < > " '` を置き換えるのに加え、XML 1.0 で使えない制御文字（U+0000〜U+001F のうちタブ・改行・復帰以外）を取り除く。コミットの文やほかのサービスの文字に入っていることがあり、1 文字で画像全体が表示されなくなる。WebView を使うなら、読み込むページを限り、JavaScript からアプリの機能を呼べる範囲を最小にする
-- GitHub Actions の版を固定し、workflow の `permissions` を必要な分だけにする
+- GitHub Actions はタグ（`@v5`）ではなくコミットの SHA で固定し（タグは指す先を後から書き換えられる。`references/release.md` の 3 章）、workflow の `permissions` を必要な分だけにする
 - **外部のサイトから取り込む**（スクレイピング・定期的な取得）なら、`robots.txt`（`Crawl-delay` を含む）と利用規約を確かめ、サイトごとにアクセスの間隔を決めてコードの 1 か所に置く。README に、どのサイトにどの間隔でアクセスするかを書く
 - **ブラウザを自動で操作する**なら、普段使いとは別の専用のプロファイルを使い、アカウントへの自動のサインインと同期をしない設定で起動する（Edge・Chrome は Windows のアカウントで自動的にサインインし、閲覧の記録を同期し始めることがある）。初回の起動で確かめる
 - 認証情報・個人情報・外部のサービスを扱うアプリでは、本格的な監査（Cloudflare の security-audit スキルなど）を別に行うことをユーザーに提案する

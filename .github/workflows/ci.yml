@@ -16,14 +16,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Install Python packages
-        run: pip install pyyaml fonttools brotli
+        run: pip install pyyaml fonttools brotli ruff==0.17.8 shellcheck-py==0.12.0.1
+      - name: Lint
+        run: |
+          ruff check .
+          shellcheck assets/*.sh scripts/*.sh
+          npm install --no-save --no-package-lock eslint@10.17.0 @eslint/js@10.0.1 globals@17.15.0
+          npx eslint .
+      - name: Lint (PowerShell)
+        shell: pwsh
+        run: |
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path assets -Recurse
+          $results | Format-Table -AutoSize
+          if ($results) { exit 1 }
       - name: Check skill
         run: python scripts/check_skill.py
       - name: Checker tests (check-leaks, git guard)
@@ -43,7 +56,7 @@ jobs:
         run: |
           bash scripts/build_m365.sh dist/app-dev-workflow-m365.zip
           python scripts/check_skill.py --m365-package dist/app-dev-workflow-m365.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: app-dev-workflow-skill
           path: |

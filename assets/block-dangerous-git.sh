@@ -49,7 +49,7 @@ cmds=$(tr -d '\r\n' | awk '{
     out = out o "\n"
   }
   print out
-}' | tr ';|&(){}' '\n\n\n\n\n\n\n')
+}' | tr ';|&(){}' '[\n*]')
 
 block() {
   echo "止めました：$1。取り消せない操作なので、別の書き方で回り道をせず、何をなぜしたいかをユーザーに伝えて判断してもらってください。" >&2
@@ -61,10 +61,19 @@ on_default_branch() {
   [ "$b" = main ] || [ "$b" = master ]
 }
 
+tab=$(printf '\t')
+
 printf '%s\n' "$cmds" | {
 set -f
 while IFS= read -r seg; do
-  set -- $seg
+  set --
+  rest=$seg
+  while [ -n "$rest" ]; do
+    IFS=" $tab" read -r word rest <<EOF
+$rest
+EOF
+    [ -n "$word" ] && set -- "$@" "$word"
+  done
   [ $# -gt 0 ] || continue
   case $1 in
     gh|gh.exe)

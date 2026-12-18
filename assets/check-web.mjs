@@ -83,7 +83,9 @@ const PERF_INIT = () => {
       const entries = list.getEntries();
       if (entries.length) window.__cw.lcp = entries[entries.length - 1].startTime;
     }).observe({ type: "largest-contentful-paint", buffered: true });
-  } catch {}
+  } catch {
+    return;
+  }
 };
 
 function pageChecks() {
@@ -335,15 +337,19 @@ async function run() {
         let imageMax = 0;
         let fontFiles = 0;
         for (const res of responses) {
-          let size = 0;
+          let size;
           try {
             const s = await res.request().sizes();
             size = s.responseBodySize + s.responseHeadersSize;
-          } catch {}
+          } catch {
+            size = 0;
+          }
           if (size <= 0) {
             try {
               size = (await res.body()).length;
-            } catch {}
+            } catch {
+              size = 0;
+            }
           }
           const type = res.request().resourceType();
           if (opts.fontBudget || type !== "font") sums.total += size;

@@ -46,7 +46,7 @@ BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", 
 
 
 def git(args, cwd, check=False):
-    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, errors="replace")
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, errors="replace", check=False)
     if check and r.returncode != 0:
         raise RuntimeError(f"git {args[0]} が失敗しました: {r.stderr.strip()}")
     return r.stdout
@@ -124,9 +124,8 @@ def scan_files(root, rules, findings):
         for label, patterns, exceptions in SENSITIVE_FILES:
             if name in exceptions:
                 continue
-            if any(fnmatch.fnmatch(name, p) or fnmatch.fnmatch(rel, p) for p in patterns):
-                if not allowed(rel, rules):
-                    findings.append(("FAIL", label, rel, "リポジトリに入っている"))
+            if any(fnmatch.fnmatch(name, p) or fnmatch.fnmatch(rel, p) for p in patterns) and not allowed(rel, rules):
+                findings.append(("FAIL", label, rel, "リポジトリに入っている"))
         if name == "debug.keystore" and not allowed(rel, rules):
             findings.append(("WARN", "Android のデバッグ用の鍵", rel, "本番の署名に使っていないか確かめる"))
         if name in SELF_FILES:
@@ -215,4 +214,4 @@ if __name__ == "__main__":
         raise
     except Exception as e:
         print(f"検査を最後まで実行できませんでした: {type(e).__name__}: {e}", file=sys.stderr)
-        sys.exit(2)
+        raise SystemExit(2) from e
